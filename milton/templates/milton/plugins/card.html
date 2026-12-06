@@ -1,0 +1,15 @@
+{% load cms_tags milton %}{% include "milton/includes/css.html" %}
+<div{{ attrs }}>
+  {% if link_url %}<a class="milton-card__link" href="{{ link_url }}"{% if instance.link_target %} target="{{ instance.link_target }}" rel="noopener"{% endif %}>{% endif %}
+  {% if instance.image %}
+    <figure class="milton-card__media">
+      {% milton_image instance.image instance.size_set alt=alt_text css_class="milton-card__image" %}
+      {% if caption %}<figcaption class="milton-card__caption">{{ caption }}</figcaption>{% endif %}
+    </figure>
+  {% endif %}
+  <div class="milton-card__content">
+    {% if instance.date %}<time class="milton-card__date" datetime="{{ instance.date|date:'Y-m-d' }}">{{ instance.date|date }}</time>{% endif %}
+    {% for plugin in instance.child_plugin_instances %}{% render_plugin plugin %}{% endfor %}
+  </div>
+  {% if link_url %}</a>{% endif %}
+</div>

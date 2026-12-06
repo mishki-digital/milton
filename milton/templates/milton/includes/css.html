@@ -1,0 +1,4 @@
+{% load sekizai_tags static %}{% comment %}
+  Loads milton's structural CSS once per page. A project that bundles the CSS
+  itself overrides this template with an empty one.
+{% endcomment %}{% addtoblock "css" %}<link rel="stylesheet" href="{% static 'milton/milton.css' %}">{% endaddtoblock %}

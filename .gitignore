@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.sqlite3
+.env
+
+# Demo/test project uploads
+tests/media/
+
+# Frontend
+node_modules/
+
+# Editors
+.idea/
+.vscode/
+
+# Documentation: the build, and the copy of milton/editor_guide/source
+docs/build/
+docs/source/editor/

@@ -1,0 +1,22 @@
+// Colours for milton's admin widgets.
+//
+// They follow django CMS's colour scheme (the --dca-* variables), fall back to
+// Django admin's own variables, then to the light-mode value. Both switch with
+// the data-theme attribute on <html>, so widgets must not use
+// prefers-color-scheme, which ignores a scheme the user picked by hand.
+:root {
+  --milton-admin-background: var(--dca-white, var(--body-bg, #fff));
+  --milton-admin-text: var(--dca-black, var(--body-fg, #303030));
+  --milton-admin-text-quiet: var(--dca-gray, var(--body-quiet-color, #666));
+  --milton-admin-border: var(--dca-gray-lighter, var(--border-color, #ccc));
+  --milton-admin-surface: var(--dca-gray-lightest, var(--darkened-bg, #f8f8f8));
+  --milton-admin-primary: var(--dca-primary, var(--primary, #79aec8));
+  --milton-admin-link: var(--dca-primary, var(--link-fg, #417893));
+}
+
+// What a form hides while the setting it depends on is off; see
+// conditions.ts. Stronger than the admin's own display rules for rows.
+.milton-admin-hidden {
+  display: none !important;
+}
+

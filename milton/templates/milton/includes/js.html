@@ -1,0 +1,4 @@
+{% load sekizai_tags static %}{% comment %}
+  Loads milton's custom elements once per page. A project that bundles the
+  script itself overrides this template with an empty one.
+{% endcomment %}{% addtoblock "js" %}<script type="module" src="{% static 'milton/milton.js' %}"></script>{% endaddtoblock %}

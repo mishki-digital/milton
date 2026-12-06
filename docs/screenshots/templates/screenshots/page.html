@@ -1,0 +1,17 @@
+{% load cms_tags sekizai_tags static %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% page_attribute "page_title" %}</title>
+  {% render_block "css" %}
+  {# What a project adds to milton: media queries for the rule classes, and a look. #}
+  <link rel="stylesheet" href="{% static 'demo/rules.css' %}">
+  <link rel="stylesheet" href="{% static 'screenshots/preview.css' %}">
+</head>
+<body>
+  {% cms_toolbar %}
+  <main>{% placeholder "content" %}</main>
+  {% render_block "js" %}
+</body>
+</html>

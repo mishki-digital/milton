@@ -1,0 +1,317 @@
+/*
+ * The look of the examples in the editor guide's screenshots.
+ *
+ * Milton ships structure only, so this file is the "project": plain type,
+ * spacing and a few colours. Nothing here is part of milton.
+ */
+
+:root {
+  --milton-gap: 20px;
+  --milton-gap-sm: 10px;
+  --milton-gap-md: 20px;
+  --milton-gap-lg: 40px;
+  --milton-gap-xl: 72px;
+  --milton-section-padding: 32px;
+  --milton-container-max-width: 1040px;
+  --milton-container-padding: 32px;
+  --milton-hero-min-height: 380px;
+}
+
+body {
+  margin: 0;
+  background: #fff;
+  color: #1f2933;
+  font: 16px/1.5 system-ui, "Segoe UI", sans-serif;
+}
+
+main > * + * {
+  margin-top: 0;
+}
+
+/* Sample content */
+
+.sample-heading {
+  margin: 0 0 8px;
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.sample-text {
+  margin: 0 0 12px;
+}
+
+.sample-text:last-child,
+.sample-heading:last-child {
+  margin-bottom: 0;
+}
+
+.sample-button {
+  display: inline-block;
+  padding: 8px 18px;
+  border-radius: 6px;
+  background: #2b6cb0;
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* A column stretches what is inside it; a button keeps its own width. */
+.milton-column > .sample-button {
+  align-self: flex-start;
+}
+
+/* Section */
+
+.milton-section__background {
+  background: #f3f5f7;
+}
+
+.milton-section + .milton-section > .milton-section__background {
+  border-top: 1px solid #dde2e7;
+}
+
+.milton-section--theme-dark {
+  color: #f7f9fb;
+}
+
+.milton-section--theme-dark > .milton-section__background {
+  background: #243447;
+  border-color: #243447;
+}
+
+/* Divider */
+
+.milton-divider {
+  margin: 20px 0;
+  border: 0;
+  border-top: 2px solid #c5ccd3;
+}
+
+/* Picture */
+
+.milton-picture__image,
+.milton-card__image {
+  width: 100%;
+  border-radius: 6px;
+}
+
+.milton-picture__caption,
+.milton-card__caption,
+.milton-slide__caption {
+  margin-top: 6px;
+  color: #5b6770;
+  font-size: 13px;
+}
+
+.milton-picture-overlay {
+  padding: 18px;
+}
+
+.milton-picture-overlay--theme-badge > * {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f2933;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Card */
+
+.milton-card {
+  overflow: hidden;
+  border: 1px solid #dde2e7;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.milton-card__image {
+  border-radius: 0;
+}
+
+.milton-card__content {
+  padding: 16px 18px 18px;
+}
+
+.milton-card__date {
+  display: block;
+  margin-bottom: 4px;
+  color: #5b6770;
+  font-size: 13px;
+}
+
+.milton-card .sample-heading {
+  font-size: 18px;
+}
+
+/* Hero */
+
+.milton-hero {
+  display: flex;
+  align-items: flex-end;
+}
+
+.milton-hero__content {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 48px;
+  background: linear-gradient(to top, rgb(16 24 32 / 70%), transparent);
+}
+
+.milton-hero--theme-dark {
+  color: #fff;
+}
+
+.milton-hero .sample-heading {
+  font-size: 36px;
+}
+
+.milton-hero .sample-text {
+  max-width: 34em;
+  font-size: 18px;
+}
+
+/* Collapsible */
+
+milton-collapsible {
+  border-bottom: 1px solid #c5ccd3;
+}
+
+milton-collapsible:first-of-type {
+  border-top: 1px solid #c5ccd3;
+}
+
+.milton-collapsible__trigger {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 4px;
+  font-weight: 600;
+}
+
+.milton-collapsible__trigger::after {
+  content: "+";
+  font-size: 20px;
+  line-height: 1;
+}
+
+milton-collapsible[open] .milton-collapsible__trigger::after {
+  content: "–";
+}
+
+.milton-collapsible__content {
+  padding: 0 4px 16px;
+}
+
+/* Slider */
+
+milton-slider {
+  padding-bottom: 34px;
+}
+
+.milton-slide__image {
+  border-radius: 6px;
+}
+
+.milton-slider__button {
+  position: absolute;
+  top: calc(50% - 17px);
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 30%);
+  color: transparent;
+  font-size: 0;
+}
+
+.milton-slider__button::before {
+  color: #1f2933;
+  font-size: 20px;
+  line-height: 40px;
+}
+
+.milton-slider__button--prev {
+  left: 12px;
+}
+
+.milton-slider__button--prev::before {
+  content: "‹";
+}
+
+.milton-slider__button--next {
+  right: 12px;
+}
+
+.milton-slider__button--next::before {
+  content: "›";
+}
+
+.milton-slider__button--disabled {
+  opacity: 0.4;
+}
+
+.milton-slider__pagination {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.milton-slider__bullet {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  background: #c5ccd3;
+  color: transparent;
+  font-size: 0;
+}
+
+.milton-slider__bullet--active {
+  background: #2b6cb0;
+}
+
+/*
+ * Outlines, for the pictures that explain the layout plugins. run.py adds
+ * the class to <body> for those.
+ */
+
+.outlines .milton-section {
+  outline: 2px solid #3b82c4;
+  outline-offset: -2px;
+}
+
+.outlines .milton-section__background {
+  background: #f1f6fb;
+}
+
+.outlines .milton-row {
+  outline: 2px dashed #2f9e6e;
+  outline-offset: 4px;
+}
+
+.outlines .milton-column {
+  min-height: 64px;
+  padding: 12px 14px;
+  outline: 2px solid #d9485f;
+  outline-offset: -2px;
+  background: #fdf1f3;
+}
+
+.outlines .milton-flex {
+  padding: 12px;
+  outline: 2px dashed #8b5cf6;
+  outline-offset: -2px;
+}
+
+.outlines .milton-row + .milton-row,
+.outlines .milton-flex + .milton-flex {
+  margin-top: 32px;
+}

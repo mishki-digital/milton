@@ -1,0 +1,21 @@
+<button
+  part="trigger"
+  class="trigger"
+  type="button"
+  aria-expanded="${open}"
+  aria-controls="content"
+  click.trigger="toggle()"
+>
+  <slot name="trigger"></slot>
+</button>
+<div
+  part="content"
+  id="content"
+  class="content"
+  inert.bind="!open"
+  transitionend.trigger="onTransitionEnd($event)"
+>
+  <div class="inner ${settled ? 'settled' : ''}">
+    <slot></slot>
+  </div>
+</div>

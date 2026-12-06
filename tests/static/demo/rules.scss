@@ -1,0 +1,166 @@
+// The demo project's CSS for milton's responsive rule classes.
+//
+// Milton renders a class for every rule an editor sets, such as
+// milton-row--md-columns-2, and leaves the media queries to the project. This
+// file is the demo project's share: copy it as a starting point, keep
+// $breakpoints in step with MILTON_BREAKPOINTS and load the result after
+// milton.css.
+//
+// Compiled to rules.css with: npx sass tests/static/demo/rules.scss tests/static/demo/rules.css
+
+// Widest first. Where two rules apply to a screen, the one for the narrower
+// breakpoint comes later in the file and wins.
+$breakpoints: (
+  "xl": 1440px,
+  "lg": 1024px,
+  "md": 768px,
+  "sm": 480px,
+);
+
+$grid-columns: 12;
+
+$gaps: (
+  "none": 0,
+  "sm": var(--milton-gap-sm, 0.5rem),
+  "md": var(--milton-gap-md, 1rem),
+  "lg": var(--milton-gap-lg, 2rem),
+  "xl": var(--milton-gap-xl, 4rem),
+);
+
+$distribution: (
+  "start": flex-start,
+  "center": center,
+  "end": flex-end,
+  "between": space-between,
+  "around": space-around,
+  "evenly": space-evenly,
+);
+
+$alignment: (
+  "start": start,
+  "center": center,
+  "end": end,
+  "stretch": stretch,
+  "baseline": baseline,
+);
+
+@each $name, $width in $breakpoints {
+  @media (width <= #{$width}) {
+    // Visibility, the rule every plugin has. !important, because some of
+    // milton's own display rules are more specific than one class.
+    .milton-hidden--#{$name} {
+      display: none !important;
+    }
+
+    // Row
+    @for $count from 1 through $grid-columns {
+      .milton-row--#{$name}-columns-#{$count} {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(#{$count}, minmax(0, 1fr));
+      }
+    }
+
+    .milton-row--#{$name}-reverse {
+      direction: rtl;
+
+      > * {
+        direction: ltr;
+      }
+    }
+
+    .milton-row--#{$name}-no-reverse {
+      direction: ltr;
+    }
+
+    @each $key, $value in $alignment {
+      .milton-row--#{$name}-justify-#{$key} {
+        justify-items: $value;
+      }
+
+      .milton-row--#{$name}-align-#{$key},
+      .milton-column--#{$name}-align-#{$key},
+      .milton-flex--#{$name}-align-#{$key} {
+        align-items: $value;
+      }
+    }
+
+    // Column
+    @for $count from 1 through $grid-columns {
+      .milton-column--#{$name}-span-#{$count} {
+        grid-column-end: span #{$count};
+      }
+    }
+
+    .milton-column--#{$name}-offset-0 {
+      grid-column-start: auto;
+    }
+
+    @for $count from 1 through $grid-columns - 1 {
+      .milton-column--#{$name}-offset-#{$count} {
+        grid-column-start: #{$count + 1};
+      }
+    }
+
+    // Flex layout
+    @each $direction in (row, row-reverse, column, column-reverse) {
+      .milton-flex--#{$name}-#{$direction} {
+        flex-direction: $direction;
+      }
+    }
+
+    .milton-flex--#{$name}-wrap {
+      flex-wrap: wrap;
+    }
+
+    .milton-flex--#{$name}-no-wrap {
+      flex-wrap: nowrap;
+    }
+
+    @each $key, $value in $distribution {
+      .milton-column--#{$name}-justify-#{$key},
+      .milton-flex--#{$name}-justify-#{$key} {
+        justify-content: $value;
+      }
+    }
+
+    @each $key, $value in $gaps {
+      .milton-row--#{$name}-gap-#{$key},
+      .milton-flex--#{$name}-gap-#{$key} {
+        gap: $value;
+      }
+    }
+
+    // Hero
+    .milton-hero--#{$name}-full-height {
+      min-height: 100vh;
+      min-height: 100svh;
+    }
+
+    .milton-hero--#{$name}-no-full-height {
+      min-height: var(--milton-hero-min-height, 0);
+    }
+
+    // Picture overlay
+    @each $vertical, $align in (top: start, center: center, bottom: end) {
+      @each $horizontal, $justify in (left: left, center: center, right: right) {
+        $position: "#{$vertical}-#{$horizontal}";
+
+        @if $vertical == center and $horizontal == center {
+          $position: "center";
+        }
+
+        .milton-picture-overlay--#{$name}-#{$position} {
+          align-content: $align;
+          justify-content: $justify;
+        }
+      }
+    }
+  }
+
+  // "Show only on these screens": hidden on every wider screen.
+  @media (width > #{$width}) {
+    .milton-only--#{$name} {
+      display: none !important;
+    }
+  }
+}

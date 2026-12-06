@@ -1,0 +1,15 @@
+{% extends "admin/change_list.html" %}
+{% load i18n %}
+
+{% block result_list %}
+  {% if site_size_sets %}
+    <div class="milton-site-size-sets">
+      <p class="help">
+        {% translate "These size sets belong to the site and cannot be changed here:" %}
+        {% for size_set in site_size_sets %}<strong>{{ size_set.label }}</strong>{% if size_set.description %} ({{ size_set.description }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.
+        {% translate "Size sets added below are offered in plugin forms together with them." %}
+      </p>
+    </div>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

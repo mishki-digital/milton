@@ -1,0 +1,72 @@
+// Inside the shadow root, where the admin's own styles for form controls do
+// not reach. The colours come from admin.scss.
+:host {
+  display: block;
+  min-width: 21rem;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-bottom: 0.375rem;
+}
+
+select,
+input {
+  box-sizing: border-box;
+  min-height: 2rem;
+  margin: 0;
+  padding: 0.25rem 0.375rem;
+  border: 1px solid var(--milton-admin-border);
+  border-radius: 4px;
+  background: var(--milton-admin-background);
+  color: var(--milton-admin-text);
+  font: inherit;
+}
+
+.name {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.value {
+  flex: 0 0 7rem;
+  width: 7rem;
+}
+
+.unit {
+  flex: 0 0 1.5rem;
+  color: var(--milton-admin-text-quiet);
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--milton-admin-link);
+  font: inherit;
+  cursor: pointer;
+}
+
+.remove {
+  flex: 0 0 1.5rem;
+  height: 2rem;
+  color: var(--milton-admin-text-quiet);
+  font-size: 1.25em;
+  line-height: 1;
+}
+
+.remove:hover,
+.remove:focus-visible {
+  color: var(--milton-admin-text);
+}
+
+.add {
+  padding: 0.25rem 0;
+}
+
+.add:hover {
+  text-decoration: underline;
+}

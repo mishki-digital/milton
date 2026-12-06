@@ -1,0 +1,11 @@
+{% load cms_tags milton %}{% if instance.image %}{% include "milton/includes/css.html" %}
+<figure{{ attrs }}>
+  <div class="milton-picture__media">
+    {% if link_url %}<a class="milton-picture__link" href="{{ link_url }}"{% if instance.link_target %} target="{{ instance.link_target }}" rel="noopener"{% endif %}>{% endif %}
+    {% milton_image instance.image instance.size_set alt=alt_text loading=instance.loading css_class="milton-picture__image" %}
+    {% if link_url %}</a>{% endif %}
+    {% for plugin in instance.child_plugin_instances %}{% render_plugin plugin %}{% endfor %}
+  </div>
+  {% if caption %}<figcaption class="milton-picture__caption">{{ caption }}</figcaption>{% endif %}
+</figure>
+{% endif %}

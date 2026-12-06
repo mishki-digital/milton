@@ -1,0 +1,35 @@
+// Hero: a media layer (image and/or video) behind the content.
+
+.milton-hero {
+  position: relative;
+  // Keeps the media layer's negative z-index inside the hero.
+  isolation: isolate;
+  min-height: var(--milton-hero-min-height, 0);
+
+  &--full-height {
+    min-height: 100vh;
+    // Excludes the browser's own bars on phones, where supported.
+    min-height: 100svh;
+  }
+}
+
+.milton-hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.milton-hero__image,
+.milton-hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.milton-hero__link {
+  display: block;
+}

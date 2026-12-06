@@ -1,0 +1,65 @@
+// Shadow DOM styles of <milton-collapsible>: mechanics only.
+//
+// The height is animated by a grid row going from 0fr to 1fr, so the content's
+// height never has to be measured and stays correct when it reflows.
+
+$duration: var(--milton-collapsible-duration, 300ms);
+$easing: var(--milton-collapsible-easing, ease);
+
+:host {
+  display: block;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+// A real button for keyboard and screen-reader support, with its own look
+// removed so the slotted trigger decides the appearance.
+.trigger {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  cursor: pointer;
+}
+
+.trigger:focus-visible {
+  outline: revert;
+}
+
+.content {
+  display: grid;
+  grid-template-rows: 0fr;
+  // Hidden content is also removed from the tab order and from find-in-page.
+  visibility: hidden;
+  transition:
+    grid-template-rows $duration $easing,
+    visibility 0s linear $duration;
+}
+
+:host([open]) .content {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+// Once fully open, let content such as menus or shadows leave the box.
+.inner.settled {
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content {
+    transition: none;
+  }
+
+  :host([open]) .inner {
+    overflow: visible;
+  }
+}

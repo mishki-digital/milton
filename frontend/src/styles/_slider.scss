@@ -1,0 +1,84 @@
+// Slider: milton-slider wraps a Swiper instance. Swiper's own structural CSS
+// is imported in site/index.ts; this adds what milton's markup needs.
+// Buttons and pagination are left unstyled.
+
+milton-slider {
+  display: block;
+  position: relative;
+  // Lets the slider shrink inside a grid or flex parent.
+  min-width: 0;
+}
+
+// A slide stacks its image and its content in one cell, so the content lies
+// over the image. The optional link wraps both and does the same.
+.milton-slide {
+  box-sizing: border-box;
+}
+
+.milton-slide,
+.milton-slide__link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.milton-slide__media,
+.milton-slide__content {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.milton-slide__media {
+  // Browsers indent <figure> by default.
+  margin: 0;
+}
+
+.milton-slide__image {
+  width: 100%;
+}
+
+// With an aspect ratio every slide gets the same shape. The image fills it,
+// a caption lies over the image at the bottom, and content that does not fit
+// is cut off rather than stretching the slide.
+.milton-slider--aspect-ratio {
+  .milton-slide {
+    aspect-ratio: var(--milton-slider-aspect-ratio, auto);
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .milton-slide__link {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .milton-slide__media {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+
+  .milton-slide__image {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .milton-slide__caption {
+    position: relative;
+  }
+}
+
+// A responsive rule can switch the buttons or the pagination off on some
+// screens. Swiper then marks its own element, which comes before them.
+milton-slider > .swiper-navigation-disabled ~ .milton-slider__button,
+milton-slider > .swiper-pagination-disabled ~ .milton-slider__pagination {
+  display: none;
+}
+
+// Without scripting the slides can still be reached by scrolling.
+@media (scripting: none) {
+  milton-slider > .swiper {
+    overflow-x: auto;
+  }
+}

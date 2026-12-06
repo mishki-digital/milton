@@ -1,0 +1,23 @@
+// Milton's structural CSS: layout mechanics only, no visual design.
+//
+// Custom properties a project can set (on :root or any ancestor):
+//
+//   --milton-gap                     default gap of rows and flex layouts
+//   --milton-gap-sm / -md / -lg / -xl  the gap sizes editors can pick
+//   --milton-section-padding         vertical padding of sections
+//   --milton-container-max-width     width limit of a section's content
+//   --milton-container-padding       side padding of a section's content
+//   --milton-hero-min-height         least height of a hero
+//   --milton-collapsible-duration    length of the open/close transition
+//   --milton-collapsible-easing      its timing function
+
+@forward "config";
+@use "section";
+@use "row";
+@use "column";
+@use "flex";
+@use "picture";
+@use "collapsible";
+@use "card";
+@use "hero";
+@use "slider";

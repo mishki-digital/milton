@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Milton playground</title>
+    <!--
+      Development only (npm run dev): the markup milton's plugins render, to
+      work on the structural CSS and elements without a Django project. The
+      inline styles below stand in for a project's own design.
+    -->
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0; }
+      :root { --milton-section-padding: 2rem; --milton-container-max-width: 60rem; --milton-container-padding: 1rem; }
+      .box { background: #dde6f0; padding: 1rem; }
+      .milton-collapsible__trigger { padding: 0.75rem 1rem; background: #eee; font-weight: 600; }
+      .milton-collapsible__content { padding: 1rem; }
+    </style>
+    <script type="module" src="/src/site/index.ts"></script>
+  </head>
+  <body>
+    <section class="milton-section">
+      <div class="milton-section__background"></div>
+      <div class="milton-section__inner">
+        <h2>Row without a column count</h2>
+        <div class="milton-row" id="auto-row">
+          <div class="milton-column box">One</div>
+          <div class="milton-column box">Two</div>
+          <div class="milton-column box">Three</div>
+        </div>
+
+        <h2>Twelve columns: span 6, then span 4 offset 2</h2>
+        <div class="milton-row milton-row--columns-12 milton-row--gap-lg" id="grid-row">
+          <div class="milton-column milton-column--span-6 box">Span 6</div>
+          <div class="milton-column milton-column--span-4 milton-column--offset-8 box">Span 4</div>
+        </div>
+
+        <h2>Reversed row</h2>
+        <div class="milton-row milton-row--reverse" id="reverse-row">
+          <div class="milton-column box">First in the markup</div>
+          <div class="milton-column box">Second in the markup</div>
+        </div>
+
+        <h2>Flex layout, space between</h2>
+        <div class="milton-flex milton-flex--justify-between milton-flex--align-center">
+          <div class="box">A</div>
+          <div class="box">B<br />taller</div>
+          <div class="box">C</div>
+        </div>
+
+        <h2>Collapsibles in one group</h2>
+        <milton-collapsible class="milton-collapsible" group="faq" id="first">
+          <div slot="trigger" class="milton-collapsible__trigger">First question</div>
+          <div class="milton-collapsible__content">
+            First answer. Text such as ${notAnExpression} is left alone.
+            <a href="#first">A link inside</a>
+          </div>
+        </milton-collapsible>
+        <milton-collapsible class="milton-collapsible" group="faq" id="second" open>
+          <div slot="trigger" class="milton-collapsible__trigger">Second question (initially open)</div>
+          <div class="milton-collapsible__content">Second answer.</div>
+        </milton-collapsible>
+
+        <h2>Hero</h2>
+        <div class="milton-hero" style="--milton-hero-min-height: 12rem">
+          <div class="milton-hero__media">
+            <img class="milton-image milton-hero__image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Crect width='600' height='400' fill='%23336699'/%3E%3Ccircle cx='300' cy='200' r='120' fill='%23ffcc00'/%3E%3C/svg%3E" alt="" />
+          </div>
+          <div class="milton-hero__content box">Content over the background image</div>
+        </div>
+
+        <h2>Picture with an overlay, bottom right</h2>
+        <figure class="milton-picture" style="max-width: 24rem">
+          <div class="milton-picture__media">
+            <img class="milton-image milton-picture__image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Crect width='600' height='400' fill='%23336699'/%3E%3Ccircle cx='300' cy='200' r='120' fill='%23ffcc00'/%3E%3C/svg%3E" width="600" height="400" alt="" />
+            <div class="milton-picture-overlay milton-picture-overlay--bottom-right">
+              <div class="box">Overlay</div>
+            </div>
+          </div>
+        </figure>
+
+        <h2>Slider, two per view</h2>
+        <milton-slider class="milton-slider milton-slider--aspect-ratio">
+          <div class="swiper milton-slider__viewport">
+            <div class="swiper-wrapper milton-slider__track">
+              <div class="milton-slide swiper-slide"><div class="milton-slide__content box">One</div></div>
+              <div class="milton-slide swiper-slide"><div class="milton-slide__content box">Two</div></div>
+              <div class="milton-slide swiper-slide"><div class="milton-slide__content box">Three</div></div>
+              <div class="milton-slide swiper-slide"><div class="milton-slide__content box">Four</div></div>
+            </div>
+          </div>
+          <button type="button" class="milton-slider__button milton-slider__button--prev">Previous</button>
+          <button type="button" class="milton-slider__button milton-slider__button--next">Next</button>
+          <div class="milton-slider__pagination"></div>
+          <script type="application/json">
+            {"slidesPerView": 2, "spaceBetween": 16, "navigation": true, "pagination": true, "paginationType": "bullets", "aspectRatio": "16 / 9"}
+          </script>
+        </milton-slider>
+      </div>
+    </section>
+  </body>
+</html>

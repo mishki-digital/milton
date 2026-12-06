@@ -1,0 +1,421 @@
+# milton
+
+Structural plugins for django CMS: layout, responsive pictures, cards, heroes,
+sliders and collapsibles, with responsive rules per breakpoint on every plugin.
+
+Milton ships **no visual design**. Its CSS and JavaScript only cover mechanics:
+how a row divides into columns, how an image scales, how a collapsible opens,
+how a slider moves.
+Colours, type, spacing values and themes belong to the project.
+
+## Documentation
+
+The documentation is in `docs/` and has two parts:
+
+- **Developer documentation** (`docs/source/developer`): installation,
+  settings, the markup and classes of every plugin, responsive rules, images,
+  styling, extending and the API.
+- **Editor guide** (`milton/editor_guide/source`): what each plugin does and
+  how to fill in its form, with pictures and recipes, written for the people
+  who edit pages. It is part of the installed package, so a site can include
+  it in its own Sphinx documentation with two lines in `conf.py`:
+
+  ```python
+  from milton.editor_guide import copy_editor_guide
+
+  copy_editor_guide(Path(__file__).parent / "plugins")  # then list plugins/index in a toctree
+  ```
+
+Build both with `uv pip install --group docs`, then `make html` in `docs/`
+(`make.bat html` on Windows). This README is a short reference; the
+documentation goes further.
+
+## Requirements
+
+- Python 3.10+
+- Django 5.2+
+- django CMS 5.0 or 5.1
+- django-filer, easy-thumbnails, djangocms-link, djangocms-attributes-field
+  (installed with milton)
+
+## Installation
+
+```
+pip install <path or git URL of this repository>
+```
+
+```python
+INSTALLED_APPS = [
+    # ...
+    "cms",
+    "menus",
+    "treebeard",
+    "sekizai",
+    "filer",
+    "easy_thumbnails",
+    "djangocms_link",
+    "djangocms_attributes_field",
+    "milton",
+]
+```
+
+```
+python manage.py migrate milton
+```
+
+To crop images around the subject location set on a filer image, use filer's
+thumbnail processor:
+
+```python
+THUMBNAIL_PROCESSORS = (
+    "easy_thumbnails.processors.colorspace",
+    "easy_thumbnails.processors.autocrop",
+    "filer.thumbnail_processors.scale_and_crop_with_subject_location",
+    "easy_thumbnails.processors.filters",
+)
+```
+
+Milton's templates add its stylesheet and script to the sekizai `css` and `js`
+blocks, so base templates need `{% render_block "css" %}` and
+`{% render_block "js" %}`, as django CMS already requires.
+
+## Plugins
+
+| Plugin | Class | What it does |
+|---|---|---|
+| Section | `MiltonSectionPlugin` | Full-width band with a background layer and a width-limited inner container. Template variants and theme hooks come from settings. Can be hidden. |
+| Row | `MiltonRowPlugin` | Grid. Equal columns by default, or a fixed column count. Gap, alignment, reverse order, optional stacking on small screens. Optional theme hook. |
+| Column | `MiltonColumnPlugin` | Child of a row, with a width (span) and offset in grid columns. Optional theme hook. |
+| Flex layout | `MiltonFlexPlugin` | Free-form flex container: direction, distribution, alignment, gap, wrapping. |
+| Divider | `MiltonDividerPlugin` | An `<hr>` between blocks of content. |
+| Picture | `MiltonPicturePlugin` | Responsive image from a filer image with `srcset`, `sizes`, intrinsic size and lazy loading; a `<picture>` where the crop differs per screen width. Optional link and caption. |
+| Picture overlay | `MiltonPictureOverlayPlugin` | Child of a picture: content placed over the image in one of nine positions. Optional theme hook. |
+| Card | `MiltonCardPlugin` | Optional image, date and link around content from child plugins. Template variants and theme hook from settings. |
+| Hero | `MiltonHeroPlugin` | Background image and/or looping video behind content from child plugins. Optional full window height and link. Template variants and theme hook from settings. |
+| Slider | `MiltonSliderPlugin` | Slides per view, spacing, effect, autoplay, navigation, pagination, fixed aspect ratio, and exceptions per screen width. |
+| Slide | `MiltonSlidePlugin` | Child of a slider: optional image behind content from child plugins. Optional link and theme hook. |
+| Collapsible | `MiltonCollapsiblePlugin` | Content that opens and closes. Groups act as accordions; an anchor makes it linkable. |
+| Collapsible trigger | `MiltonCollapsibleTriggerPlugin` | Optional child holding plugins that form the trigger, in place of plain trigger text. |
+
+Every plugin has a label (shown only in the structure board), an attributes
+field for extra HTML attributes such as a class, and
+[responsive rules](#responsive-rules).
+
+Cards, heroes, slides and overlays have no text field of their own: their
+content is whatever plugins are placed inside them.
+
+Plugin class names all start with `Milton`, so they can be matched together in
+`CMS_PLACEHOLDER_CONF` or `child_classes` (`"Milton*"` on django CMS 5.1).
+
+## Settings
+
+All settings are optional.
+
+```python
+# Tracks in the layout grid: the maximum for a row's column count and a
+# column's width. The shipped CSS supports up to 12.
+MILTON_GRID_COLUMNS = 12
+
+# HTML tags editors may choose for layout plugins. The first is the default.
+MILTON_TAG_CHOICES = ("div", "section", "article", "header", "footer", "aside")
+
+# Template variants: (value, label, template). The field is hidden in the
+# plugin form while there are fewer than two entries.
+MILTON_SECTION_TYPES = [
+    ("default", _("Default"), "milton/plugins/section.html"),
+    ("narrow", _("Narrow"), "myproject/section_narrow.html"),
+]
+MILTON_PICTURE_TYPES = [("default", _("Default"), "milton/plugins/picture.html")]
+MILTON_HERO_TYPES = [("default", _("Default"), "milton/plugins/hero.html")]
+MILTON_CARD_TYPES = [("default", _("Default"), "milton/plugins/card.html")]
+
+# Theme hooks: (value, label). Milton renders a class such as
+# milton-section--theme-<value> and nothing else; the project styles it.
+# A plugin's form only has a theme field while its list is not empty.
+MILTON_SECTION_THEMES = [("dark", _("Dark"))]
+MILTON_ROW_THEMES = []
+MILTON_COLUMN_THEMES = []
+MILTON_HERO_THEMES = []
+MILTON_CARD_THEMES = []
+MILTON_SLIDE_THEMES = []
+MILTON_PICTURE_OVERLAY_THEMES = []
+
+# What a slider does where an editor leaves a field empty; the slider form
+# shows these as "Default (...)". Give any subset of the keys.
+MILTON_SLIDER_DEFAULTS = {
+    "slides_per_view": "1",  # "auto" or "1" to "6"
+    "space_between": 0,  # px
+    "speed": 300,  # ms
+    "effect": "slide",  # or "fade"
+    "centered_slides": False,
+    "autoplay": False,
+    "navigation": True,
+}
+
+# The site's own breakpoints: named screen widths in pixels; each name stands
+# for "screens up to this width". They are synced into the database, where
+# editors can add more (see "Breakpoints"). Plugin forms offer responsive
+# rules for every breakpoint. The widths here are also the srcset candidates
+# of images whose size set lists none.
+MILTON_BREAKPOINTS = {"sm": 480, "md": 768, "lg": 1024, "xl": 1440}
+
+# Named crops and sizes for images: see "Images".
+MILTON_SIZE_SETS = {
+    "teaser": {
+        "label": _("Teaser"),
+        "width": 800,  # the widest the image is shown, in px
+        "aspect_ratio": 1.5,  # width / height
+        "sizes": [  # optional: what differs up to max_width, from min_width, or between
+            {"max_width": 480, "width": 440},
+            {"max_width": 1024, "width": 640, "aspect_ratio": 1},
+        ],
+    },
+}
+```
+
+Changing any of these never requires a migration. `manage.py check` reports
+malformed values.
+
+## Responsive rules
+
+An editor sets a plugin up for large screens. Below the plugin's own fields,
+the form then has one section per breakpoint, "Screens up to 768 px (md)" and
+so on, where the plugin's layout fields can be set again for screens up to
+that width. A field left empty keeps the value from larger screens, so a rule
+for `lg` also applies on `md` and `sm` screens until one of them changes it.
+
+| Plugin | Fields that can differ per breakpoint |
+|---|---|
+| Row | Number of columns, gap, justify, align, reverse order |
+| Column | Width, offset, justify, align |
+| Flex layout | Direction, gap, justify, align, wrap |
+| Hero | Full height |
+| Picture overlay | Position |
+| Every plugin | Visibility: hide on these screens, or show only on these screens |
+
+**Milton renders the rules as classes and, for the site's own breakpoints,
+ships no CSS for them.** The media queries are the project's (for breakpoints
+that editors add, see "Breakpoints" below):
+
+| Class | Meaning |
+|---|---|
+| `milton-row--md-columns-2` | `<block>--<breakpoint>-<modifier>`: the modifier, named as in milton's own classes, on screens up to the breakpoint |
+| `milton-row--md-no-reverse`, `milton-flex--md-no-wrap` | A yes/no field switched off |
+| `milton-hidden--md` | Hidden on screens up to the breakpoint |
+| `milton-only--md` | Shown only on screens up to the breakpoint, so hidden on wider ones |
+
+```css
+/* Widest breakpoint first, so the rule for the narrower screen wins. */
+@media (width <= 768px) {
+  .milton-hidden--md { display: none !important; }
+  .milton-row--md-columns-2 { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (width > 768px) {
+  .milton-only--md { display: none !important; }
+}
+```
+
+[tests/static/demo/rules.scss](tests/static/demo/rules.scss) covers every
+class milton can render, for the default breakpoints, and is what the demo
+project uses. Copy it as a starting point, keep its `$breakpoints` in step
+with `MILTON_BREAKPOINTS` and load the result after `milton.css`.
+
+Things to know:
+
+- A row with a rule for its number of columns no longer stacks below 640px by
+  itself (see [Styling](#styling)); the rules say what happens there.
+- Rules are checked like the plugin's own values, so a rule cannot ask for
+  more columns than the grid has.
+- Rules stored for a breakpoint that no longer exists are ignored, and
+  dropped when the plugin is next saved.
+- Plugin forms have no responsive rules while there are no breakpoints at all.
+- What a slider does differently on some screens is set in its own
+  "Responsive rules" table: a rule is for a breakpoint "and lower", "and
+  above" or "only", and changes one or more settings, such as the slides per
+  view, the space between them or whether the buttons are shown. These are
+  passed to the slider script and not rendered as classes.
+
+A plugin of your own gets rules the same way: base its model on
+`milton.models.base.MiltonPlugin` and its plugin class on
+`milton.cms_plugins.base.MiltonPluginBase`, and name the model fields that may
+differ per breakpoint in the plugin class's `responsive_fields`. Fields with
+choices, yes/no fields and whole numbers work.
+
+### Breakpoints
+
+`MILTON_BREAKPOINTS` holds the site's own breakpoints; use the same names and
+widths in the project's CSS. Milton keeps every breakpoint as a row of
+`milton.models.Breakpoint` and syncs the rows of the site's own with the
+setting: after `migrate`, on the first request of every process, and whenever
+a form or the admin reads them.
+
+- The sync finds a row by name and updates it in place. It never deletes a
+  row, so slider rules and sizes, which point at a breakpoint with a foreign
+  key, and responsive rules, which are stored under its name, are never cut
+  loose.
+- In the Django admin under "Breakpoints", the site's own can be looked at but
+  not changed or deleted. Editors can add breakpoints of their own, which the
+  sync never touches.
+- A breakpoint that is removed from the setting stays as a row and becomes the
+  editors'.
+- An editors' breakpoint works at once, everywhere. The project's CSS cannot
+  have media queries for it, so milton writes the CSS of each rule on such a
+  breakpoint into the page's `css` block, scoped to the plugin. Rules on the
+  site's own breakpoints stay classes that the project's CSS carries out.
+
+## Images
+
+Pictures, cards, heroes and slides render their image through a size set, or
+as uploaded when none is chosen. A size set gives the width the image is shown
+at and, optionally, its crop; `sizes` lists what differs on screens up to a
+`max_width`, from a `min_width`, or between the two. In the admin, a size is
+for a breakpoint chosen by name, "and lower" (the default), "and above" or
+"only".
+
+`MILTON_SIZE_SETS` holds the site's own size sets. Editors can add more in the
+Django admin under "Size sets", and plugin forms offer both. Plugins store a
+size set's name, and a name in the settings wins over the same name in the
+admin.
+
+- **Never enlarged.** A size larger than the file is scaled down to what the
+  file has, keeping the wanted proportions.
+- **High-density screens.** `srcset` offers each width once and twice as
+  large, as far as the file allows. Without `sizes`, the widths in
+  `MILTON_BREAKPOINTS` are offered the same way.
+- **`sizes` follows the screen.** The image is taken to be as wide as the
+  screen, up to its own width. An image that is shown smaller than that, say
+  in a narrow column, should get a size set with that width, or browsers
+  download more than they need.
+- **Other crops per screen width.** When a size changes the proportions, as
+  the 1024px size above does, the image is rendered as a `<picture>` with a
+  `<source media>` per size. A plain `srcset` cannot do this, because browsers
+  pick from it by resolution and not by screen width. The `<picture>` has the
+  class `milton-image-set` and no box of its own (`display: contents`), so
+  the `<img>` is styled the same either way.
+
+In your own templates:
+
+```django
+{% load milton %}
+{% milton_image article.image "teaser" %}
+{% milton_image article.image "hero" alt=article.title loading="eager" %}
+```
+
+## Styling
+
+Milton's markup uses `milton-` prefixed classes: a block (`milton-row`),
+elements (`milton-section__inner`) and modifiers (`milton-row--gap-md`).
+
+These custom properties tune the structural CSS. Set them on `:root` or any
+ancestor:
+
+| Property | Purpose | Fallback |
+|---|---|---|
+| `--milton-gap` | Default gap of rows and flex layouts | `1rem` |
+| `--milton-gap-sm`, `-md`, `-lg`, `-xl` | The gap sizes editors can pick | `0.5rem`, `1rem`, `2rem`, `4rem` |
+| `--milton-section-padding` | Vertical padding of sections | `0` |
+| `--milton-container-max-width` | Width limit of a section's content | none |
+| `--milton-container-padding` | Side padding of a section's content | `0` |
+| `--milton-hero-min-height` | Least height of a hero | `0` |
+| `--milton-collapsible-duration` | Length of the open/close transition | `300ms` |
+| `--milton-collapsible-easing` | Its timing function | `ease` |
+
+Rows stack into one column below 640px, unless "Keep columns on mobile" is
+ticked or the row has a responsive rule for its number of columns. This is
+the only media query milton ships. That width and the number of column
+classes are fixed when the CSS is compiled; to change them, compile
+`frontend/src/styles` yourself with different `$stack-below` or `$grid-columns`.
+
+A collapsible is a custom element with a shadow root. Style the trigger and
+content you put inside it as usual, or reach its own parts with
+`milton-collapsible::part(trigger)` and `::part(content)`. It fires a
+`milton:toggle` event with `event.detail.open`.
+
+### Slider
+
+A slider is a `<milton-slider>` element around a [Swiper](https://swiperjs.com)
+instance. Milton ships Swiper's structural CSS only, so the controls are plain
+elements for the project to style:
+
+| Selector | What it is |
+|---|---|
+| `.milton-slider__button--prev`, `--next` | The navigation buttons, with the text "Previous" and "Next" |
+| `.milton-slider__button--disabled` | A button at the first or last slide |
+| `.milton-slider__button--locked` | Both buttons when all slides fit and there is nothing to slide |
+| `.milton-slider__pagination` | The pagination container |
+| `.milton-slider__bullet`, `--active` | One numbered button per slide position |
+| `.milton-slide`, `__media`, `__image`, `__caption`, `__content` | A slide and its parts; the content lies over the image |
+
+Editors set a slider up for large screens and add rules for "screens up to" a
+width, where slides per view, spacing and offsets may differ. Autoplay pauses
+while the pointer is over the slider and is off for visitors who prefer
+reduced motion. Without JavaScript the slides can be scrolled sideways.
+
+The element fires `milton:slide-change` with `event.detail.index`. The Swiper
+instance is available as `element.querySelector(".swiper").swiper`. Swiper is
+loaded as a separate file, and only on pages that have a slider.
+
+To bundle milton's CSS and script yourself instead of loading the shipped
+files, override `milton/includes/css.html` and `milton/includes/js.html` with
+empty templates.
+
+## Development
+
+```
+uv venv
+uv pip install -e . --group dev
+pytest
+ruff check . && ruff format --check .
+```
+
+The test settings double as a demo project:
+
+```
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+### Documentation and screenshots
+
+```
+uv pip install --group docs
+cd docs
+make html            # docs/build/html
+make screenshots     # regenerate the editor guide's pictures
+```
+
+The pictures in the editor guide are generated: `docs/screenshots/run.py`
+builds pages of plugins in a temporary database and photographs the plugin
+forms and the rendered pages with Edge or Chrome. Run it after changing a form
+or a template. Pages of the editor guide are edited in
+`milton/editor_guide/source`; `docs/source/editor` is a copy made on every
+build.
+
+### Frontend
+
+The frontend lives in `frontend/` and is built with Vite, SCSS and Aurelia 2
+into `milton/static/milton/`. The built files are committed, so installing
+milton never needs Node.
+
+```
+cd frontend
+npm install
+npm run dev      # playground at index.html with the plugins' markup
+npm run build    # type-check, then write milton/static/milton/
+```
+
+Two bundles are built: `milton.js` and `milton.css` for the public site (plus
+`chunks/swiper-*.js`, which `milton.js` loads when a page has a slider), and
+`milton-admin.js` and `milton-admin.css` for the admin forms: the element
+that edits the settings of a slider's responsive rules, and the script that
+hides settings while the setting they depend on is off.
+
+Aurelia components are registered as native custom elements
+(`frontend/src/shared/define.ts`). The browser upgrades them wherever they
+appear, including content django CMS inserts after an edit, and the content
+inside an element is never compiled by Aurelia.
+
+## License
+
+MIT

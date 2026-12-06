@@ -1,0 +1,90 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "milton"
+dynamic = ["version"]
+description = "Structural django CMS plugins: layout, responsive pictures and collapsibles, with no visual styling."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Alex" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Framework :: Django :: 6.0",
+    "Framework :: Django CMS",
+    "Framework :: Django CMS :: 5.0",
+    "Framework :: Django CMS :: 5.1",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+    "Django>=5.2",
+    "django-cms>=5.0,<6",
+    "django-filer>=3.3",
+    "easy-thumbnails>=2.10",
+    "djangocms-link>=5.0",
+    "djangocms-attributes-field>=4.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-django>=4.9",
+    "pytest-cov",
+    "ruff",
+]
+docs = [
+    "sphinx>=8",
+    "pydata-sphinx-theme",
+    "sphinx-copybutton",
+    "myst-parser",
+    "sphinx-intl",
+    # Only for docs/screenshots.py, which regenerates the screenshots.
+    "playwright",
+]
+
+[tool.setuptools.dynamic]
+version = { attr = "milton.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["milton*"]
+
+[tool.setuptools.package-data]
+milton = [
+    "templates/**/*.html",
+    "static/**/*",
+    "locale/**/*",
+    "editor_guide/source/**/*",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+pythonpath = ["."]
+django_find_project = false
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+extend-exclude = ["milton/migrations", "frontend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ"]
+
+[tool.coverage.run]
+source = ["milton"]
+omit = ["milton/migrations/*"]
+
+[tool.coverage.report]
+show_missing = true

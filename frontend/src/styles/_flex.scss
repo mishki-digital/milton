@@ -1,0 +1,41 @@
+@use "sass:map";
+@use "config";
+
+// Flex layout: a free-form flex container.
+
+.milton-flex {
+  display: flex;
+  gap: var(--milton-gap, #{map.get(config.$gaps, "md")});
+
+  @each $direction in (row-reverse, column, column-reverse) {
+    &--#{$direction} {
+      flex-direction: $direction;
+    }
+  }
+
+  &--wrap {
+    flex-wrap: wrap;
+  }
+
+  &--fit {
+    width: fit-content;
+  }
+
+  @each $name, $value in config.$gaps {
+    &--gap-#{$name} {
+      gap: $value;
+    }
+  }
+
+  @each $name, $value in config.$distribution {
+    &--justify-#{$name} {
+      justify-content: $value;
+    }
+  }
+
+  @each $name, $value in config.$alignment {
+    &--align-#{$name} {
+      align-items: $value;
+    }
+  }
+}

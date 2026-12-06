@@ -1,0 +1,39 @@
+// Build-time configuration of milton's structural CSS.
+//
+// Everything that can be a CSS custom property is one (see the list in
+// index.scss) and is set by the project at runtime. These two cannot, because
+// they generate selectors and a media query. To change them, compile the SCSS
+// yourself:
+//
+//   @use "milton/frontend/src/styles" with ($grid-columns: 8, $stack-below: 768px);
+
+// Highest column count, span and offset that get a class.
+$grid-columns: 12 !default;
+
+// Rows stack into a single column on viewports narrower than this.
+$stack-below: 640px !default;
+
+$gaps: (
+  "none": 0,
+  "sm": var(--milton-gap-sm, 0.5rem),
+  "md": var(--milton-gap-md, 1rem),
+  "lg": var(--milton-gap-lg, 2rem),
+  "xl": var(--milton-gap-xl, 4rem),
+);
+
+$distribution: (
+  "start": flex-start,
+  "center": center,
+  "end": flex-end,
+  "between": space-between,
+  "around": space-around,
+  "evenly": space-evenly,
+);
+
+$alignment: (
+  "start": start,
+  "center": center,
+  "end": end,
+  "stretch": stretch,
+  "baseline": baseline,
+);

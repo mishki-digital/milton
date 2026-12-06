@@ -1,0 +1,55 @@
+// Pictures: images scale down with their container and keep their ratio.
+
+.milton-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+// The <picture> around an image whose crop differs per screen width. It gets
+// no box of its own, so the image is laid out as if it stood alone.
+.milton-image-set {
+  display: contents;
+}
+
+.milton-picture {
+  // Browsers indent <figure> by default.
+  margin: 0;
+}
+
+.milton-picture__link {
+  display: block;
+}
+
+// The image's own box, so overlays cover the image and not the caption.
+.milton-picture__media {
+  position: relative;
+}
+
+// Overlay: content placed over the picture in one of nine positions.
+.milton-picture-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  // Clicks pass through to a linked picture, except on the content itself.
+  pointer-events: none;
+
+  > * {
+    pointer-events: auto;
+  }
+
+  @each $vertical, $align in (top: start, center: center, bottom: end) {
+    @each $horizontal, $justify in (left: left, center: center, right: right) {
+      $name: "#{$vertical}-#{$horizontal}";
+
+      @if $vertical == center and $horizontal == center {
+        $name: "center";
+      }
+
+      &--#{$name} {
+        align-content: $align;
+        justify-content: $justify;
+      }
+    }
+  }
+}

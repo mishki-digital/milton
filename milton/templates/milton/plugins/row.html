@@ -1,0 +1,4 @@
+{% load cms_tags %}{% include "milton/includes/css.html" %}
+<{{ instance.tag_type }}{{ attrs }}>
+  {% for plugin in instance.child_plugin_instances %}{% render_plugin plugin %}{% endfor %}
+</{{ instance.tag_type }}>

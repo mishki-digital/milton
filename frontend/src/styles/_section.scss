@@ -1,0 +1,35 @@
+// Section: a full-width band with a background layer and a width-limited
+// inner container. Colours and themes are the project's business; milton only
+// emits .milton-section--theme-<name> and .milton-section--type-<name>.
+
+.milton-section {
+  position: relative;
+  // Keeps the background layer's negative z-index inside the section.
+  isolation: isolate;
+  padding-block: var(--milton-section-padding, 0);
+
+  &--padding-top {
+    padding-bottom: 0;
+  }
+
+  &--padding-bottom {
+    padding-top: 0;
+  }
+
+  &--padding-none {
+    padding-block: 0;
+  }
+}
+
+.milton-section__background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.milton-section__inner {
+  box-sizing: border-box;
+  max-width: var(--milton-container-max-width, none);
+  margin-inline: auto;
+  padding-inline: var(--milton-container-padding, 0);
+}

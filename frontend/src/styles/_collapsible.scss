@@ -1,0 +1,14 @@
+// Collapsible: what the page needs before milton.js has defined the element.
+// The mechanics themselves live in the element's shadow DOM.
+
+milton-collapsible {
+  display: block;
+}
+
+// Avoid a flash of open content while the script loads. Without scripting the
+// content simply stays visible.
+@media (scripting: enabled) {
+  milton-collapsible:not(:defined):not([open]) > :not([slot="trigger"]) {
+    display: none;
+  }
+}
