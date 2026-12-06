@@ -207,8 +207,12 @@ Releasing
 ---------
 
 1. Set the version in ``milton/__init__.py`` and move the "Unreleased"
-   entries of ``CHANGELOG.md`` under it.
+   entries of ``CHANGELOG.md`` under it. Set the same version in the install
+   instructions of ``README.md`` and :doc:`installation`; a test fails while
+   they name another one.
 2. Run ``npm run build`` in ``frontend/`` and commit the built files if
    they changed.
 3. Regenerate the screenshots if a form or template changed.
 4. Run the tests and build the docs.
+5. Commit, and tag the commit with the version and a leading ``v``, such as
+   ``v0.1.0``. Sites install milton from that tag, see :doc:`installation`.

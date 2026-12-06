@@ -40,9 +40,42 @@ documentation goes further.
 
 ## Installation
 
+Milton is not on PyPI yet. Install it from its git repository, pinned to the
+tag of a version. The current version is 0.1.0, tagged `v0.1.0`.
+
+In a `requirements.txt`:
+
 ```
-pip install <path or git URL of this repository>
+milton @ git+https://github.com/mishki-digital/milton.git@v0.1.0
 ```
+
+In the `pyproject.toml` of a project managed with uv:
+
+```toml
+[project]
+dependencies = [
+    "milton==0.1.0",
+]
+
+[tool.uv.sources]
+milton = { git = "https://github.com/mishki-digital/milton.git", tag = "v0.1.0" }
+```
+
+`uv add git+https://github.com/mishki-digital/milton.git --tag v0.1.0` writes
+the same entry under `[tool.uv.sources]`.
+
+Over SSH the address is
+`git+ssh://git@github.com/mishki-digital/milton.git@v0.1.0` in a
+`requirements.txt` and `git = "ssh://git@github.com/mishki-digital/milton.git"`
+for uv.
+
+The tag is what pins the version: pip and uv install what the tag points at
+and do not compare it with a version number; `milton==0.1.0` states it for
+the reader. To pin a single commit instead,
+put its hash in place of the tag in a `requirements.txt`, and write
+`rev = "<hash>"` in place of `tag` for uv.
+
+Then add milton and the apps it builds on to the settings:
 
 ```python
 INSTALLED_APPS = [

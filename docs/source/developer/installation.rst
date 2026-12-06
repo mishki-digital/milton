@@ -18,13 +18,46 @@ install one, such as djangocms-text.
 Install the package
 -------------------
 
-Milton is installed from its repository:
+Milton is not on PyPI yet. It is installed from its git repository, pinned to
+the tag of a version. The current version is 0.1.0, tagged ``v0.1.0``.
 
-.. code-block:: console
+In a ``requirements.txt``:
 
-   pip install <path or git URL of the milton repository>
+.. code-block:: text
 
-Add it and the apps it builds on to ``INSTALLED_APPS``:
+   milton @ git+https://github.com/mishki-digital/milton.git@v0.1.0
+
+In the ``pyproject.toml`` of a project managed with uv:
+
+.. code-block:: toml
+
+   [project]
+   dependencies = [
+       "milton==0.1.0",
+   ]
+
+   [tool.uv.sources]
+   milton = { git = "https://github.com/mishki-digital/milton.git", tag = "v0.1.0" }
+
+The command
+``uv add git+https://github.com/mishki-digital/milton.git --tag v0.1.0``
+writes the same entry under ``[tool.uv.sources]``.
+
+Over SSH the address is
+``git+ssh://git@github.com/mishki-digital/milton.git@v0.1.0`` in a
+``requirements.txt`` and
+``git = "ssh://git@github.com/mishki-digital/milton.git"`` for uv.
+
+The tag is what pins the version: pip and uv install what the tag points at
+and do not compare it with a version number. In the uv example,
+``milton==0.1.0`` states the version for the reader, and applies once milton
+is installed from a package index. To pin a single commit instead, put its
+hash in place of the tag in a ``requirements.txt``, and write
+``rev = "<hash>"`` in place of ``tag`` for uv.
+
+To upgrade, change the version in these lines to that of a newer tag.
+
+Add milton and the apps it builds on to ``INSTALLED_APPS``:
 
 .. code-block:: python
 
