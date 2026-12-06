@@ -65,16 +65,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   `{"sm": 480, "md": 768}`, instead of a tuple of widths.
 - A slider's rules and the sizes of a size set (`ImageSize`) point at a
   breakpoint with a foreign key instead of storing a width, so they follow
-  when a breakpoint's width changes. The migration gives every stored width
-  its breakpoint.
+  when a breakpoint's width changes.
 - `SliderBreakpoint` (`slider.breakpoints`) is replaced by
-  `SliderResponsiveRule` (`slider.responsive_rules`). The migration turns
-  every old rule into a rule for its breakpoint "and lower". A setting that
-  a narrower rule leaves out now comes from the next wider rule that
-  applies, not from the slider.
+  `SliderResponsiveRule` (`slider.responsive_rules`). A setting that a
+  narrower rule leaves out now comes from the next wider rule that applies,
+  not from the slider.
 - The slider's options for the script: `navigation` and `pagination` are
   booleans, and the kind of pagination is `paginationType`.
 - `milton.js` shares Aurelia with `milton-admin.js` in `chunks/define-*.js`.
+- The migrations are one `0001_initial` until the first release: there is no
+  history to keep yet. A database made with an earlier development version
+  has the same tables; it only needs its `django_migrations` rows for
+  `milton` other than `0001_initial` removed.
 - `get_breakpoints()` moved from `milton.conf` to `milton.breakpoints` and
   returns all breakpoints from the database; `get_site_breakpoints()` returns
   those of the setting.
