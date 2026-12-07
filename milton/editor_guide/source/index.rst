@@ -3,7 +3,7 @@ Layout and content plugins
 
 This chapter describes the plugins you build pages with: the **layout
 plugins** that divide a page into sections, rows and columns, and the
-**content plugins** for pictures, cards, heroes, collapsibles and sliders.
+**content plugins** for images, cards, heroes, collapsibles and sliders.
 
 Every plugin has its own page with a picture of the result, a picture of its
 form and an explanation of each field. The :doc:`cookbook <cookbook/index>`
@@ -32,7 +32,7 @@ placed inside each other and which fields all of them share.
    :maxdepth: 1
    :caption: Content plugins
 
-   content/picture
+   content/responsive_image
    content/card
    content/hero
    content/collapsible
@@ -74,7 +74,7 @@ At a glance
        text.
    * - :doc:`Divider <layout/divider>`
      - A line between two blocks of content.
-   * - :doc:`Picture <content/picture>`
+   * - :doc:`Responsive image <content/responsive_image>`
      - An image, with an optional caption, link and content on top of it.
    * - :doc:`Card <content/card>`
      - A teaser: an image, a date and a link around a short text.

@@ -18,3 +18,10 @@ def test_install_instructions_pin_the_current_version(path):
     assert f'milton.git", tag = "v{version}" }}' in text
     assert f"--tag v{version}" in text
     assert f"The current version is {version}, tagged" in text
+
+
+def test_readme_badge_shows_the_current_version():
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    version = milton.__version__
+
+    assert f"[![Version {version}](https://img.shields.io/badge/version-{version}-blue)]" in text

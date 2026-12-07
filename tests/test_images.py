@@ -154,14 +154,14 @@ def test_image_tag_renders_a_picture_only_for_sizes_with_another_crop(make_image
     template = Template("{% load milton %}{% milton_image image size_set %}")
 
     plain = template.render(Context({"image": image, "size_set": "square"}))
-    assert plain.startswith('<img class="milton-image"')
+    assert plain.startswith('<img class="image"')
     assert "<picture" not in plain
 
     html = template.render(Context({"image": image, "size_set": ART_DIRECTED}))
-    assert html.startswith('<picture class="milton-image-set"><source media="(max-width: 480px)"')
+    assert html.startswith('<picture class="image-set"><source media="(max-width: 480px)"')
     assert html.count("<source ") == 2
     assert 'sizes="(max-width: 440px) 100vw, 440px" width="440" height="440">' in html
-    assert '<img class="milton-image"' in html
+    assert '<img class="image"' in html
     assert html.strip().endswith("</picture>")
 
 

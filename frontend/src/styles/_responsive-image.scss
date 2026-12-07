@@ -1,6 +1,6 @@
-// Pictures: images scale down with their container and keep their ratio.
+// Responsive images: images scale down with their container and keep their ratio.
 
-.milton-image {
+.image {
   display: block;
   max-width: 100%;
   height: auto;
@@ -8,30 +8,30 @@
 
 // The <picture> around an image whose crop differs per screen width. It gets
 // no box of its own, so the image is laid out as if it stood alone.
-.milton-image-set {
+.image-set {
   display: contents;
 }
 
-.milton-picture {
+.responsive-image {
   // Browsers indent <figure> by default.
   margin: 0;
 }
 
-.milton-picture__link {
+.responsive-image-link {
   display: block;
 }
 
 // The image's own box, so overlays cover the image and not the caption.
-.milton-picture__media {
+.responsive-image-media {
   position: relative;
 }
 
-// Overlay: content placed over the picture in one of nine positions.
-.milton-picture-overlay {
+// Overlay: content placed over the image in one of nine positions.
+.responsive-image-overlay {
   position: absolute;
   inset: 0;
   display: grid;
-  // Clicks pass through to a linked picture, except on the content itself.
+  // Clicks pass through to a linked image, except on the content itself.
   pointer-events: none;
 
   > * {
@@ -46,7 +46,7 @@
         $name: "center";
       }
 
-      &--#{$name} {
+      &-#{$name} {
         align-content: $align;
         justify-content: $justify;
       }

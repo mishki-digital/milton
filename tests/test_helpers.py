@@ -6,8 +6,8 @@ def test_join_classes_drops_empty_and_duplicate_names():
 
 
 def test_build_attrs_merges_editor_class_with_plugin_classes():
-    attrs = build_attrs({"class": "custom", "data-x": "1"}, ["milton-row", "milton-row--gap-md"])
-    assert attrs == ' class="milton-row milton-row--gap-md custom" data-x="1"'
+    attrs = build_attrs({"class": "custom", "data-x": "1"}, ["row", "row-gap-md"])
+    assert attrs == ' class="row row-gap-md custom" data-x="1"'
 
 
 def test_build_attrs_extra_attributes():

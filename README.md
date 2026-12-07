@@ -1,6 +1,8 @@
 # milton
 
-Structural plugins for django CMS: layout, responsive pictures, cards, heroes,
+[![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-blue)](CHANGELOG.md)
+
+Structural plugins for django CMS: layout, responsive images, cards, heroes,
 sliders and collapsibles, with responsive rules per breakpoint on every plugin.
 
 Milton ships **no visual design**. Its CSS and JavaScript only cover mechanics:
@@ -41,12 +43,12 @@ documentation goes further.
 ## Installation
 
 Milton is not on PyPI yet. Install it from its git repository, pinned to the
-tag of a version. The current version is 0.1.0, tagged `v0.1.0`.
+tag of a version. The current version is 0.2.0, tagged `v0.2.0`.
 
 In a `requirements.txt`:
 
 ```
-milton @ git+https://github.com/mishki-digital/milton.git@v0.1.0
+milton @ git+https://github.com/mishki-digital/milton.git@v0.2.0
 ```
 
 In the `pyproject.toml` of a project managed with uv:
@@ -54,23 +56,23 @@ In the `pyproject.toml` of a project managed with uv:
 ```toml
 [project]
 dependencies = [
-    "milton==0.1.0",
+    "milton==0.2.0",
 ]
 
 [tool.uv.sources]
-milton = { git = "https://github.com/mishki-digital/milton.git", tag = "v0.1.0" }
+milton = { git = "https://github.com/mishki-digital/milton.git", tag = "v0.2.0" }
 ```
 
-`uv add git+https://github.com/mishki-digital/milton.git --tag v0.1.0` writes
+`uv add git+https://github.com/mishki-digital/milton.git --tag v0.2.0` writes
 the same entry under `[tool.uv.sources]`.
 
 Over SSH the address is
-`git+ssh://git@github.com/mishki-digital/milton.git@v0.1.0` in a
+`git+ssh://git@github.com/mishki-digital/milton.git@v0.2.0` in a
 `requirements.txt` and `git = "ssh://git@github.com/mishki-digital/milton.git"`
 for uv.
 
 The tag is what pins the version: pip and uv install what the tag points at
-and do not compare it with a version number; `milton==0.1.0` states it for
+and do not compare it with a version number; `milton==0.2.0` states it for
 the reader. To pin a single commit instead,
 put its hash in place of the tag in a `requirements.txt`, and write
 `rev = "<hash>"` in place of `tag` for uv.
@@ -116,19 +118,19 @@ blocks, so base templates need `{% render_block "css" %}` and
 
 | Plugin | Class | What it does |
 |---|---|---|
-| Section | `MiltonSectionPlugin` | Full-width band with a background layer and a width-limited inner container. Template variants and theme hooks come from settings. Can be hidden. |
-| Row | `MiltonRowPlugin` | Grid. Equal columns by default, or a fixed column count. Gap, alignment, reverse order, optional stacking on small screens. Optional theme hook. |
-| Column | `MiltonColumnPlugin` | Child of a row, with a width (span) and offset in grid columns. Optional theme hook. |
-| Flex layout | `MiltonFlexPlugin` | Free-form flex container: direction, distribution, alignment, gap, wrapping. |
-| Divider | `MiltonDividerPlugin` | An `<hr>` between blocks of content. |
-| Picture | `MiltonPicturePlugin` | Responsive image from a filer image with `srcset`, `sizes`, intrinsic size and lazy loading; a `<picture>` where the crop differs per screen width. Optional link and caption. |
-| Picture overlay | `MiltonPictureOverlayPlugin` | Child of a picture: content placed over the image in one of nine positions. Optional theme hook. |
-| Card | `MiltonCardPlugin` | Optional image, date and link around content from child plugins. Template variants and theme hook from settings. |
-| Hero | `MiltonHeroPlugin` | Background image and/or looping video behind content from child plugins. Optional full window height and link. Template variants and theme hook from settings. |
-| Slider | `MiltonSliderPlugin` | Slides per view, spacing, effect, autoplay, navigation, pagination, fixed aspect ratio, and exceptions per screen width. |
-| Slide | `MiltonSlidePlugin` | Child of a slider: optional image behind content from child plugins. Optional link and theme hook. |
-| Collapsible | `MiltonCollapsiblePlugin` | Content that opens and closes. Groups act as accordions; an anchor makes it linkable. |
-| Collapsible trigger | `MiltonCollapsibleTriggerPlugin` | Optional child holding plugins that form the trigger, in place of plain trigger text. |
+| Section | `SectionPlugin` | Full-width band with a background layer and a width-limited inner container. Template variants and theme hooks come from settings. Can be hidden. |
+| Row | `RowPlugin` | Grid. Equal columns by default, or a fixed column count. Gap, alignment, reverse order, optional stacking on small screens. Optional theme hook. |
+| Column | `ColumnPlugin` | Child of a row, with a width (span) and offset in grid columns. Optional theme hook. |
+| Flex layout | `FlexPlugin` | Free-form flex container: direction, distribution, alignment, gap, wrapping. |
+| Divider | `DividerPlugin` | An `<hr>` between blocks of content. |
+| Responsive image | `ResponsiveImagePlugin` | Responsive image from a filer image with `srcset`, `sizes`, intrinsic size and lazy loading; a `<picture>` where the crop differs per screen width. Optional link and caption. |
+| Responsive image overlay | `ResponsiveImageOverlayPlugin` | Child of a responsive image: content placed over the image in one of nine positions. Optional theme hook. |
+| Card | `CardPlugin` | Optional image, date and link around content from child plugins. Template variants and theme hook from settings. |
+| Hero | `HeroPlugin` | Background image and/or looping video behind content from child plugins. Optional full window height and link. Template variants and theme hook from settings. |
+| Slider | `SliderPlugin` | Slides per view, spacing, effect, autoplay, navigation, pagination, fixed aspect ratio, and exceptions per screen width. |
+| Slide | `SlidePlugin` | Child of a slider: optional image behind content from child plugins. Optional link and theme hook. |
+| Collapsible | `CollapsiblePlugin` | Content that opens and closes. Groups act as accordions; an anchor makes it linkable. |
+| Collapsible trigger | `CollapsibleTriggerPlugin` | Optional child holding plugins that form the trigger, in place of plain trigger text. |
 
 Every plugin has a label (shown only in the structure board), an attributes
 field for extra HTML attributes such as a class, and
@@ -137,8 +139,9 @@ field for extra HTML attributes such as a class, and
 Cards, heroes, slides and overlays have no text field of their own: their
 content is whatever plugins are placed inside them.
 
-Plugin class names all start with `Milton`, so they can be matched together in
-`CMS_PLACEHOLDER_CONF` or `child_classes` (`"Milton*"` on django CMS 5.1).
+Plugin class names are plain: `RowPlugin`, `ColumnPlugin`, `CardPlugin`. django
+CMS keeps one plugin per class name, so milton cannot be installed next to
+another app that registers a plugin class of the same name.
 
 ## Settings
 
@@ -158,12 +161,12 @@ MILTON_SECTION_TYPES = [
     ("default", _("Default"), "milton/plugins/section.html"),
     ("narrow", _("Narrow"), "myproject/section_narrow.html"),
 ]
-MILTON_PICTURE_TYPES = [("default", _("Default"), "milton/plugins/picture.html")]
+MILTON_RESPONSIVE_IMAGE_TYPES = [("default", _("Default"), "milton/plugins/responsive_image.html")]
 MILTON_HERO_TYPES = [("default", _("Default"), "milton/plugins/hero.html")]
 MILTON_CARD_TYPES = [("default", _("Default"), "milton/plugins/card.html")]
 
 # Theme hooks: (value, label). Milton renders a class such as
-# milton-section--theme-<value> and nothing else; the project styles it.
+# section-theme-<value> and nothing else; the project styles it.
 # A plugin's form only has a theme field while its list is not empty.
 MILTON_SECTION_THEMES = [("dark", _("Dark"))]
 MILTON_ROW_THEMES = []
@@ -171,7 +174,7 @@ MILTON_COLUMN_THEMES = []
 MILTON_HERO_THEMES = []
 MILTON_CARD_THEMES = []
 MILTON_SLIDE_THEMES = []
-MILTON_PICTURE_OVERLAY_THEMES = []
+MILTON_RESPONSIVE_IMAGE_OVERLAY_THEMES = []
 
 # What a slider does where an editor leaves a field empty; the slider form
 # shows these as "Default (...)". Give any subset of the keys.
@@ -204,6 +207,10 @@ MILTON_SIZE_SETS = {
         ],
     },
 }
+
+# The placeholder slots of a page that is a Django view: see "Content on
+# pages that are views".
+MILTON_PAGE_CONTENT_SLOTS = ("header_content", "additional_content")
 ```
 
 Changing any of these never requires a migration. `manage.py check` reports
@@ -223,7 +230,7 @@ for `lg` also applies on `md` and `sm` screens until one of them changes it.
 | Column | Width, offset, justify, align |
 | Flex layout | Direction, gap, justify, align, wrap |
 | Hero | Full height |
-| Picture overlay | Position |
+| Responsive image overlay | Position |
 | Every plugin | Visibility: hide on these screens, or show only on these screens |
 
 **Milton renders the rules as classes and, for the site's own breakpoints,
@@ -232,19 +239,19 @@ that editors add, see "Breakpoints" below):
 
 | Class | Meaning |
 |---|---|
-| `milton-row--md-columns-2` | `<block>--<breakpoint>-<modifier>`: the modifier, named as in milton's own classes, on screens up to the breakpoint |
-| `milton-row--md-no-reverse`, `milton-flex--md-no-wrap` | A yes/no field switched off |
-| `milton-hidden--md` | Hidden on screens up to the breakpoint |
-| `milton-only--md` | Shown only on screens up to the breakpoint, so hidden on wider ones |
+| `row-md-columns-2` | `<block>-<breakpoint>-<modifier>`: the modifier, named as in milton's own classes, on screens up to the breakpoint |
+| `row-md-no-reverse`, `flex-md-no-wrap` | A yes/no field switched off |
+| `hidden-md` | Hidden on screens up to the breakpoint |
+| `only-md` | Shown only on screens up to the breakpoint, so hidden on wider ones |
 
 ```css
 /* Widest breakpoint first, so the rule for the narrower screen wins. */
 @media (width <= 768px) {
-  .milton-hidden--md { display: none !important; }
-  .milton-row--md-columns-2 { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hidden-md { display: none !important; }
+  .row-md-columns-2 { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (width > 768px) {
-  .milton-only--md { display: none !important; }
+  .only-md { display: none !important; }
 }
 ```
 
@@ -298,7 +305,7 @@ a form or the admin reads them.
 
 ## Images
 
-Pictures, cards, heroes and slides render their image through a size set, or
+Responsive images, cards, heroes and slides render their image through a size set, or
 as uploaded when none is chosen. A size set gives the width the image is shown
 at and, optionally, its crop; `sizes` lists what differs on screens up to a
 `max_width`, from a `min_width`, or between the two. In the admin, a size is
@@ -323,7 +330,7 @@ admin.
   the 1024px size above does, the image is rendered as a `<picture>` with a
   `<source media>` per size. A plain `srcset` cannot do this, because browsers
   pick from it by resolution and not by screen width. The `<picture>` has the
-  class `milton-image-set` and no box of its own (`display: contents`), so
+  class `image-set` and no box of its own (`display: contents`), so
   the `<img>` is styled the same either way.
 
 In your own templates:
@@ -334,10 +341,40 @@ In your own templates:
 {% milton_image article.image "hero" alt=article.title loading="eager" %}
 ```
 
+## Content on pages that are views
+
+A list of articles or a search page is a Django view, not a CMS page, and
+editors still want plugins on it. `PageContentModel` holds placeholders for
+such a page, one object per page name and language:
+
+```python
+from milton.pages import get_page_content
+
+
+def article_list(request):
+    page_content = get_page_content(request, "articles", "articles:list")
+    return render(request, "articles/list.html", {"page_content": page_content})
+```
+
+```django
+{% load cms_tags %}
+{% render_placeholder page_content.header_content %}
+…
+{% render_placeholder page_content.additional_content %}
+```
+
+The model is registered with the CMS toolbar, so the page gets the edit
+button and editors add plugins on the page itself. The third argument is the
+URL name of the view, which django CMS shows in edit mode; it must reverse
+without arguments. Without it the placeholders are edited on a bare page,
+`milton/pages/page_content.html`.
+
 ## Styling
 
-Milton's markup uses `milton-` prefixed classes: a block (`milton-row`),
-elements (`milton-section__inner`) and modifiers (`milton-row--gap-md`).
+Milton's markup uses plain class names with single hyphens: a plugin's own
+class (`row`), its parts (`section-inner`) and its options (`row-gap-md`).
+Only the custom elements (`<milton-slider>`, `<milton-collapsible>`) and the
+custom properties (`--milton-gap`) carry milton's name.
 
 These custom properties tune the structural CSS. Set them on `:root` or any
 ancestor:
@@ -372,12 +409,12 @@ elements for the project to style:
 
 | Selector | What it is |
 |---|---|
-| `.milton-slider__button--prev`, `--next` | The navigation buttons, with the text "Previous" and "Next" |
-| `.milton-slider__button--disabled` | A button at the first or last slide |
-| `.milton-slider__button--locked` | Both buttons when all slides fit and there is nothing to slide |
-| `.milton-slider__pagination` | The pagination container |
-| `.milton-slider__bullet`, `--active` | One numbered button per slide position |
-| `.milton-slide`, `__media`, `__image`, `__caption`, `__content` | A slide and its parts; the content lies over the image |
+| `.slider-button-prev`, `-next` | The navigation buttons, with the text "Previous" and "Next" |
+| `.slider-button-disabled` | A button at the first or last slide |
+| `.slider-button-locked` | Both buttons when all slides fit and there is nothing to slide |
+| `.slider-pagination` | The pagination container |
+| `.slider-bullet`, `-active` | One numbered button per slide position |
+| `.slide`, `-media`, `-image`, `-caption`, `-content` | A slide and its parts; the content lies over the image |
 
 Editors set a slider up for large screens and add rules for "screens up to" a
 width, where slides per view, spacing and offsets may differ. Autoplay pauses

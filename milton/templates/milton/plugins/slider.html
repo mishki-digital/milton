@@ -1,14 +1,14 @@
 {% load cms_tags i18n %}{% include "milton/includes/css.html" %}{% include "milton/includes/js.html" %}
 <milton-slider{{ attrs }}>
-  <div class="swiper milton-slider__viewport">
-    <div class="swiper-wrapper milton-slider__track">
+  <div class="swiper slider-viewport">
+    <div class="swiper-wrapper slider-track">
       {% for plugin in instance.child_plugin_instances %}{% render_plugin plugin %}{% endfor %}
     </div>
   </div>
   {% if navigation %}
-    <button type="button" class="milton-slider__button milton-slider__button--prev">{% translate "Previous" %}</button>
-    <button type="button" class="milton-slider__button milton-slider__button--next">{% translate "Next" %}</button>
+    <button type="button" class="slider-button slider-button-prev">{% translate "Previous" %}</button>
+    <button type="button" class="slider-button slider-button-next">{% translate "Next" %}</button>
   {% endif %}
-  {% if pagination %}<div class="milton-slider__pagination"></div>{% endif %}
+  {% if pagination %}<div class="slider-pagination"></div>{% endif %}
   {{ options|json_script }}
 </milton-slider>

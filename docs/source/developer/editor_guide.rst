@@ -86,7 +86,7 @@ pages it wants in a toctree of its own:
       milton/layout/section
       milton/layout/row
       milton/layout/column
-      milton/content/picture
+      milton/content/responsive_image
       milton/responsive
       milton/cookbook/index
 
@@ -116,7 +116,7 @@ The pages of the guide:
      - How layout plugins nest, and the fields every plugin has
    * - ``layout/section``, ``row``, ``column``, ``flex``, ``divider``
      - One page per layout plugin
-   * - ``content/picture``, ``card``, ``hero``, ``collapsible``, ``slider``
+   * - ``content/responsive_image``, ``card``, ``hero``, ``collapsible``, ``slider``
      - One page per content plugin; overlays and slides are described with
        their parent
    * - ``responsive``

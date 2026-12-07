@@ -23,7 +23,7 @@ What milton styles, and what it does not
      - How large the gaps are
    * - A section has a background layer and an inner container
      - Section padding, the container's width, backgrounds
-   * - An overlay lies over its picture in one of nine positions
+   * - An overlay lies over its responsive image in one of nine positions
      - How overlay content looks
    * - A hero's image or video covers the hero
      - The hero's height and its content
@@ -42,26 +42,28 @@ A fresh installation therefore looks unstyled. That is intended.
 Class names
 -----------
 
-Markup uses ``milton-`` prefixed classes in the block, element, modifier
-pattern:
+Markup uses plain class names, joined with single hyphens:
 
 .. code-block:: text
 
-   milton-row                 a block
-   milton-section__inner      an element of a block
-   milton-row--gap-md         a modifier of a block
-   milton-row--md-columns-2   a modifier on screens up to the breakpoint "md"
+   row                a plugin's own class
+   section-inner      a part of a plugin
+   row-gap-md         an option of a plugin
+   row-md-columns-2   an option on screens up to the breakpoint "md"
+
+Only the custom elements (``<milton-slider>``, ``<milton-collapsible>``) and
+the custom properties (``--milton-gap``) carry milton's name.
 
 The classes each plugin renders are listed in :doc:`plugins`. Themes and
-template variants add ``--theme-<value>`` and ``--type-<value>``:
+template variants add ``-theme-<value>`` and ``-type-<value>``:
 
 .. code-block:: css
 
-   .milton-section--theme-dark {
+   .section-theme-dark {
      color: white;
    }
 
-   .milton-section--theme-dark > .milton-section__background {
+   .section-theme-dark > .section-background {
      background: #111;
    }
 
@@ -132,7 +134,7 @@ A row does **not** stack when
   The rules then say what happens on small screens, and milton's stacking
   does not compete with them.
 
-In both cases the row has the class ``milton-row--keep-columns``.
+In both cases the row has the class ``row-keep-columns``.
 
 
 .. _styling-collapsible:
@@ -146,12 +148,12 @@ content, so they are styled as usual:
 
 .. code-block:: css
 
-   .milton-collapsible__trigger { font-weight: 600; padding: 1rem 0; }
-   .milton-collapsible__content { padding-bottom: 1rem; }
+   .collapsible-trigger { font-weight: 600; padding: 1rem 0; }
+   .collapsible-content { padding-bottom: 1rem; }
 
    /* An indicator that follows the state. */
-   .milton-collapsible__trigger::after { content: "+"; float: right; }
-   milton-collapsible[open] .milton-collapsible__trigger::after { content: "–"; }
+   .collapsible-trigger::after { content: "+"; float: right; }
+   milton-collapsible[open] .collapsible-trigger::after { content: "–"; }
 
 The element's own two parts, the button around the trigger and the box
 around the content, are reached with ``::part``:
@@ -199,25 +201,25 @@ project to style:
 
    * - Selector
      - What it is
-   * - ``.milton-slider__button--prev``, ``--next``
+   * - ``.slider-button-prev``, ``-next``
      - The navigation buttons, with the text "Previous" and "Next"
-   * - ``.milton-slider__button--disabled``
+   * - ``.slider-button-disabled``
      - A button at the first or last slide
-   * - ``.milton-slider__button--locked``
+   * - ``.slider-button-locked``
      - Both buttons when all slides fit and there is nothing to slide
-   * - ``.milton-slider__pagination``
+   * - ``.slider-pagination``
      - The pagination container
    * - ``.swiper-navigation-disabled``, ``.swiper-pagination-disabled``
      - On the ``.swiper`` element where a responsive rule switches the
        buttons or the pagination off. Milton's CSS hides them then.
-   * - ``.milton-slider__bullet``, ``--active``
+   * - ``.slider-bullet``, ``-active``
      - One numbered button per slide position
-   * - ``.milton-slide``, ``__media``, ``__image``, ``__caption``,
-       ``__content``
+   * - ``.slide``, ``-media``, ``-image``, ``-caption``,
+       ``-content``
      - A slide and its parts. The content lies over the image.
 
 With an aspect ratio, the slider has the class
-``milton-slider--aspect-ratio`` and every slide the same shape: the image
+``slider-aspect-ratio`` and every slide the same shape: the image
 fills it, and content that does not fit is cut off.
 
 The element fires ``milton:slide-change`` with ``event.detail.index``. The

@@ -6,12 +6,12 @@ from .base import LINK_FIELDSET, MiltonPluginBase
 
 
 @plugin_pool.register_plugin
-class MiltonCardPlugin(MiltonPluginBase):
+class CardPlugin(MiltonPluginBase):
     model = models.Card
     name = _("Card")
     module = _("Content")
     allow_children = True
-    block_class = "milton-card"
+    block_class = "card"
     default_template = "milton/plugins/card.html"
 
     fieldsets = [

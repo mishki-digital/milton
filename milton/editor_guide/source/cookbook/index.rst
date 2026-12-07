@@ -11,7 +11,7 @@ how they are nested, the settings that matter, and the result.
    asymmetric
    card_grid
    responsive_columns
-   picture_and_text
+   image_and_text
    hero_page
    faq
    gallery
@@ -27,7 +27,7 @@ The nesting of the plugins is shown as a tree::
        ├── Column
        │   └── Text
        ├── Column
-       │   └── Picture
+       │   └── Responsive image
        └── Column
            └── Text
 

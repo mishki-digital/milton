@@ -105,6 +105,17 @@ Images
 .. autofunction:: milton.templatetags.milton.milton_image
 
 
+Page content
+------------
+
+.. autoclass:: milton.models.PageContentModel
+   :members: get_placeholder, get_placeholder_slots
+
+.. autofunction:: milton.pages.get_page_content
+
+.. autofunction:: milton.pages.render_page_content
+
+
 Slider
 ------
 

@@ -1,7 +1,7 @@
 Images
 ======
 
-Pictures, cards, heroes and slides render their image through
+Responsive images, cards, heroes and slides render their image through
 ``milton.images``: a filer image and an optional **size set** go in, an
 ``<img>`` with ``srcset`` and ``sizes`` comes out, or a ``<picture>`` where
 the crop differs per screen width.
@@ -171,12 +171,12 @@ Another crop per screen width becomes a ``<picture>``
 
    .. code-block:: html
 
-      <picture class="milton-image-set">
+      <picture class="image-set">
         <source media="(max-width: 480px)" srcset="… 440w, … 880w"
                 sizes="(max-width: 440px) 100vw, 440px" width="440" height="293">
         <source media="(max-width: 1024px)" srcset="… 640w, … 1280w"
                 sizes="(max-width: 640px) 100vw, 640px" width="640" height="640">
-        <img class="milton-image" src="…" srcset="… 800w, … 1600w"
+        <img class="image" src="…" srcset="… 800w, … 1600w"
              sizes="(max-width: 800px) 100vw, 800px" width="800" height="533"
              alt="…" loading="lazy" decoding="async">
       </picture>
@@ -186,7 +186,7 @@ Another crop per screen width becomes a ``<picture>``
    ``min_width`` has ``(min-width: …)`` as its ``media``, one with both
    ends ``(min-width: …) and (max-width: …)``.
 
-   The ``<picture>`` has the class ``milton-image-set`` and no box of its
+   The ``<picture>`` has the class ``image-set`` and no box of its
    own (``display: contents``), so the ``<img>`` is styled the same with or
    without it.
 
@@ -220,7 +220,7 @@ The ``milton_image`` tag renders any filer image the same way:
 
    {% milton_image article.image "teaser" %}
    {% milton_image article.image "hero" alt=article.title loading="eager" %}
-   {% milton_image article.image css_class="article__image" %}
+   {% milton_image article.image css_class="article-image" %}
 
 .. list-table::
    :header-rows: 1
@@ -237,7 +237,7 @@ The ``milton_image`` tag renders any filer image the same way:
    * - ``loading``
      - ``"lazy"`` (default) or ``"eager"``.
    * - ``css_class``
-     - Classes in addition to ``milton-image``.
+     - Classes in addition to ``image``.
 
 In Python, ``milton.images.build_image(image, size_set)`` returns the same
 data as a ``RenderedImage``, see :doc:`api`.

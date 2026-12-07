@@ -10,7 +10,7 @@ Requirements
 * django-filer, easy-thumbnails, djangocms-link and
   djangocms-attributes-field, which are installed with milton
 
-Milton does not depend on a text plugin. Cards, heroes, slides and picture
+Milton does not depend on a text plugin. Cards, heroes, slides and responsive image
 overlays take their content from child plugins, so a project will usually
 install one, such as djangocms-text.
 
@@ -19,13 +19,13 @@ Install the package
 -------------------
 
 Milton is not on PyPI yet. It is installed from its git repository, pinned to
-the tag of a version. The current version is 0.1.0, tagged ``v0.1.0``.
+the tag of a version. The current version is 0.2.0, tagged ``v0.2.0``.
 
 In a ``requirements.txt``:
 
 .. code-block:: text
 
-   milton @ git+https://github.com/mishki-digital/milton.git@v0.1.0
+   milton @ git+https://github.com/mishki-digital/milton.git@v0.2.0
 
 In the ``pyproject.toml`` of a project managed with uv:
 
@@ -33,24 +33,24 @@ In the ``pyproject.toml`` of a project managed with uv:
 
    [project]
    dependencies = [
-       "milton==0.1.0",
+       "milton==0.2.0",
    ]
 
    [tool.uv.sources]
-   milton = { git = "https://github.com/mishki-digital/milton.git", tag = "v0.1.0" }
+   milton = { git = "https://github.com/mishki-digital/milton.git", tag = "v0.2.0" }
 
 The command
-``uv add git+https://github.com/mishki-digital/milton.git --tag v0.1.0``
+``uv add git+https://github.com/mishki-digital/milton.git --tag v0.2.0``
 writes the same entry under ``[tool.uv.sources]``.
 
 Over SSH the address is
-``git+ssh://git@github.com/mishki-digital/milton.git@v0.1.0`` in a
+``git+ssh://git@github.com/mishki-digital/milton.git@v0.2.0`` in a
 ``requirements.txt`` and
 ``git = "ssh://git@github.com/mishki-digital/milton.git"`` for uv.
 
 The tag is what pins the version: pip and uv install what the tag points at
 and do not compare it with a version number. In the uv example,
-``milton==0.1.0`` states the version for the reader, and applies once milton
+``milton==0.2.0`` states the version for the reader, and applies once milton
 is installed from a package index. To pin a single commit instead, put its
 hash in place of the tag in a ``requirements.txt``, and write
 ``rev = "<hash>"`` in place of ``tag`` for uv.
@@ -135,7 +135,7 @@ What to do next
 ---------------
 
 A fresh installation works, and looks like nothing: rows divide into
-columns, pictures scale, and no element has a colour or spacing of its own.
+columns, responsive images scale, and no element has a colour or spacing of its own.
 Three things make it a site:
 
 1. Configure what editors can choose in :doc:`settings`: themes, template
@@ -151,8 +151,8 @@ Three things make it a site:
 Limiting where plugins can be used
 ----------------------------------
 
-All plugin class names start with ``Milton``, and the plugins that only make
-sense inside another one are already restricted:
+Plugin class names are plain, such as ``RowPlugin``, and the plugins that
+only make sense inside another one are already restricted:
 
 .. list-table::
    :header-rows: 1
@@ -160,16 +160,16 @@ sense inside another one are already restricted:
 
    * - Plugin
      - Can only be added to
-   * - ``MiltonColumnPlugin``
-     - ``MiltonRowPlugin``
-   * - ``MiltonPictureOverlayPlugin``
-     - ``MiltonPicturePlugin``
-   * - ``MiltonSlidePlugin``
-     - ``MiltonSliderPlugin``
-   * - ``MiltonCollapsibleTriggerPlugin``
-     - ``MiltonCollapsiblePlugin``
+   * - ``ColumnPlugin``
+     - ``RowPlugin``
+   * - ``ResponsiveImageOverlayPlugin``
+     - ``ResponsiveImagePlugin``
+   * - ``SlidePlugin``
+     - ``SliderPlugin``
+   * - ``CollapsibleTriggerPlugin``
+     - ``CollapsiblePlugin``
 
-A picture only accepts overlays as children, and a slider only slides. Every
+A responsive image only accepts overlays as children, and a slider only slides. Every
 other milton plugin accepts any child plugin. Restrict them per placeholder
 with django CMS's ``CMS_PLACEHOLDER_CONF``:
 
@@ -177,9 +177,9 @@ with django CMS's ``CMS_PLACEHOLDER_CONF``:
 
    CMS_PLACEHOLDER_CONF = {
        "content": {
-           "plugins": ["MiltonSectionPlugin"],
+           "plugins": ["SectionPlugin"],
            "child_classes": {
-               "MiltonSectionPlugin": ["MiltonRowPlugin", "MiltonFlexPlugin", "TextPlugin"],
+               "SectionPlugin": ["RowPlugin", "FlexPlugin", "TextPlugin"],
            },
        },
    }

@@ -64,7 +64,7 @@ Align items
 Reverse order
    Shows the columns from last to first. Useful when the order on large
    screens should differ from the order on phones, see
-   :doc:`../cookbook/picture_and_text`.
+   :doc:`../cookbook/image_and_text`.
 
 Keep columns on mobile
    Keeps the columns side by side on phones. Tick this for rows of small

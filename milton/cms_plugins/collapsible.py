@@ -6,17 +6,17 @@ from django.utils.translation import gettext_lazy as _
 from .. import models
 from .base import MiltonPluginBase
 
-TRIGGER_PLUGIN = "MiltonCollapsibleTriggerPlugin"
+TRIGGER_PLUGIN = "CollapsibleTriggerPlugin"
 
 
 @plugin_pool.register_plugin
-class MiltonCollapsiblePlugin(MiltonPluginBase):
+class CollapsiblePlugin(MiltonPluginBase):
     model = models.Collapsible
     name = _("Collapsible")
     module = _("Content")
     render_template = "milton/plugins/collapsible.html"
     allow_children = True
-    block_class = "milton-collapsible"
+    block_class = "collapsible"
 
     fieldsets = [
         (None, {"fields": ("label", "trigger_text", "is_open")}),
@@ -46,7 +46,7 @@ class MiltonCollapsiblePlugin(MiltonPluginBase):
 
 
 @plugin_pool.register_plugin
-class MiltonCollapsibleTriggerPlugin(CMSPluginBase):
+class CollapsibleTriggerPlugin(CMSPluginBase):
     """Holds the plugins that form a collapsible's trigger. It has no settings."""
 
     model = CMSPlugin
@@ -54,7 +54,7 @@ class MiltonCollapsibleTriggerPlugin(CMSPluginBase):
     module = _("Content")
     render_template = "milton/plugins/collapsible_trigger.html"
     allow_children = True
-    parent_classes = ["MiltonCollapsiblePlugin"]
+    parent_classes = ["CollapsiblePlugin"]
     show_add_form = False
     # django CMS 5.1+: a structural container, not opened for editing.
     is_slot = True

@@ -100,7 +100,7 @@ What can be changed
      - Direction, gap, justify content, align items, wrap
    * - :doc:`Hero <content/hero>`
      - Full height
-   * - :doc:`Picture overlay <content/picture>`
+   * - :doc:`Responsive image overlay <content/responsive_image>`
      - Position
    * - **Every plugin**
      - Visibility
@@ -116,14 +116,14 @@ Every plugin has a **Visibility** rule for each screen width:
 
 Hide on these screens
    The plugin is not shown on screens up to this width. Use it for things
-   that are in the way on a phone, such as a large decorative picture.
+   that are in the way on a phone, such as a large decorative image.
 
 Show only on these screens
    The plugin is shown on screens up to this width and **hidden on larger
    ones**. Use it for something made for small screens only, such as a
    divider between columns that stand below each other on phones.
 
-Plugins that have no other rules, such as a picture or a divider, have a
+Plugins that have no other rules, such as an image or a divider, have a
 single section *Responsive rules* with one visibility field per screen
 width.
 

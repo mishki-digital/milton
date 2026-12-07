@@ -38,7 +38,7 @@ def tablet(db):
 
 @pytest.fixture
 def slider(placeholder):
-    return add_plugin(placeholder, "MiltonSliderPlugin", "en")
+    return add_plugin(placeholder, "SliderPlugin", "en")
 
 
 def make_rule(slider, breakpoint):
@@ -215,9 +215,7 @@ def test_two_breakpoints_cannot_have_the_same_width(db):
 
 
 def test_rules_for_the_sites_breakpoints_need_no_query(placeholder, django_assert_num_queries):
-    row = add_plugin(
-        placeholder, "MiltonRowPlugin", "en", responsive={"md": {"columns": 2}, "sm": {}}
-    )
+    row = add_plugin(placeholder, "RowPlugin", "en", responsive={"md": {"columns": 2}, "sm": {}})
 
     with django_assert_num_queries(0):
         rules = row.get_responsive_rules()
@@ -227,7 +225,7 @@ def test_rules_for_the_sites_breakpoints_need_no_query(placeholder, django_asser
 def test_rules_for_an_editors_breakpoint_render_as_classes(placeholder, render_page, tablet):
     add_plugin(
         placeholder,
-        "MiltonRowPlugin",
+        "RowPlugin",
         "en",
         columns=4,
         responsive={"sm": {"columns": 1}, "tablet": {"columns": 2}, "lg": {"columns": 3}},
@@ -236,11 +234,11 @@ def test_rules_for_an_editors_breakpoint_render_as_classes(placeholder, render_p
     html = render_page()
 
     # Widest first, the editor's breakpoint between those of the site.
-    assert "milton-row--lg-columns-3 milton-row--tablet-columns-2 milton-row--sm-columns-1" in html
+    assert "row-lg-columns-3 row-tablet-columns-2 row-sm-columns-1" in html
 
 
 def test_plugin_forms_offer_the_editors_breakpoints(admin_client, placeholder, tablet):
-    url = add_plugin_url(placeholder, "MiltonRowPlugin")
+    url = add_plugin_url(placeholder, "RowPlugin")
     html = admin_client.get(url).content.decode()
 
     positions = [
@@ -256,7 +254,7 @@ def test_plugin_forms_offer_the_editors_breakpoints(admin_client, placeholder, t
 
 
 def test_slider_and_size_forms_offer_the_editors_breakpoints(admin_client, placeholder, tablet):
-    slider_form = admin_client.get(add_plugin_url(placeholder, "MiltonSliderPlugin")).text
+    slider_form = admin_client.get(add_plugin_url(placeholder, "SliderPlugin")).text
     assert f'<option value="{tablet.pk}">tablet (769 to 900 px)</option>' in slider_form
 
     # By name, with its own screens: those wider than the next narrower breakpoint.
@@ -284,27 +282,25 @@ def styles(html):
 
 
 def test_a_rule_for_an_editors_breakpoint_gets_its_css(placeholder, render_page, tablet):
-    add_plugin(
-        placeholder, "MiltonRowPlugin", "en", columns=4, responsive={"tablet": {"columns": 2}}
-    )
+    add_plugin(placeholder, "RowPlugin", "en", columns=4, responsive={"tablet": {"columns": 2}})
 
     html = render_page()
 
     (css,) = styles(html)
-    scope = re.search(r"milton-rules-[0-9a-f]{8}", css).group()
+    scope = re.search(r"rules-[0-9a-f]{8}", css).group()
     assert css == (
-        f"@media (width <= 900px){{.{scope}.milton-row"
+        f"@media (width <= 900px){{.{scope}.row"
         "{grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr))}}"
     )
     # In the head, with milton's stylesheet, and the row carries the scope.
     assert html.index(css) < html.index("</head>")
-    assert f'milton-row--tablet-columns-2 {scope}"' in html
+    assert f'row-tablet-columns-2 {scope}"' in html
 
 
 def test_rules_for_the_sites_breakpoints_get_no_css(placeholder, render_page, tablet):
     add_plugin(
         placeholder,
-        "MiltonRowPlugin",
+        "RowPlugin",
         "en",
         responsive={"lg": {"columns": 2}, "sm": {"visibility": "hidden"}},
     )
@@ -312,7 +308,7 @@ def test_rules_for_the_sites_breakpoints_get_no_css(placeholder, render_page, ta
     html = render_page()
 
     assert styles(html) == []
-    assert "milton-rules-" not in html
+    assert "rules-" not in html
 
 
 def test_a_rule_ends_where_a_narrower_breakpoint_sets_the_field_again(
@@ -321,7 +317,7 @@ def test_a_rule_ends_where_a_narrower_breakpoint_sets_the_field_again(
     Breakpoint.objects.create(name="phone", max_width=600)
     add_plugin(
         placeholder,
-        "MiltonRowPlugin",
+        "RowPlugin",
         "en",
         columns=4,
         responsive={
@@ -349,56 +345,52 @@ def test_a_rule_ends_where_a_narrower_breakpoint_sets_the_field_again(
 
 
 def test_visibility_on_an_editors_breakpoint(placeholder, render_page, tablet):
-    add_plugin(
-        placeholder, "MiltonDividerPlugin", "en", responsive={"tablet": {"visibility": "hidden"}}
-    )
-    add_plugin(
-        placeholder, "MiltonDividerPlugin", "en", responsive={"tablet": {"visibility": "only"}}
-    )
+    add_plugin(placeholder, "DividerPlugin", "en", responsive={"tablet": {"visibility": "hidden"}})
+    add_plugin(placeholder, "DividerPlugin", "en", responsive={"tablet": {"visibility": "only"}})
 
     html = render_page()
     css = "".join(styles(html))
 
-    hidden = r"\{\.milton-rules-\w+\.milton-divider\{display: none !important\}\}"
+    hidden = r"\{\.rules-\w+\.divider\{display: none !important\}\}"
     assert re.search(r"@media \(width <= 900px\)" + hidden, css)
     assert re.search(r"@media \(width > 900px\)" + hidden, css)
-    assert "milton-hidden--tablet milton-rules-" in html
-    assert "milton-only--tablet milton-rules-" in html
+    assert "hidden-tablet rules-" in html
+    assert "only-tablet rules-" in html
 
 
 def test_child_selectors_and_switched_off_rules(placeholder, tablet):
-    row = add_plugin(placeholder, "MiltonRowPlugin", "en", responsive={"tablet": {"reverse": True}})
+    row = add_plugin(placeholder, "RowPlugin", "en", responsive={"tablet": {"reverse": True}})
     scope, css = row.get_plugin_class_instance().get_generated_styles(row)
     assert css == (
-        f"@media (width <= 900px){{.{scope}.milton-row{{direction: rtl}}}}"
-        f"@media (width <= 900px){{.{scope}.milton-row > *{{direction: ltr}}}}"
+        f"@media (width <= 900px){{.{scope}.row{{direction: rtl}}}}"
+        f"@media (width <= 900px){{.{scope}.row > *{{direction: ltr}}}}"
     )
 
     flex = add_plugin(
         placeholder,
-        "MiltonFlexPlugin",
+        "FlexPlugin",
         "en",
         wrap=True,
         responsive={"tablet": {"wrap": False, "direction": "column"}},
     )
     scope, css = flex.get_plugin_class_instance().get_generated_styles(flex)
-    assert f".{scope}.milton-flex{{flex-direction: column}}" in css
-    assert f".{scope}.milton-flex{{flex-wrap: nowrap}}" in css
+    assert f".{scope}.flex{{flex-direction: column}}" in css
+    assert f".{scope}.flex{{flex-wrap: nowrap}}" in css
 
 
 def test_plugins_with_the_same_rules_share_their_css(placeholder, render_page, tablet):
     for _count in range(3):
-        add_plugin(placeholder, "MiltonRowPlugin", "en", responsive={"tablet": {"columns": 2}})
-    add_plugin(placeholder, "MiltonRowPlugin", "en", responsive={"tablet": {"columns": 3}})
+        add_plugin(placeholder, "RowPlugin", "en", responsive={"tablet": {"columns": 2}})
+    add_plugin(placeholder, "RowPlugin", "en", responsive={"tablet": {"columns": 3}})
 
     html = render_page()
 
     assert len(styles(html)) == 2
-    assert len(set(re.findall(r"milton-rules-[0-9a-f]{8}", html))) == 2
+    assert len(set(re.findall(r"rules-[0-9a-f]{8}", html))) == 2
 
 
 def test_changed_rules_get_another_scope(placeholder, tablet):
-    row = add_plugin(placeholder, "MiltonRowPlugin", "en", responsive={"tablet": {"columns": 2}})
+    row = add_plugin(placeholder, "RowPlugin", "en", responsive={"tablet": {"columns": 2}})
     plugin = row.get_plugin_class_instance()
     before, _css = plugin.get_generated_styles(row)
 
@@ -415,7 +407,7 @@ def test_values_milton_does_not_know_are_not_written_into_the_page(
 ):
     add_plugin(
         placeholder,
-        "MiltonRowPlugin",
+        "RowPlugin",
         "en",
         responsive={"tablet": {"gap": "</style><script>alert(1)</script>", "justify": "left"}},
     )
@@ -429,19 +421,19 @@ def test_values_milton_does_not_know_are_not_written_into_the_page(
 def test_rendering_a_plugin_reads_the_breakpoints_once(
     placeholder, tablet, django_assert_num_queries
 ):
-    row = add_plugin(placeholder, "MiltonRowPlugin", "en", responsive={"tablet": {"columns": 2}})
+    row = add_plugin(placeholder, "RowPlugin", "en", responsive={"tablet": {"columns": 2}})
     plugin = row.get_plugin_class_instance()
 
     with django_assert_num_queries(1):
         classes = plugin.get_css_classes(row)
         scope, _css = plugin.get_generated_styles(row)
 
-    assert "milton-row--keep-columns" in classes
+    assert "row-keep-columns" in classes
     assert scope
 
 
 def test_the_css_follows_an_edit_of_the_plugin(admin_client, placeholder, tablet):
-    row = add_plugin(placeholder, "MiltonRowPlugin", "en", responsive={"tablet": {"columns": 2}})
+    row = add_plugin(placeholder, "RowPlugin", "en", responsive={"tablet": {"columns": 2}})
 
     response = admin_client.post(
         edit_plugin_url(row), {"tag_type": "div", "responsive__tablet__columns": "3"}
@@ -469,11 +461,11 @@ def rule_values(model, name):
 @pytest.mark.parametrize(
     "plugin_name",
     [
-        "MiltonRowPlugin",
-        "MiltonColumnPlugin",
-        "MiltonFlexPlugin",
-        "MiltonHeroPlugin",
-        "MiltonPictureOverlayPlugin",
+        "RowPlugin",
+        "ColumnPlugin",
+        "FlexPlugin",
+        "HeroPlugin",
+        "ResponsiveImageOverlayPlugin",
     ],
 )
 def test_generated_css_is_what_miltons_own_classes_do(plugin_name):
@@ -489,7 +481,7 @@ def test_generated_css_is_what_miltons_own_classes_do(plugin_name):
             if modifier == "row":
                 continue  # the direction a flex layout has without a class
             for suffix, declarations in styles.items():
-                rule = f".{plugin.block_class}--{modifier}{suffix}{{{declarations}}}"
+                rule = f".{plugin.block_class}-{modifier}{suffix}{{{declarations}}}"
                 assert squeeze(rule) in stylesheet, rule
                 checked += 1
 
@@ -500,8 +492,8 @@ def test_generated_css_is_what_miltons_own_classes_do(plugin_name):
 
 
 def test_admin_lists_all_breakpoints_and_who_they_belong_to(admin_client, placeholder, tablet):
-    add_plugin(placeholder, "MiltonRowPlugin", "en", responsive={"tablet": {"columns": 2}})
-    slider = add_plugin(placeholder, "MiltonSliderPlugin", "en")
+    add_plugin(placeholder, "RowPlugin", "en", responsive={"tablet": {"columns": 2}})
+    slider = add_plugin(placeholder, "SliderPlugin", "en")
     make_rule(slider, tablet)
 
     html = admin_client.get(reverse("admin:milton_breakpoint_changelist")).text

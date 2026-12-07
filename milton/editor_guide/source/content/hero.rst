@@ -30,7 +30,7 @@ Image
    The background image from the media library.
 
 Size set
-   The sizes the image is delivered in, see :doc:`picture`. Choose a large
+   The sizes the image is delivered in, see :doc:`responsive_image`. Choose a large
    one: a hero is as wide as the page.
 
 Alternative text

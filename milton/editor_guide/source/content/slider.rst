@@ -99,7 +99,7 @@ Controls
 Advanced settings
    Size set for slide images
       The sizes the images of all slides are delivered in, see
-      :doc:`picture`.
+      :doc:`responsive_image`.
 
    First slide
       The number of the slide shown first.

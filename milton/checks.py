@@ -42,7 +42,7 @@ def check_settings(app_configs, **kwargs):
 
     for name in (
         "MILTON_SECTION_TYPES",
-        "MILTON_PICTURE_TYPES",
+        "MILTON_RESPONSIVE_IMAGE_TYPES",
         "MILTON_HERO_TYPES",
         "MILTON_CARD_TYPES",
     ):
@@ -63,7 +63,7 @@ def check_settings(app_configs, **kwargs):
         "MILTON_HERO_THEMES",
         "MILTON_CARD_THEMES",
         "MILTON_SLIDE_THEMES",
-        "MILTON_PICTURE_OVERLAY_THEMES",
+        "MILTON_RESPONSIVE_IMAGE_OVERLAY_THEMES",
     ):
         for entry in getattr(settings, name):
             if not isinstance(entry, str) and len(entry) != 2:
@@ -139,5 +139,15 @@ def check_settings(app_configs, **kwargs):
                             id="milton.E005",
                         )
                     )
+
+    slots = settings.MILTON_PAGE_CONTENT_SLOTS
+    if isinstance(slots, str) or not all(isinstance(slot, str) and slot for slot in slots):
+        errors.append(
+            checks.Error(
+                "MILTON_PAGE_CONTENT_SLOTS must be a list of placeholder slot names.",
+                hint='For example ("header_content", "additional_content").',
+                id="milton.E009",
+            )
+        )
 
     return errors

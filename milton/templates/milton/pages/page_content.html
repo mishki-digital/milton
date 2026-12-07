@@ -1,0 +1,19 @@
+{% load cms_tags sekizai_tags %}{% comment %}
+  Where a PageContentModel without a view is edited: its placeholders on a
+  bare page. A project overrides this template to use its own base template.
+{% endcomment %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ object }}</title>
+  {% render_block "css" %}
+</head>
+<body>
+  {% cms_toolbar %}
+  <main>
+    {% for placeholder in placeholders %}{% render_placeholder placeholder %}{% endfor %}
+  </main>
+  {% render_block "js" %}
+</body>
+</html>

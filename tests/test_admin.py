@@ -28,15 +28,15 @@ def add_plugin_url(placeholder, plugin_type, parent=None):
 @pytest.mark.parametrize(
     "plugin_type",
     [
-        "MiltonSectionPlugin",
-        "MiltonRowPlugin",
-        "MiltonFlexPlugin",
-        "MiltonPicturePlugin",
-        "MiltonCollapsiblePlugin",
-        "MiltonDividerPlugin",
-        "MiltonCardPlugin",
-        "MiltonHeroPlugin",
-        "MiltonSliderPlugin",
+        "SectionPlugin",
+        "RowPlugin",
+        "FlexPlugin",
+        "ResponsiveImagePlugin",
+        "CollapsiblePlugin",
+        "DividerPlugin",
+        "CardPlugin",
+        "HeroPlugin",
+        "SliderPlugin",
     ],
 )
 def test_add_form_renders(admin_client, placeholder, plugin_type):
@@ -46,23 +46,23 @@ def test_add_form_renders(admin_client, placeholder, plugin_type):
 
 
 def test_column_form_renders_inside_a_row(admin_client, placeholder):
-    row = add_plugin(placeholder, "MiltonRowPlugin", "en")
-    response = admin_client.get(add_plugin_url(placeholder, "MiltonColumnPlugin", parent=row))
+    row = add_plugin(placeholder, "RowPlugin", "en")
+    response = admin_client.get(add_plugin_url(placeholder, "ColumnPlugin", parent=row))
     assert response.status_code == 200
     assert b'name="span"' in response.content
 
 
 def test_section_form_shows_themes_but_hides_the_single_type(admin_client, placeholder):
-    html = admin_client.get(add_plugin_url(placeholder, "MiltonSectionPlugin")).content.decode()
+    html = admin_client.get(add_plugin_url(placeholder, "SectionPlugin")).content.decode()
     assert '<select name="theme"' in html
     assert '<input type="hidden" name="section_type"' in html
 
 
 # The plugin a child plugin has to be added to.
 PARENTS = {
-    "MiltonColumnPlugin": "MiltonRowPlugin",
-    "MiltonSlidePlugin": "MiltonSliderPlugin",
-    "MiltonPictureOverlayPlugin": "MiltonPicturePlugin",
+    "ColumnPlugin": "RowPlugin",
+    "SlidePlugin": "SliderPlugin",
+    "ResponsiveImageOverlayPlugin": "ResponsiveImagePlugin",
 }
 
 
@@ -77,13 +77,13 @@ def test_child_plugin_form_renders_inside_its_parent(admin_client, placeholder, 
 @pytest.mark.parametrize(
     ("plugin_type", "setting"),
     [
-        ("MiltonSectionPlugin", "MILTON_SECTION_THEMES"),
-        ("MiltonRowPlugin", "MILTON_ROW_THEMES"),
-        ("MiltonColumnPlugin", "MILTON_COLUMN_THEMES"),
-        ("MiltonHeroPlugin", "MILTON_HERO_THEMES"),
-        ("MiltonCardPlugin", "MILTON_CARD_THEMES"),
-        ("MiltonSlidePlugin", "MILTON_SLIDE_THEMES"),
-        ("MiltonPictureOverlayPlugin", "MILTON_PICTURE_OVERLAY_THEMES"),
+        ("SectionPlugin", "MILTON_SECTION_THEMES"),
+        ("RowPlugin", "MILTON_ROW_THEMES"),
+        ("ColumnPlugin", "MILTON_COLUMN_THEMES"),
+        ("HeroPlugin", "MILTON_HERO_THEMES"),
+        ("CardPlugin", "MILTON_CARD_THEMES"),
+        ("SlidePlugin", "MILTON_SLIDE_THEMES"),
+        ("ResponsiveImageOverlayPlugin", "MILTON_RESPONSIVE_IMAGE_OVERLAY_THEMES"),
     ],
 )
 def test_theme_is_only_offered_when_themes_are_configured(
@@ -108,7 +108,7 @@ def test_theme_is_only_offered_when_themes_are_configured(
 
 def test_row_theme_is_saved_through_the_form(admin_client, placeholder, settings):
     settings.MILTON_ROW_THEMES = [("dark", "Dark")]
-    url = add_plugin_url(placeholder, "MiltonRowPlugin")
+    url = add_plugin_url(placeholder, "RowPlugin")
 
     admin_client.post(url, {"theme": "dark", "tag_type": "div"})
 
@@ -116,7 +116,7 @@ def test_row_theme_is_saved_through_the_form(admin_client, placeholder, settings
 
 
 def test_row_can_be_added_through_the_form(admin_client, placeholder):
-    url = add_plugin_url(placeholder, "MiltonRowPlugin")
+    url = add_plugin_url(placeholder, "RowPlugin")
     data = {"label": "Teasers", "columns": "3", "gap": "md", "tag_type": "div"}
 
     response = admin_client.post(url, data)
@@ -127,7 +127,7 @@ def test_row_can_be_added_through_the_form(admin_client, placeholder):
 
 
 def test_row_form_rejects_too_many_columns(admin_client, placeholder):
-    url = add_plugin_url(placeholder, "MiltonRowPlugin")
+    url = add_plugin_url(placeholder, "RowPlugin")
     response = admin_client.post(url, {"columns": "13", "tag_type": "div"})
 
     assert not Row.objects.exists()
@@ -136,7 +136,7 @@ def test_row_form_rejects_too_many_columns(admin_client, placeholder):
 
 def test_slider_form_names_the_project_defaults(admin_client, placeholder, settings):
     settings.MILTON_SLIDER_DEFAULTS = {"autoplay": True, "slides_per_view": "3", "speed": 450}
-    html = admin_client.get(add_plugin_url(placeholder, "MiltonSliderPlugin")).content.decode()
+    html = admin_client.get(add_plugin_url(placeholder, "SliderPlugin")).content.decode()
 
     autoplay = html[html.index('<select name="autoplay"') :]
     assert "Default (Yes)" in autoplay[: autoplay.index("</select>")]
@@ -174,7 +174,7 @@ def rule_data(index, breakpoint, settings, applies_to="lower"):
 
 
 def test_slider_is_saved_with_responsive_rules(admin_client, placeholder, breakpoints):
-    url = add_plugin_url(placeholder, "MiltonSliderPlugin")
+    url = add_plugin_url(placeholder, "SliderPlugin")
     html = admin_client.get(url).content.decode()
     md, xl = breakpoints["md"], breakpoints["xl"]
     # By name, with its own screens, and a plain select: without the admin's
@@ -220,7 +220,7 @@ def test_slider_is_saved_with_responsive_rules(admin_client, placeholder, breakp
 def test_slider_form_rejects_a_rule_it_cannot_use(
     admin_client, placeholder, breakpoints, rule, message
 ):
-    url = add_plugin_url(placeholder, "MiltonSliderPlugin")
+    url = add_plugin_url(placeholder, "SliderPlugin")
     data = {**SLIDER_DATA, **rule_data(0, breakpoints["md"], rule)}
 
     response = admin_client.post(url, data)
@@ -232,7 +232,7 @@ def test_slider_form_rejects_a_rule_it_cannot_use(
 def test_a_slider_has_one_rule_for_a_breakpoint_and_what_it_applies_to(
     admin_client, placeholder, breakpoints
 ):
-    url = add_plugin_url(placeholder, "MiltonSliderPlugin")
+    url = add_plugin_url(placeholder, "SliderPlugin")
     md = breakpoints["md"]
     data = {
         **SLIDER_DATA,
@@ -249,7 +249,7 @@ def test_a_slider_has_one_rule_for_a_breakpoint_and_what_it_applies_to(
 
 
 def test_slider_form_hides_settings_that_depend_on_another(admin_client, placeholder, settings):
-    url = add_plugin_url(placeholder, "MiltonSliderPlugin")
+    url = add_plugin_url(placeholder, "SliderPlugin")
 
     def conditions(html):
         found = {}
@@ -287,7 +287,7 @@ def test_slider_form_hides_settings_that_depend_on_another(admin_client, placeho
 
 
 def test_slider_form_groups_its_settings(admin_client, placeholder):
-    html = admin_client.get(add_plugin_url(placeholder, "MiltonSliderPlugin")).content.decode()
+    html = admin_client.get(add_plugin_url(placeholder, "SliderPlugin")).content.decode()
 
     headings = re.findall(r"<h2[^>]*>\s*([^<]+?)\s*</h2>", html)
     assert headings == [
@@ -303,7 +303,7 @@ def test_slider_form_groups_its_settings(admin_client, placeholder):
 
 
 def test_rule_settings_widget_lists_what_a_rule_can_change(admin_client, placeholder):
-    html = admin_client.get(add_plugin_url(placeholder, "MiltonSliderPlugin")).content.decode()
+    html = admin_client.get(add_plugin_url(placeholder, "SliderPlugin")).content.decode()
 
     script = re.search(
         r"<milton-rule-settings>.*?<script type=\"application/json\">(.*?)</script>", html, re.S
@@ -339,7 +339,7 @@ def test_rule_settings_widget_lists_what_a_rule_can_change(admin_client, placeho
 
 
 def test_slider_form_rejects_an_unreadable_aspect_ratio(admin_client, placeholder):
-    url = add_plugin_url(placeholder, "MiltonSliderPlugin")
+    url = add_plugin_url(placeholder, "SliderPlugin")
     data = {**SLIDER_DATA, "aspect_ratio": "wide"}
     response = admin_client.post(url, data)
 

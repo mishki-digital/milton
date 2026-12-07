@@ -56,58 +56,58 @@ main > * + * {
 }
 
 /* A column stretches what is inside it; a button keeps its own width. */
-.milton-column > .sample-button {
+.column > .sample-button {
   align-self: flex-start;
 }
 
 /* Section */
 
-.milton-section__background {
+.section-background {
   background: #f3f5f7;
 }
 
-.milton-section + .milton-section > .milton-section__background {
+.section + .section > .section-background {
   border-top: 1px solid #dde2e7;
 }
 
-.milton-section--theme-dark {
+.section-theme-dark {
   color: #f7f9fb;
 }
 
-.milton-section--theme-dark > .milton-section__background {
+.section-theme-dark > .section-background {
   background: #243447;
   border-color: #243447;
 }
 
 /* Divider */
 
-.milton-divider {
+.divider {
   margin: 20px 0;
   border: 0;
   border-top: 2px solid #c5ccd3;
 }
 
-/* Picture */
+/* Responsive image */
 
-.milton-picture__image,
-.milton-card__image {
+.responsive-image-image,
+.card-image {
   width: 100%;
   border-radius: 6px;
 }
 
-.milton-picture__caption,
-.milton-card__caption,
-.milton-slide__caption {
+.responsive-image-caption,
+.card-caption,
+.slide-caption {
   margin-top: 6px;
   color: #5b6770;
   font-size: 13px;
 }
 
-.milton-picture-overlay {
+.responsive-image-overlay {
   padding: 18px;
 }
 
-.milton-picture-overlay--theme-badge > * {
+.responsive-image-overlay-theme-badge > * {
   padding: 6px 14px;
   border-radius: 999px;
   background: #fff;
@@ -118,55 +118,55 @@ main > * + * {
 
 /* Card */
 
-.milton-card {
+.card {
   overflow: hidden;
   border: 1px solid #dde2e7;
   border-radius: 8px;
   background: #fff;
 }
 
-.milton-card__image {
+.card-image {
   border-radius: 0;
 }
 
-.milton-card__content {
+.card-content {
   padding: 16px 18px 18px;
 }
 
-.milton-card__date {
+.card-date {
   display: block;
   margin-bottom: 4px;
   color: #5b6770;
   font-size: 13px;
 }
 
-.milton-card .sample-heading {
+.card .sample-heading {
   font-size: 18px;
 }
 
 /* Hero */
 
-.milton-hero {
+.hero {
   display: flex;
   align-items: flex-end;
 }
 
-.milton-hero__content {
+.hero-content {
   box-sizing: border-box;
   width: 100%;
   padding: 48px;
   background: linear-gradient(to top, rgb(16 24 32 / 70%), transparent);
 }
 
-.milton-hero--theme-dark {
+.hero-theme-dark {
   color: #fff;
 }
 
-.milton-hero .sample-heading {
+.hero .sample-heading {
   font-size: 36px;
 }
 
-.milton-hero .sample-text {
+.hero .sample-text {
   max-width: 34em;
   font-size: 18px;
 }
@@ -181,24 +181,24 @@ milton-collapsible:first-of-type {
   border-top: 1px solid #c5ccd3;
 }
 
-.milton-collapsible__trigger {
+.collapsible-trigger {
   display: flex;
   justify-content: space-between;
   padding: 14px 4px;
   font-weight: 600;
 }
 
-.milton-collapsible__trigger::after {
+.collapsible-trigger::after {
   content: "+";
   font-size: 20px;
   line-height: 1;
 }
 
-milton-collapsible[open] .milton-collapsible__trigger::after {
+milton-collapsible[open] .collapsible-trigger::after {
   content: "–";
 }
 
-.milton-collapsible__content {
+.collapsible-content {
   padding: 0 4px 16px;
 }
 
@@ -208,11 +208,11 @@ milton-slider {
   padding-bottom: 34px;
 }
 
-.milton-slide__image {
+.slide-image {
   border-radius: 6px;
 }
 
-.milton-slider__button {
+.slider-button {
   position: absolute;
   top: calc(50% - 17px);
   z-index: 2;
@@ -228,33 +228,33 @@ milton-slider {
   font-size: 0;
 }
 
-.milton-slider__button::before {
+.slider-button::before {
   color: #1f2933;
   font-size: 20px;
   line-height: 40px;
 }
 
-.milton-slider__button--prev {
+.slider-button-prev {
   left: 12px;
 }
 
-.milton-slider__button--prev::before {
+.slider-button-prev::before {
   content: "‹";
 }
 
-.milton-slider__button--next {
+.slider-button-next {
   right: 12px;
 }
 
-.milton-slider__button--next::before {
+.slider-button-next::before {
   content: "›";
 }
 
-.milton-slider__button--disabled {
+.slider-button-disabled {
   opacity: 0.4;
 }
 
-.milton-slider__pagination {
+.slider-pagination {
   position: absolute;
   inset: auto 0 0;
   display: flex;
@@ -262,7 +262,7 @@ milton-slider {
   gap: 8px;
 }
 
-.milton-slider__bullet {
+.slider-bullet {
   width: 10px;
   height: 10px;
   padding: 0;
@@ -274,7 +274,7 @@ milton-slider {
   font-size: 0;
 }
 
-.milton-slider__bullet--active {
+.slider-bullet-active {
   background: #2b6cb0;
 }
 
@@ -283,21 +283,21 @@ milton-slider {
  * the class to <body> for those.
  */
 
-.outlines .milton-section {
+.outlines .section {
   outline: 2px solid #3b82c4;
   outline-offset: -2px;
 }
 
-.outlines .milton-section__background {
+.outlines .section-background {
   background: #f1f6fb;
 }
 
-.outlines .milton-row {
+.outlines .row {
   outline: 2px dashed #2f9e6e;
   outline-offset: 4px;
 }
 
-.outlines .milton-column {
+.outlines .column {
   min-height: 64px;
   padding: 12px 14px;
   outline: 2px solid #d9485f;
@@ -305,13 +305,13 @@ milton-slider {
   background: #fdf1f3;
 }
 
-.outlines .milton-flex {
+.outlines .flex {
   padding: 12px;
   outline: 2px dashed #8b5cf6;
   outline-offset: -2px;
 }
 
-.outlines .milton-row + .milton-row,
-.outlines .milton-flex + .milton-flex {
+.outlines .row + .row,
+.outlines .flex + .flex {
   margin-top: 32px;
 }

@@ -21,7 +21,7 @@ There are two ways to change a plugin's markup.
 ``milton/plugins/<name>.html``. A template of the same path in the project
 replaces it for the whole site.
 
-**Add a template variant.** Sections, pictures, heroes and cards take their
+**Add a template variant.** Sections, responsive images, heroes and cards take their
 template from a ``MILTON_*_TYPES`` :ref:`setting <setting-types>`, so an
 editor can choose between variants:
 
@@ -67,9 +67,9 @@ A minimal card variant:
    {% load cms_tags milton %}{% include "milton/includes/css.html" %}
    <article{{ attrs }}>
      {% if instance.image %}
-       {% milton_image instance.image instance.size_set alt=alt_text css_class="milton-card__image" %}
+       {% milton_image instance.image instance.size_set alt=alt_text css_class="card-image" %}
      {% endif %}
-     <div class="milton-card__content">
+     <div class="card-content">
        {% for plugin in instance.child_plugin_instances %}{% render_plugin plugin %}{% endfor %}
      </div>
    </article>
@@ -148,7 +148,7 @@ Base the model on ``milton.models.base.MiltonPlugin`` and the plugin class on
      {% for plugin in instance.child_plugin_instances %}{% render_plugin plugin %}{% endfor %}
    </div>
 
-This plugin renders ``<div class="teasers teasers--per-row-3 …">``, has a
+This plugin renders ``<div class="teasers teasers-per-row-3 …">``, has a
 label and an attributes field, offers a theme while ``SITE_TEASERS_THEMES``
 lists any, and has responsive rules for its two layout fields.
 
@@ -165,7 +165,7 @@ What the base classes provide:
       The root element's class.
 
    ``get_modifiers(instance)``
-      The modifier names. ``"gap-md"`` becomes ``<block_class>--gap-md``.
+      The modifier names. ``"gap-md"`` becomes ``<block_class>-gap-md``.
       Modifiers are slugified, because their values may come from settings.
 
    ``get_extra_attrs(context, instance)``
@@ -230,7 +230,7 @@ Name the model fields that may differ per breakpoint in
 * adds a field per breakpoint to the plugin form, in a section per
   breakpoint,
 * validates the rules with the model's ``clean()``, and
-* renders ``<block_class>--<breakpoint>-<modifier>`` classes.
+* renders ``<block_class>-<breakpoint>-<modifier>`` classes.
 
 Three kinds of fields work: fields with ``choices``, yes/no fields and whole
 numbers. Anything else raises ``ImproperlyConfigured`` when the form is
@@ -244,13 +244,13 @@ The modifier of a rule is derived from the field's name and value:
 .. code-block:: python
 
    def get_rule_modifier(self, name, value):
-       # milton-flex--column, so also milton-flex--md-column.
+       # flex-column, so also flex-md-column.
        if name == "direction":
            return value
        return super().get_rule_modifier(name, value)
 
-The visibility rule, ``milton-hidden--<breakpoint>`` and
-``milton-only--<breakpoint>``, comes with the base class and needs nothing.
+The visibility rule, ``hidden-<breakpoint>`` and
+``only-<breakpoint>``, comes with the base class and needs nothing.
 
 The project's CSS then needs the media queries for the new classes, as for
 milton's own: see :doc:`responsive`.

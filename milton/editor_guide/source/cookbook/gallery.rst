@@ -1,11 +1,11 @@
 A gallery to swipe through
 ==========================
 
-Several pictures in a slider: three at a time on large screens, one on
+Several images in a slider: three at a time on large screens, one on
 phones.
 
 .. figure:: ../images/slider/example.png
-   :alt: A slider showing three pictures, with buttons and a pagination
+   :alt: A slider showing three images, with buttons and a pagination
    :width: 100%
 
 Structure
@@ -18,7 +18,7 @@ Structure
        ├── Slide (image)
        ├── Slide (image)
        ├── Slide (image)
-       └── … one slide per picture
+       └── … one slide per image
 
 Steps
 -----
@@ -27,7 +27,7 @@ Steps
 
    * Slides per view: **3**
    * Space between: **20**
-   * Aspect ratio: **4:3**, so that all pictures have the same shape
+   * Aspect ratio: **4:3**, so that all images have the same shape
    * Pagination: **One button per slide**
 
 2. In the table **Responsive rules** at the bottom of the form, add a
@@ -37,20 +37,20 @@ Steps
    * Applies to: **and lower**
    * Settings: **Slides per view** at **1** and **Space between** at **0**
 
-3. Save, then add a **Slide** inside the slider for each picture and choose
+3. Save, then add a **Slide** inside the slider for each image and choose
    its image.
 
 Result
 ------
 
-Three pictures side by side that visitors move through with the buttons, the
-pagination or by swiping. On small screens, one picture at a time.
+Three images side by side that visitors move through with the buttons, the
+pagination or by swiping. On small screens, one image at a time.
 
 Variations
 ----------
 
-* **One large picture at a time:** set Slides per view to **1** and choose
+* **One large image at a time:** set Slides per view to **1** and choose
   the effect **Fade**.
 * **A slider that advances by itself:** set Autoplay to **Yes**.
-* **Text on the pictures:** add text inside a slide. It is shown on top of
+* **Text on the images:** add text inside a slide. It is shown on top of
   the slide's image.

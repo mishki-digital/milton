@@ -56,7 +56,7 @@ class MiltonPluginBase(CMSPluginBase):
         ]
 
     def get_modifiers(self, instance):
-        """Modifier names; ``"gap-md"`` becomes ``<block_class>--gap-md``."""
+        """Modifier names; ``"gap-md"`` becomes ``<block_class>-gap-md``."""
         return []
 
     def get_rule_modifier(self, name, value):
@@ -66,17 +66,17 @@ class MiltonPluginBase(CMSPluginBase):
     def get_rule_classes(self, instance):
         """
         The classes of the plugin's responsive rules, widest breakpoint first:
-        ``<block_class>--<breakpoint>-<modifier>``, and ``milton-hidden--`` or
-        ``milton-only--<breakpoint>`` for visibility.
+        ``<block_class>-<breakpoint>-<modifier>``, and ``hidden-`` or
+        ``only-<breakpoint>`` for visibility.
         """
         classes = []
         for breakpoint, values in instance.get_responsive_rules():
             for name in self.responsive_fields:
                 if name in values:
                     modifier = slugify(self.get_rule_modifier(name, values[name]))
-                    classes.append(f"{self.block_class}--{breakpoint.name}-{modifier}")
+                    classes.append(f"{self.block_class}-{breakpoint.name}-{modifier}")
             if values.get(responsive.VISIBILITY) in (responsive.HIDDEN, responsive.ONLY):
-                classes.append(f"milton-{values[responsive.VISIBILITY]}--{breakpoint.name}")
+                classes.append(f"{values[responsive.VISIBILITY]}-{breakpoint.name}")
         return classes
 
     def get_rule_styles(self, name, value):
@@ -117,7 +117,7 @@ class MiltonPluginBase(CMSPluginBase):
         return [
             self.block_class,
             *(
-                f"{self.block_class}--{slugify(modifier)}"
+                f"{self.block_class}-{slugify(modifier)}"
                 for modifier in self.get_modifiers(instance)
             ),
             *self.get_rule_classes(instance),

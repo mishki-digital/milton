@@ -1,0 +1,19 @@
+{% load cms_tags sekizai_tags static %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Articles</title>
+  {% render_block "css" %}
+  <link rel="stylesheet" href="{% static 'demo/rules.css' %}">
+</head>
+<body>
+  {% cms_toolbar %}
+  <main>
+    {% render_placeholder page_content.header_content %}
+    <h1>Articles</h1>
+    {% render_placeholder page_content.additional_content %}
+  </main>
+  {% render_block "js" %}
+</body>
+</html>

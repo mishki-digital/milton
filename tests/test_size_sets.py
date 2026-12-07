@@ -20,7 +20,7 @@ from milton.images import (
     get_size_set_choices,
     get_size_sets,
 )
-from milton.models import Breakpoint, ImageSize, ImageSizeSet, Picture
+from milton.models import Breakpoint, ImageSize, ImageSizeSet, ResponsiveImage
 
 from .test_admin import add_plugin_url
 
@@ -76,11 +76,15 @@ def test_a_size_set_needs_readable_dimensions(db, values, field):
     assert field in error.value.message_dict
 
 
-def test_a_picture_renders_with_a_size_set_from_the_admin(
+def test_a_responsive_image_renders_with_a_size_set_from_the_admin(
     portrait, placeholder, render_page, make_image
 ):
     add_plugin(
-        placeholder, "MiltonPicturePlugin", "en", image=make_image(1600, 1200), size_set="portrait"
+        placeholder,
+        "ResponsiveImagePlugin",
+        "en",
+        image=make_image(1600, 1200),
+        size_set="portrait",
     )
     html = render_page()
     assert 'width="600" height="800"' in html
@@ -91,7 +95,11 @@ def test_a_deleted_size_set_leaves_the_image_as_uploaded(
     portrait, placeholder, render_page, make_image
 ):
     add_plugin(
-        placeholder, "MiltonPicturePlugin", "en", image=make_image(1600, 1200), size_set="portrait"
+        placeholder,
+        "ResponsiveImagePlugin",
+        "en",
+        image=make_image(1600, 1200),
+        size_set="portrait",
     )
     portrait.delete()
     assert 'width="1600" height="1200"' in render_page()
@@ -101,11 +109,11 @@ def test_form_classes_are_built_without_the_database():
     # No ``db`` fixture: a query here would fail the test. Form classes are
     # built while Django starts, before the tables may exist.
     assert "size_set" in SliderForm.base_fields
-    Picture._meta.get_field("size_set").formfield()
+    ResponsiveImage._meta.get_field("size_set").formfield()
 
 
 def test_plugin_form_offers_both_kinds_of_size_sets(admin_client, placeholder, portrait):
-    html = admin_client.get(add_plugin_url(placeholder, "MiltonPicturePlugin")).content.decode()
+    html = admin_client.get(add_plugin_url(placeholder, "ResponsiveImagePlugin")).content.decode()
     assert '<select name="size_set"' in html
     assert '<option value="teaser">Teaser</option>' in html
     assert '<option value="portrait">Portrait</option>' in html
@@ -113,13 +121,13 @@ def test_plugin_form_offers_both_kinds_of_size_sets(admin_client, placeholder, p
 
 def test_plugin_form_looks_size_sets_up_once(admin_client, placeholder, portrait):
     with CaptureQueriesContext(connection) as queries:
-        admin_client.get(add_plugin_url(placeholder, "MiltonPicturePlugin"))
+        admin_client.get(add_plugin_url(placeholder, "ResponsiveImagePlugin"))
     lookups = [query for query in queries if '"milton_imagesizeset"' in query["sql"]]
     assert len(lookups) == 1
 
 
 def test_plugin_form_refuses_an_unknown_size_set(db, portrait):
-    field = Picture._meta.get_field("size_set").formfield()
+    field = ResponsiveImage._meta.get_field("size_set").formfield()
     assert field.clean("portrait") == "portrait"
     assert field.clean("") == ""
     with pytest.raises(ValidationError):
@@ -128,7 +136,7 @@ def test_plugin_form_refuses_an_unknown_size_set(db, portrait):
 
 def test_plugin_form_keeps_the_value_while_there_are_no_size_sets(db, settings):
     settings.MILTON_SIZE_SETS = {}
-    field = Picture._meta.get_field("size_set").formfield()
+    field = ResponsiveImage._meta.get_field("size_set").formfield()
     assert field.widget.is_hidden
     assert field.clean("gone") == "gone"
 
@@ -136,7 +144,7 @@ def test_plugin_form_keeps_the_value_while_there_are_no_size_sets(db, settings):
 def test_admin_lists_the_sites_size_sets_and_the_added_ones(
     admin_client, portrait, placeholder, make_image
 ):
-    add_plugin(placeholder, "MiltonPicturePlugin", "en", image=make_image(), size_set="portrait")
+    add_plugin(placeholder, "ResponsiveImagePlugin", "en", image=make_image(), size_set="portrait")
     html = admin_client.get(reverse("admin:milton_imagesizeset_changelist")).content.decode()
     assert "<strong>Teaser</strong> (800 px wide, 2:1)" in html
     assert "600 px wide, 3:4" in html
@@ -315,7 +323,7 @@ def test_a_picture_gets_a_source_for_each_crop(placeholder, render_page, make_im
     add_size(size_set, breakpoints["sm"], "lower", width=400, aspect_ratio="1:1")
     add_size(size_set, breakpoints["md"], "only", width=600, aspect_ratio="4:3")
     add_plugin(
-        placeholder, "MiltonPicturePlugin", "en", image=make_image(2400, 1800), size_set="stage"
+        placeholder, "ResponsiveImagePlugin", "en", image=make_image(2400, 1800), size_set="stage"
     )
 
     html = render_page()
@@ -326,7 +334,7 @@ def test_a_picture_gets_a_source_for_each_crop(placeholder, render_page, make_im
         ("(max-width: 480px)", "400", "400"),
         ("(min-width: 1025px)", "1200", "400"),
     ]
-    assert re.search(r'<img class="milton-image[^>]*width="800" height="400"', html)
+    assert re.search(r'<img class="image[^>]*width="800" height="400"', html)
 
 
 def test_sizes_of_the_same_shape_share_one_srcset(
@@ -336,7 +344,7 @@ def test_sizes_of_the_same_shape_share_one_srcset(
     add_size(size_set, breakpoints["lg"], "above", width=1000)
     add_size(size_set, breakpoints["sm"], "lower", width=300)
     add_plugin(
-        placeholder, "MiltonPicturePlugin", "en", image=make_image(2400, 1800), size_set="wide"
+        placeholder, "ResponsiveImagePlugin", "en", image=make_image(2400, 1800), size_set="wide"
     )
 
     html = render_page()

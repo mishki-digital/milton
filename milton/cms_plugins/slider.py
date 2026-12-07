@@ -110,15 +110,15 @@ class SliderResponsiveRuleInline(BreakpointInlineMixin, admin.TabularInline):
 
 
 @plugin_pool.register_plugin
-class MiltonSliderPlugin(MiltonPluginBase):
+class SliderPlugin(MiltonPluginBase):
     model = models.Slider
     form = SliderForm
     name = _("Slider")
     module = _("Content")
     render_template = "milton/plugins/slider.html"
     allow_children = True
-    child_classes = ["MiltonSlidePlugin"]
-    block_class = "milton-slider"
+    child_classes = ["SlidePlugin"]
+    block_class = "slider"
     inlines = [SliderResponsiveRuleInline]
     # "Responsive rules" is the table below the form here.
     responsive_title = _("Visibility")
@@ -179,14 +179,14 @@ class MiltonSliderPlugin(MiltonPluginBase):
 
 
 @plugin_pool.register_plugin
-class MiltonSlidePlugin(MiltonPluginBase):
+class SlidePlugin(MiltonPluginBase):
     model = models.Slide
     name = _("Slide")
     module = _("Content")
     render_template = "milton/plugins/slide.html"
     allow_children = True
-    parent_classes = ["MiltonSliderPlugin"]
-    block_class = "milton-slide"
+    parent_classes = ["SliderPlugin"]
+    block_class = "slide"
 
     fieldsets = [
         (None, {"fields": ("image", "alt_text", "caption", "theme")}),

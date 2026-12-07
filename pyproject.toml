@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "milton"
 dynamic = ["version"]
-description = "Structural django CMS plugins: layout, responsive pictures and collapsibles, with no visual styling."
+description = "Structural django CMS plugins: layout, responsive images and collapsibles, with no visual styling."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

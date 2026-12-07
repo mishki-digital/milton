@@ -23,7 +23,7 @@ Image
    An optional image from the media library, shown above the content.
 
 Size set
-   The shape the image is cut to, see :doc:`picture`. Use the same size set
+   The shape the image is cut to, see :doc:`responsive_image`. Use the same size set
    for all cards of a row, so that their images have the same shape.
 
 Alternative text

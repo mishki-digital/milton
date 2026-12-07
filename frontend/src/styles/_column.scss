@@ -2,32 +2,32 @@
 
 // Column: a grid item that stacks its own content vertically.
 
-.milton-column {
+.column {
   display: flex;
   flex-direction: column;
   // Lets wide content shrink instead of stretching the grid track.
   min-width: 0;
 
   @for $count from 1 through config.$grid-columns {
-    &--span-#{$count} {
+    &-span-#{$count} {
       grid-column-end: span #{$count};
     }
   }
 
   @for $count from 1 through config.$grid-columns - 1 {
-    &--offset-#{$count} {
+    &-offset-#{$count} {
       grid-column-start: #{$count + 1};
     }
   }
 
   @each $name, $value in config.$distribution {
-    &--justify-#{$name} {
+    &-justify-#{$name} {
       justify-content: $value;
     }
   }
 
   @each $name, $value in config.$alignment {
-    &--align-#{$name} {
+    &-align-#{$name} {
       align-items: $value;
     }
   }

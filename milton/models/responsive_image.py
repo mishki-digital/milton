@@ -8,12 +8,12 @@ from .base import MiltonPlugin
 from .mixins import CaptionMixin, ImageMixin, LinkMixin
 
 
-class Picture(ImageMixin, CaptionMixin, LinkMixin, MiltonPlugin):
+class ResponsiveImage(ImageMixin, CaptionMixin, LinkMixin, MiltonPlugin):
     class Loading(models.TextChoices):
         LAZY = "lazy", _("Lazy: load when scrolled near")
         EAGER = "eager", _("Eager: load immediately")
 
-    # A picture without an image is pointless, so it is required here.
+    # A responsive image plugin without an image is pointless, so it is required here.
     image = FilerImageField(
         verbose_name=_("Image"),
         null=True,
@@ -21,9 +21,9 @@ class Picture(ImageMixin, CaptionMixin, LinkMixin, MiltonPlugin):
         related_name="+",
     )
     size_set = SizeSetField()
-    picture_type = SettingChoicesField(
+    responsive_image_type = SettingChoicesField(
         _("Type"),
-        setting="MILTON_PICTURE_TYPES",
+        setting="MILTON_RESPONSIVE_IMAGE_TYPES",
         help_text=_("Determines the template used for this image."),
     )
     loading = models.CharField(
@@ -35,8 +35,8 @@ class Picture(ImageMixin, CaptionMixin, LinkMixin, MiltonPlugin):
     )
 
     class Meta:
-        verbose_name = _("Picture")
-        verbose_name_plural = _("Pictures")
+        verbose_name = _("Responsive image")
+        verbose_name_plural = _("Responsive images")
 
     def __str__(self):
         return self.label or self.get_short_description()
@@ -49,8 +49,8 @@ class Picture(ImageMixin, CaptionMixin, LinkMixin, MiltonPlugin):
         return self.image.label
 
 
-class PictureOverlay(MiltonPlugin):
-    """Content laid over a picture, such as a title or a badge."""
+class ResponsiveImageOverlay(MiltonPlugin):
+    """Content laid over a responsive image, such as a title or a badge."""
 
     class Placement(models.TextChoices):
         TOP_LEFT = "top-left", _("Top left")
@@ -65,7 +65,7 @@ class PictureOverlay(MiltonPlugin):
 
     theme = SettingChoicesField(
         _("Theme"),
-        setting="MILTON_PICTURE_OVERLAY_THEMES",
+        setting="MILTON_RESPONSIVE_IMAGE_OVERLAY_THEMES",
         include_blank=True,
         help_text=_("Visual theme applied to this overlay."),
     )
@@ -75,12 +75,12 @@ class PictureOverlay(MiltonPlugin):
         max_length=16,
         choices=Placement.choices,
         default=Placement.CENTER,
-        help_text=_("Where the content sits on the picture."),
+        help_text=_("Where the content sits on the image."),
     )
 
     class Meta:
-        verbose_name = _("Picture overlay")
-        verbose_name_plural = _("Picture overlays")
+        verbose_name = _("Responsive image overlay")
+        verbose_name_plural = _("Responsive image overlays")
 
     def get_short_description(self):
         return self.label or self.get_placement_display()

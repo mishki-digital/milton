@@ -1,7 +1,7 @@
 {% load cms_tags %}{% if not instance.hidden %}{% include "milton/includes/css.html" %}
 <{{ instance.tag_type }}{{ attrs }}>
-  <div class="milton-section__background"></div>
-  <div class="milton-section__inner">
+  <div class="section-background"></div>
+  <div class="section-inner">
     {% for plugin in instance.child_plugin_instances %}{% render_plugin plugin %}{% endfor %}
   </div>
 </{{ instance.tag_type }}>

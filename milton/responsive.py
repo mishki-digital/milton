@@ -14,10 +14,10 @@ The rules are stored on the plugin as JSON (``MiltonPlugin.responsive``)::
 Milton renders them as classes. The project writes the media queries that
 give the classes their effect:
 
-- ``<block>--<breakpoint>-<modifier>``, such as ``milton-row--md-columns-2``:
+- ``<block>-<breakpoint>-<modifier>``, such as ``row-md-columns-2``:
   the modifier applies on screens up to the breakpoint.
-- ``milton-hidden--<breakpoint>``: hidden on screens up to the breakpoint.
-- ``milton-only--<breakpoint>``: hidden on screens wider than the breakpoint.
+- ``hidden-<breakpoint>``: hidden on screens up to the breakpoint.
+- ``only-<breakpoint>``: hidden on screens wider than the breakpoint.
 
 That works for the site's own breakpoints, which the project's CSS knows. For
 a rule on a breakpoint an editor added, no such media query can exist, so
@@ -325,7 +325,7 @@ def build_rule_styles(block_class, rules, fields, get_styles):
         return "", ""
 
     digest = hashlib.blake2s(repr((block_class, blocks)).encode(), digest_size=4).hexdigest()
-    scope = f"milton-rules-{digest}"
+    scope = f"rules-{digest}"
     css = "".join(
         f"@media {media}{{.{scope}.{block_class}{suffix}{{{declarations}}}}}"
         for media, suffix, declarations in blocks

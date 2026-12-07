@@ -24,11 +24,13 @@ DEFAULTS = {
     # Template variants: (value, label, template). With fewer than two entries
     # the field is hidden in the plugin form.
     "MILTON_SECTION_TYPES": (("default", _("Default"), "milton/plugins/section.html"),),
-    "MILTON_PICTURE_TYPES": (("default", _("Default"), "milton/plugins/picture.html"),),
+    "MILTON_RESPONSIVE_IMAGE_TYPES": (
+        ("default", _("Default"), "milton/plugins/responsive_image.html"),
+    ),
     "MILTON_HERO_TYPES": (("default", _("Default"), "milton/plugins/hero.html"),),
     "MILTON_CARD_TYPES": (("default", _("Default"), "milton/plugins/card.html"),),
     # Theme hooks: (value, label). Milton only emits a class such as
-    # ``milton-section--theme-<value>``; the project styles it. While a list is
+    # ``section-theme-<value>``; the project styles it. While a list is
     # empty, the plugin form has no theme field.
     "MILTON_SECTION_THEMES": (),
     "MILTON_ROW_THEMES": (),
@@ -36,7 +38,7 @@ DEFAULTS = {
     "MILTON_HERO_THEMES": (),
     "MILTON_CARD_THEMES": (),
     "MILTON_SLIDE_THEMES": (),
-    "MILTON_PICTURE_OVERLAY_THEMES": (),
+    "MILTON_RESPONSIVE_IMAGE_OVERLAY_THEMES": (),
     # What a slider does where an editor leaves a field empty. A project may
     # override any subset of these keys.
     "MILTON_SLIDER_DEFAULTS": {
@@ -52,12 +54,14 @@ DEFAULTS = {
     # for "screens up to this width". They are kept as rows of
     # milton.models.Breakpoint, where editors can add more; see
     # milton.breakpoints. Editors add responsive rules per breakpoint, which
-    # milton renders as classes such as ``milton-row--md-columns-2``; the
+    # milton renders as classes such as ``row-md-columns-2``; the
     # widths here also give the srcset candidates of images without their own
     # sizes.
     "MILTON_BREAKPOINTS": {"sm": 480, "md": 768, "lg": 1024, "xl": 1440},
     # Named image size sets, see milton.images.
     "MILTON_SIZE_SETS": {},
+    # The placeholder slots of a PageContentModel, see milton.pages.
+    "MILTON_PAGE_CONTENT_SLOTS": ("header_content", "additional_content"),
 }
 
 

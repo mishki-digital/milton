@@ -5,6 +5,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
+### Added
+
+- `PageContentModel`: placeholders for a page that is a Django view and not
+  a CMS page, one object per page name and language, with the slots of
+  `MILTON_PAGE_CONTENT_SLOTS`. `milton.pages.get_page_content()` gets it in
+  a view, and `milton/cms_config.py` registers it with the CMS toolbar so
+  editors fill it on the page itself. Its table is made by the migration
+  `0002_pagecontentmodel`.
+
+### Changed
+
+- Plugin classes have no `Milton` prefix: `MiltonRowPlugin` is `RowPlugin`,
+  and so on for all thirteen. Plugins stored under the old names need their
+  `plugin_type` updated. The base classes `MiltonPlugin` and
+  `MiltonPluginBase` keep their names.
+- CSS classes have no `milton-` prefix and no `__` or `--`: `milton-row` is
+  `row`, `milton-section__inner` is `section-inner`, `milton-row--gap-md` is
+  `row-gap-md`, `milton-row--md-columns-2` is `row-md-columns-2`, and
+  `milton-hidden--md` is `hidden-md`. The custom elements and the
+  `--milton-*` custom properties are unchanged.
+- The picture plugin is the responsive image plugin, in every name:
+  `PicturePlugin` and `PictureOverlayPlugin` are `ResponsiveImagePlugin` and
+  `ResponsiveImageOverlayPlugin`; the models `Picture` and `PictureOverlay`
+  are `ResponsiveImage` and `ResponsiveImageOverlay`; the field
+  `picture_type` is `responsive_image_type`; the classes `picture` and
+  `picture-overlay` are `responsive-image` and `responsive-image-overlay`;
+  the settings are `MILTON_RESPONSIVE_IMAGE_TYPES` and
+  `MILTON_RESPONSIVE_IMAGE_OVERLAY_THEMES`; the templates are
+  `milton/plugins/responsive_image.html` and `responsive_image_overlay.html`.
+  The migration `0003_rename_picture_to_responsive_image` renames the
+  tables. Editors see "Responsive image" and "Responsive image overlay".
+
+## [0.1.0] - 2026-12-06
+
 ### Added
 
 - Layout plugins: section, row, column and flex layout.

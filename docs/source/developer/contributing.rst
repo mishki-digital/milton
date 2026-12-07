@@ -149,7 +149,7 @@ A scene is a function that builds plugins and returns the pictures to take:
        page, ph = b.page("Divider")
        section = b.section(ph)
        b.text(ph, section, 0)
-       divider = b.add(ph, "MiltonDividerPlugin", section)
+       divider = b.add(ph, "DividerPlugin", section)
        b.text(ph, section, 1)
        return [
            Example("divider/example", b.url(page), width=800),
@@ -207,9 +207,9 @@ Releasing
 ---------
 
 1. Set the version in ``milton/__init__.py`` and move the "Unreleased"
-   entries of ``CHANGELOG.md`` under it. Set the same version in the install
-   instructions of ``README.md`` and :doc:`installation`; a test fails while
-   they name another one.
+   entries of ``CHANGELOG.md`` under it. Set the same version in the badge
+   and the install instructions of ``README.md`` and in :doc:`installation`;
+   a test fails while they name another one.
 2. Run ``npm run build`` in ``frontend/`` and commit the built files if
    they changed.
 3. Regenerate the screenshots if a form or template changed.

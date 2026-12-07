@@ -7,12 +7,12 @@ from .base import ADVANCED_FIELDSET, ATTRIBUTES_FIELDSET, MiltonPluginBase
 
 
 @plugin_pool.register_plugin
-class MiltonSectionPlugin(MiltonPluginBase):
+class SectionPlugin(MiltonPluginBase):
     model = models.Section
     name = _("Section")
     module = _("Layout")
     allow_children = True
-    block_class = "milton-section"
+    block_class = "section"
     default_template = "milton/plugins/section.html"
 
     fieldsets = [
@@ -35,13 +35,13 @@ class MiltonSectionPlugin(MiltonPluginBase):
 
 
 @plugin_pool.register_plugin
-class MiltonRowPlugin(MiltonPluginBase):
+class RowPlugin(MiltonPluginBase):
     model = models.Row
     name = _("Row")
     module = _("Layout")
     render_template = "milton/plugins/row.html"
     allow_children = True
-    block_class = "milton-row"
+    block_class = "row"
     responsive_fields = ("columns", "gap", "justify", "align", "reverse")
 
     fieldsets = [
@@ -92,14 +92,14 @@ class MiltonRowPlugin(MiltonPluginBase):
 
 
 @plugin_pool.register_plugin
-class MiltonColumnPlugin(MiltonPluginBase):
+class ColumnPlugin(MiltonPluginBase):
     model = models.Column
     name = _("Column")
     module = _("Layout")
     render_template = "milton/plugins/column.html"
     allow_children = True
-    parent_classes = ["MiltonRowPlugin"]
-    block_class = "milton-column"
+    parent_classes = ["RowPlugin"]
+    block_class = "column"
     responsive_fields = ("span", "offset", "justify", "align")
 
     fieldsets = [
@@ -135,13 +135,13 @@ class MiltonColumnPlugin(MiltonPluginBase):
 
 
 @plugin_pool.register_plugin
-class MiltonFlexPlugin(MiltonPluginBase):
+class FlexPlugin(MiltonPluginBase):
     model = models.Flex
     name = _("Flex layout")
     module = _("Layout")
     render_template = "milton/plugins/flex.html"
     allow_children = True
-    block_class = "milton-flex"
+    block_class = "flex"
     responsive_fields = ("direction", "gap", "justify", "align", "wrap")
 
     fieldsets = [
@@ -167,7 +167,7 @@ class MiltonFlexPlugin(MiltonPluginBase):
         return modifiers
 
     def get_rule_modifier(self, name, value):
-        # As above, a direction is a modifier by itself: milton-flex--md-column.
+        # As above, a direction is a modifier by itself: flex-md-column.
         if name == "direction":
             return value
         return super().get_rule_modifier(name, value)
@@ -187,12 +187,12 @@ class MiltonFlexPlugin(MiltonPluginBase):
 
 
 @plugin_pool.register_plugin
-class MiltonDividerPlugin(MiltonPluginBase):
+class DividerPlugin(MiltonPluginBase):
     model = models.Divider
     name = _("Divider")
     module = _("Layout")
     render_template = "milton/plugins/divider.html"
-    block_class = "milton-divider"
+    block_class = "divider"
 
     fieldsets = [
         (None, {"fields": ("label",)}),

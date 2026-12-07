@@ -18,7 +18,7 @@ def rendered_options(html):
 
 @pytest.fixture
 def slider(placeholder):
-    return add_plugin(placeholder, "MiltonSliderPlugin", "en")
+    return add_plugin(placeholder, "SliderPlugin", "en")
 
 
 def make_rule(slider, breakpoint, applies_to="lower", **settings):
@@ -178,8 +178,8 @@ def test_screens_with_the_same_values_are_one_step():
 
 
 def test_buttons_and_pagination_can_differ_by_screen(placeholder, render_page, breakpoints):
-    slider = add_plugin(placeholder, "MiltonSliderPlugin", "en", navigation=False)
-    add_plugin(placeholder, "MiltonSlidePlugin", "en", target=slider)
+    slider = add_plugin(placeholder, "SliderPlugin", "en", navigation=False)
+    add_plugin(placeholder, "SlidePlugin", "en", target=slider)
     make_rule(slider, breakpoints["lg"], "above", navigation=True, pagination=True)
 
     html = render_page()
@@ -189,8 +189,8 @@ def test_buttons_and_pagination_can_differ_by_screen(placeholder, render_page, b
     assert (options["navigation"], options["pagination"]) == (False, False)
     assert options["paginationType"] == "bullets"
     assert options["breakpoints"] == {"769": {"navigation": True, "pagination": True}}
-    assert 'class="milton-slider__button milton-slider__button--prev"' in html
-    assert '<div class="milton-slider__pagination"></div>' in html
+    assert 'class="slider-button slider-button-prev"' in html
+    assert '<div class="slider-pagination"></div>' in html
 
 
 def test_controls_no_screen_shows_are_left_out(slider, breakpoints):
@@ -274,7 +274,7 @@ def test_aspect_ratio_is_validated(slider):
 
 def test_copying_a_slider_copies_its_rules(placeholder, slider, breakpoints):
     make_rule(slider, breakpoints["md"], "only", slides_per_view="2")
-    copy = add_plugin(placeholder, "MiltonSliderPlugin", "en")
+    copy = add_plugin(placeholder, "SliderPlugin", "en")
 
     copy.copy_relations(slider)
 
@@ -288,7 +288,7 @@ def test_slider_markup(placeholder, render_page, make_image, settings):
     settings.MILTON_SLIDE_THEMES = [("dark", "Dark")]
     slider = add_plugin(
         placeholder,
-        "MiltonSliderPlugin",
+        "SliderPlugin",
         "en",
         aspect_ratio="2:1",
         pagination="bullets",
@@ -296,35 +296,35 @@ def test_slider_markup(placeholder, render_page, make_image, settings):
     )
     first = add_plugin(
         placeholder,
-        "MiltonSlidePlugin",
+        "SlidePlugin",
         "en",
         target=slider,
         image=make_image(1600, 1200, default_caption="Stock"),
         theme="dark",
         link={"external_link": "https://example.com/"},
     )
-    add_plugin(placeholder, "MiltonFlexPlugin", "en", target=first, attributes={"id": "on-slide"})
-    add_plugin(placeholder, "MiltonSlidePlugin", "en", target=slider, image=make_image(800, 800))
+    add_plugin(placeholder, "FlexPlugin", "en", target=first, attributes={"id": "on-slide"})
+    add_plugin(placeholder, "SlidePlugin", "en", target=slider, image=make_image(800, 800))
 
     html = render_page()
 
     assert (
         '<milton-slider aria-label="Slider" aria-roledescription="carousel" '
-        'class="milton-slider milton-slider--aspect-ratio custom" role="region">' in html
+        'class="slider slider-aspect-ratio custom" role="region">' in html
     )
-    assert '<div class="swiper milton-slider__viewport">' in html
-    assert '<div class="milton-slide milton-slide--theme-dark swiper-slide">' in html
+    assert '<div class="swiper slider-viewport">' in html
+    assert '<div class="slide slide-theme-dark swiper-slide">' in html
     assert html.count("swiper-slide") == 2
-    assert '<a class="milton-slide__link" href="https://example.com/">' in html
-    assert '<figcaption class="milton-slide__caption">Stock</figcaption>' in html
-    assert html.index("milton-slide__content") < html.index('id="on-slide"')
-    assert 'class="milton-slider__button milton-slider__button--prev"' in html
-    assert 'class="milton-slider__button milton-slider__button--next"' in html
-    assert '<div class="milton-slider__pagination"></div>' in html
+    assert '<a class="slide-link" href="https://example.com/">' in html
+    assert '<figcaption class="slide-caption">Stock</figcaption>' in html
+    assert html.index("slide-content") < html.index('id="on-slide"')
+    assert 'class="slider-button slider-button-prev"' in html
+    assert 'class="slider-button slider-button-next"' in html
+    assert '<div class="slider-pagination"></div>' in html
     assert html.count('src="/static/milton/milton.js"') == 1
 
     # Slide images are cropped to the slider's shape; only the first loads eagerly.
-    images = re.findall(r"<img [^>]*milton-slide__image[^>]*>", html)
+    images = re.findall(r"<img [^>]*slide-image[^>]*>", html)
     assert len(images) == 2
     assert 'width="1600" height="800"' in images[0] and 'loading="eager"' in images[0]
     assert 'width="800" height="400"' in images[1] and 'loading="lazy"' in images[1]
@@ -336,20 +336,20 @@ def test_slider_markup(placeholder, render_page, make_image, settings):
 
 def test_slider_without_controls(placeholder, render_page, settings):
     settings.MILTON_SLIDER_DEFAULTS = {"navigation": False}
-    slider = add_plugin(placeholder, "MiltonSliderPlugin", "en")
-    add_plugin(placeholder, "MiltonSlidePlugin", "en", target=slider)
+    slider = add_plugin(placeholder, "SliderPlugin", "en")
+    add_plugin(placeholder, "SlidePlugin", "en", target=slider)
 
     html = render_page()
 
     assert '<milton-slider aria-label="Slider" aria-roledescription="carousel" ' in html
-    assert "milton-slider__button" not in html
-    assert "milton-slider__pagination" not in html
-    assert "milton-slide__media" not in html
+    assert "slider-button" not in html
+    assert "slider-pagination" not in html
+    assert "slide-media" not in html
 
 
 def test_slide_images_use_the_sliders_size_set(placeholder, render_page, make_image):
-    slider = add_plugin(placeholder, "MiltonSliderPlugin", "en", size_set="square")
-    add_plugin(placeholder, "MiltonSlidePlugin", "en", target=slider, image=make_image(1600, 1200))
+    slider = add_plugin(placeholder, "SliderPlugin", "en", size_set="square")
+    add_plugin(placeholder, "SlidePlugin", "en", target=slider, image=make_image(1600, 1200))
 
     assert 'width="600" height="600"' in render_page()
 

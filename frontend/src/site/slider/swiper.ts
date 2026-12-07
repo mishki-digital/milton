@@ -104,21 +104,21 @@ export function createSlider(host: HTMLElement, options: SliderOptions): Slider 
         ? false
         : {
             enabled: navigation,
-            prevEl: host.querySelector<HTMLElement>(':scope > .milton-slider__button--prev'),
-            nextEl: host.querySelector<HTMLElement>(':scope > .milton-slider__button--next'),
-            disabledClass: 'milton-slider__button--disabled',
-            lockClass: 'milton-slider__button--locked',
+            prevEl: host.querySelector<HTMLElement>(':scope > .slider-button-prev'),
+            nextEl: host.querySelector<HTMLElement>(':scope > .slider-button-next'),
+            disabledClass: 'slider-button-disabled',
+            lockClass: 'slider-button-locked',
           },
     pagination:
       pagination === undefined
         ? false
         : {
             enabled: pagination,
-            el: host.querySelector<HTMLElement>(':scope > .milton-slider__pagination'),
+            el: host.querySelector<HTMLElement>(':scope > .slider-pagination'),
             type: paginationType ?? 'bullets',
             clickable: true,
-            bulletClass: 'milton-slider__bullet',
-            bulletActiveClass: 'milton-slider__bullet--active',
+            bulletClass: 'slider-bullet',
+            bulletActiveClass: 'slider-bullet-active',
             // Real buttons with a number, so the pagination works unstyled.
             renderBullet: (index, className) =>
               `<button type="button" class="${className}" aria-label="${bulletLabel(index + 1)}">${index + 1}</button>`,

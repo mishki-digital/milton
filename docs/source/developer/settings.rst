@@ -23,13 +23,13 @@ Overview
      - ``12``
    * - :ref:`MILTON_TAG_CHOICES <setting-tag-choices>`
      - ``("div", "section", "article", "header", "footer", "aside")``
-   * - :ref:`MILTON_SECTION_TYPES <setting-types>`, ``MILTON_PICTURE_TYPES``,
+   * - :ref:`MILTON_SECTION_TYPES <setting-types>`, ``MILTON_RESPONSIVE_IMAGE_TYPES``,
        ``MILTON_HERO_TYPES``, ``MILTON_CARD_TYPES``
      - One entry, ``"default"``, with milton's own template
    * - :ref:`MILTON_SECTION_THEMES <setting-themes>`, ``MILTON_ROW_THEMES``,
        ``MILTON_COLUMN_THEMES``, ``MILTON_HERO_THEMES``,
        ``MILTON_CARD_THEMES``, ``MILTON_SLIDE_THEMES``,
-       ``MILTON_PICTURE_OVERLAY_THEMES``
+       ``MILTON_RESPONSIVE_IMAGE_OVERLAY_THEMES``
      - ``()``: no theme field
    * - :ref:`MILTON_BREAKPOINTS <setting-breakpoints>`
      - ``{"sm": 480, "md": 768, "lg": 1024, "xl": 1440}``
@@ -37,6 +37,8 @@ Overview
      - ``{}``: only the size sets from the admin
    * - :ref:`MILTON_SLIDER_DEFAULTS <setting-slider-defaults>`
      - One slide per view, sliding, with navigation buttons
+   * - :ref:`MILTON_PAGE_CONTENT_SLOTS <setting-page-content-slots>`
+     - ``("header_content", "additional_content")``
 
 
 Layout
@@ -68,7 +70,7 @@ Layout
 Template variants
 -----------------
 
-``MILTON_SECTION_TYPES``, ``MILTON_PICTURE_TYPES``, ``MILTON_HERO_TYPES``, ``MILTON_CARD_TYPES``
+``MILTON_SECTION_TYPES``, ``MILTON_RESPONSIVE_IMAGE_TYPES``, ``MILTON_HERO_TYPES``, ``MILTON_CARD_TYPES``
    Each is a list of ``(value, label, template)``. The plugin renders with
    the template of the type an editor picked.
 
@@ -84,7 +86,7 @@ Template variants
    * The "Type" field is hidden in the plugin form while a list has fewer
      than two entries.
    * A type other than ``"default"`` also adds a class,
-     ``milton-section--type-narrow``, so a variant that only differs in
+     ``section-type-narrow``, so a variant that only differs in
      looks can reuse milton's template.
    * A plugin whose stored type is no longer in the list falls back to
      milton's own template.
@@ -97,7 +99,7 @@ Template variants
 Themes
 ------
 
-``MILTON_SECTION_THEMES``, ``MILTON_ROW_THEMES``, ``MILTON_COLUMN_THEMES``, ``MILTON_HERO_THEMES``, ``MILTON_CARD_THEMES``, ``MILTON_SLIDE_THEMES``, ``MILTON_PICTURE_OVERLAY_THEMES``
+``MILTON_SECTION_THEMES``, ``MILTON_ROW_THEMES``, ``MILTON_COLUMN_THEMES``, ``MILTON_HERO_THEMES``, ``MILTON_CARD_THEMES``, ``MILTON_SLIDE_THEMES``, ``MILTON_RESPONSIVE_IMAGE_OVERLAY_THEMES``
    Each is a list of ``(value, label)``, or of bare strings, which get a
    label made from the value (``"deep_blue"`` becomes "Deep Blue").
 
@@ -107,7 +109,7 @@ Themes
       MILTON_CARD_THEMES = ["outlined", "filled"]
 
    A theme is a hook, and nothing more: milton renders the class
-   ``milton-section--theme-dark`` and the project styles it.
+   ``section-theme-dark`` and the project styles it.
 
    **A plugin's form only has a "Theme" field while its list is not empty.**
    Every list is empty by default, so a fresh installation has no theme
@@ -135,7 +137,7 @@ Breakpoints
 
    * Plugin forms offer :doc:`responsive rules <responsive>` for every
      breakpoint. The name becomes part of a class, such as
-     ``milton-row--md-columns-2``.
+     ``row-md-columns-2``.
    * They are the choices in a slider's "Responsive rules" table.
    * They are the choices for the sizes of a size set that is added in the
      admin.
@@ -172,7 +174,7 @@ Images
 ------
 
 ``MILTON_SIZE_SETS``
-   Named crops and sizes for images: the site's own size sets. Pictures,
+   Named crops and sizes for images: the site's own size sets. Responsive images,
    cards, heroes and sliders offer them in a "Size set" field, together
    with those editors add in the admin (see
    :ref:`images-admin-size-sets`). The field is hidden while there are
@@ -233,6 +235,23 @@ Slider
    Changing the setting later changes every slider that left the field empty.
 
 
+.. _setting-page-content-slots:
+
+Page content
+------------
+
+``MILTON_PAGE_CONTENT_SLOTS``
+   The placeholder slots of a ``PageContentModel``, which holds plugins for
+   a page that is a Django view: see :doc:`pages`.
+
+   .. code-block:: python
+
+      MILTON_PAGE_CONTENT_SLOTS = ("header_content", "additional_content")
+
+   A slot that is removed from the setting keeps its placeholder and its
+   plugins in the database; it is only no longer shown.
+
+
 .. _settings-checks:
 
 System checks
@@ -269,6 +288,8 @@ System checks
    * - ``milton.E008``
      - ``MILTON_BREAKPOINTS`` is not a dict, or has a name or a width that
        is not allowed.
+   * - ``milton.E009``
+     - ``MILTON_PAGE_CONTENT_SLOTS`` is not a list of slot names.
 
 
 Reading settings in code

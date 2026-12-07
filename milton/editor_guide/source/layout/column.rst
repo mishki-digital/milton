@@ -66,7 +66,7 @@ Advanced settings
 What goes inside
 ----------------
 
-Any content: text, pictures, cards, collapsibles, sliders. A column can also
+Any content: text, images, cards, collapsibles, sliders. A column can also
 hold another row, for a layout within a layout.
 
 

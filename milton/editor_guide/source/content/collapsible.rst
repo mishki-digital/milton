@@ -47,14 +47,14 @@ Advanced settings
 What goes inside
 ----------------
 
-The content that is shown when the collapsible is open: text, pictures,
+The content that is shown when the collapsible is open: text, images,
 anything.
 
 
 A trigger that is more than text
 --------------------------------
 
-For a title with an icon, a picture or several lines, add a **Collapsible
+For a title with an icon, an image or several lines, add a **Collapsible
 trigger** inside the collapsible and put the plugins for the title inside
 it. Everything inside the trigger becomes the clickable title; everything
 else in the collapsible is the content. The *Trigger text* field is then

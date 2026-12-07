@@ -68,7 +68,7 @@ Which fields can have rules
      - Direction, gap, justify, align, wrap
    * - Hero
      - Full height
-   * - Picture overlay
+   * - Responsive image overlay
      - Position
    * - **Every plugin**
      - Visibility: hide on these screens, or show only on these screens
@@ -121,21 +121,21 @@ The classes
 
    * - Class
      - Meaning
-   * - ``milton-row--md-columns-2``
-     - ``<block>--<breakpoint>-<modifier>``: the modifier, named exactly as
+   * - ``row-md-columns-2``
+     - ``<block>-<breakpoint>-<modifier>``: the modifier, named exactly as
        in milton's own classes, on screens up to the breakpoint.
-   * - ``milton-row--md-no-reverse``, ``milton-flex--md-no-wrap``,
-       ``milton-hero--md-no-full-height``
+   * - ``row-md-no-reverse``, ``flex-md-no-wrap``,
+       ``hero-md-no-full-height``
      - A yes/no field that a rule switches off.
-   * - ``milton-flex--md-column``,
-       ``milton-picture-overlay--sm-bottom-center``
+   * - ``flex-md-column``,
+       ``responsive-image-overlay-sm-bottom-center``
      - A flex direction and an overlay position are modifiers by
        themselves, as in milton's own classes.
-   * - ``milton-column--md-offset-0``
+   * - ``column-md-offset-0``
      - A number field set to zero, here to remove an offset.
-   * - ``milton-hidden--md``
+   * - ``hidden-md``
      - Hidden on screens up to the breakpoint.
-   * - ``milton-only--md``
+   * - ``only-md``
      - Shown only on screens up to the breakpoint, so hidden on wider ones.
 
 The visibility classes are shared by all plugins. On an element, the rule
@@ -143,8 +143,8 @@ classes follow milton's own classes, widest breakpoint first:
 
 .. code-block:: html
 
-   <div class="milton-row milton-row--columns-4 milton-row--keep-columns
-               milton-row--lg-columns-2 milton-row--lg-gap-md milton-row--sm-columns-1">
+   <div class="row row-columns-4 row-keep-columns
+               row-lg-columns-2 row-lg-gap-md row-sm-columns-1">
 
 
 Writing the CSS
@@ -158,25 +158,25 @@ does; ``frontend/src/styles`` in milton's repository is the reference.
 
    /* Widest breakpoint first, so the rule for the narrower screen wins. */
    @media (width <= 1024px) {
-     .milton-hidden--lg { display: none !important; }
-     .milton-row--lg-columns-2 {
+     .hidden-lg { display: none !important; }
+     .row-lg-columns-2 {
        grid-auto-flow: row;
        grid-template-columns: repeat(2, minmax(0, 1fr));
      }
    }
    @media (width > 1024px) {
-     .milton-only--lg { display: none !important; }
+     .only-lg { display: none !important; }
    }
 
    @media (width <= 480px) {
-     .milton-hidden--sm { display: none !important; }
-     .milton-row--sm-columns-1 {
+     .hidden-sm { display: none !important; }
+     .row-sm-columns-1 {
        grid-auto-flow: row;
        grid-template-columns: repeat(1, minmax(0, 1fr));
      }
    }
    @media (width > 480px) {
-     .milton-only--sm { display: none !important; }
+     .only-sm { display: none !important; }
    }
 
 Three things to get right:
@@ -214,12 +214,12 @@ uses. It is a loop over a map of breakpoints:
 
    @each $name, $width in $breakpoints {
      @media (width <= #{$width}) {
-       .milton-hidden--#{$name} {
+       .hidden-#{$name} {
          display: none !important;
        }
 
        @for $count from 1 through 12 {
-         .milton-row--#{$name}-columns-#{$count} {
+         .row-#{$name}-columns-#{$count} {
            grid-auto-flow: row;
            grid-template-columns: repeat(#{$count}, minmax(0, 1fr));
          }
@@ -229,7 +229,7 @@ uses. It is a loop over a map of breakpoints:
      }
 
      @media (width > #{$width}) {
-       .milton-only--#{$name} {
+       .only-#{$name} {
          display: none !important;
        }
      }
@@ -310,7 +310,7 @@ are:
   at once, because both only need the width.
 * In the responsive rules of a plugin it gets a section like every other
   breakpoint, and its rules are rendered as classes like every other:
-  ``milton-row--tablet-columns-2``. The project's CSS has no media query
+  ``row-tablet-columns-2``. The project's CSS has no media query
   for these, so milton writes the CSS of each such rule into the page.
 
 **Deleting** a breakpoint in the admin deletes the slider rules and sizes
@@ -342,12 +342,12 @@ A row with four columns, three on the site's ``lg``, two on an editors'
 
    <head>
      …
-     <style>@media (480px < width <= 900px){.milton-rules-4d562224.milton-row{grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr))}}</style>
+     <style>@media (480px < width <= 900px){.rules-4d562224.row{grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr))}}</style>
    </head>
    …
-   <div class="milton-row milton-row--columns-4 milton-row--keep-columns
-               milton-row--lg-columns-3 milton-row--tablet-columns-2
-               milton-row--sm-columns-1 milton-rules-4d562224">
+   <div class="row row-columns-4 row-keep-columns
+               row-lg-columns-3 row-tablet-columns-2
+               row-sm-columns-1 rules-4d562224">
 
 Only the ``tablet`` rule got CSS. The rules for ``lg`` and ``sm`` are
 classes, as always, and the project's media queries carry them out.
@@ -369,7 +369,7 @@ What a rule does
    ones in ``milton.css``, and a test compares the two.
 
 Two classes
-   Every selector is ``.milton-rules-<id>.<block class>``. Two classes win
+   Every selector is ``.rules-<id>.<block class>``. Two classes win
    over the single class the project's CSS has for a wider breakpoint,
    wherever the two are loaded. In the example, ``lg`` also applies below
    900px and loses there.
@@ -377,12 +377,12 @@ Two classes
 Where a rule ends
    At the next narrower breakpoint with a rule for the **same field**, here
    ``sm``: below 480px the generated rule no longer applies and the
-   project's ``milton-row--sm-columns-1`` does. Without a narrower rule
+   project's ``row-sm-columns-1`` does. Without a narrower rule
    for the field, the media query is ``(width <= 900px)`` and the rule
    holds down to the smallest screen, as rules do.
 
 The scope
-   ``milton-rules-<id>`` is made from the CSS itself. Plugins with the
+   ``rules-<id>`` is made from the CSS itself. Plugins with the
    same rules share one ``<style>``. After an edit a plugin gets another
    scope, so CSS the open page still has from before matches nothing.
 

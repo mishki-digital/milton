@@ -25,5 +25,5 @@ def milton_image(image, size_set=None, alt=None, loading="lazy", css_class=""):
         "image": build_image(image, size_set),
         "alt": alt,
         "loading": loading,
-        "css_class": join_classes("milton-image", css_class),
+        "css_class": join_classes("image", css_class),
     }

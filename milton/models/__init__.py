@@ -3,7 +3,8 @@ from .card import Card
 from .collapsible import Collapsible
 from .hero import Hero
 from .layout import Column, Divider, Flex, Row, Section
-from .picture import Picture, PictureOverlay
+from .pages import PageContentModel
+from .responsive_image import ResponsiveImage, ResponsiveImageOverlay
 from .size_sets import ImageSize, ImageSizeSet
 from .slider import Slide, Slider, SliderResponsiveRule
 
@@ -17,8 +18,9 @@ __all__ = [
     "Hero",
     "ImageSize",
     "ImageSizeSet",
-    "Picture",
-    "PictureOverlay",
+    "PageContentModel",
+    "ResponsiveImage",
+    "ResponsiveImageOverlay",
     "Row",
     "Section",
     "Slide",

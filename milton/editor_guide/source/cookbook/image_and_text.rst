@@ -1,17 +1,17 @@
-Picture beside text
+Image beside text
 ===================
 
-A text with a picture to its right. On phones, the picture is shown above
+A text with an image to its right. On phones, the image is shown above
 the text.
 
-.. figure:: ../images/cookbook/picture_and_text.png
-   :alt: A text on the left and a picture on the right
+.. figure:: ../images/cookbook/image_and_text.png
+   :alt: A text on the left and an image on the right
    :width: 100%
 
    On a large screen.
 
-.. figure:: ../images/cookbook/picture_and_text_phone.png
-   :alt: The picture above the text
+.. figure:: ../images/cookbook/image_and_text_phone.png
+   :alt: The image above the text
    :width: 40%
 
    On a phone.
@@ -24,7 +24,7 @@ Structure
    Section
    └── Row (reverse order, align items: center)
        ├── Column
-       │   └── Picture
+       │   └── Responsive image
        └── Column
            └── Text
 
@@ -34,11 +34,11 @@ Steps
 1. Add a **Section** and inside it a **Row**:
 
    * Align items: **Center**, so that a short text is centred beside a tall
-     picture
+     image
    * Reverse order: **ticked**
 
-2. Add two **Columns**: the first with the **Picture**, the second with the
-   text. Because the row is reversed, the picture stands on the right.
+2. Add two **Columns**: the first with the **Responsive image**, the second with the
+   text. Because the row is reversed, the image stands on the right.
 3. For phones, open the row's form again. In the section for the smallest
    screens, set:
 
@@ -48,8 +48,8 @@ Steps
 Result
 ------
 
-Text on the left and picture on the right on large screens. On phones they
-are below each other in the order of the structure board: the picture
+Text on the left and image on the right on large screens. On phones they
+are below each other in the order of the structure board: the image
 first, then the text.
 
 Why it is built this way
@@ -63,11 +63,11 @@ screens.
 Variations
 ----------
 
-* **Picture on the left:** leave *Reverse order* unticked. Then no rule for
+* **Image on the left:** leave *Reverse order* unticked. Then no rule for
   the order is needed.
 * **Alternating blocks:** repeat the row for each block, with *Reverse
   order* ticked on every second one. On phones, every block then starts
-  with its picture.
-* **A wider text:** give the row 12 columns, the picture's column the width
+  with its image.
+* **A wider text:** give the row 12 columns, the image's column the width
   5 and the text's column the width 7. Set both widths to 1 in the section
   for the smallest screens.

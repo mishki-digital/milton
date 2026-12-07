@@ -22,55 +22,55 @@ Overview
      - Model
      - Module in the plugin picker
    * - Section
-     - ``MiltonSectionPlugin``
+     - ``SectionPlugin``
      - ``Section``
      - Layout
    * - Row
-     - ``MiltonRowPlugin``
+     - ``RowPlugin``
      - ``Row``
      - Layout
    * - Column
-     - ``MiltonColumnPlugin``
+     - ``ColumnPlugin``
      - ``Column``
      - Layout
    * - Flex layout
-     - ``MiltonFlexPlugin``
+     - ``FlexPlugin``
      - ``Flex``
      - Layout
    * - Divider
-     - ``MiltonDividerPlugin``
+     - ``DividerPlugin``
      - ``Divider``
      - Layout
-   * - Picture
-     - ``MiltonPicturePlugin``
-     - ``Picture``
+   * - Responsive image
+     - ``ResponsiveImagePlugin``
+     - ``ResponsiveImage``
      - Content
-   * - Picture overlay
-     - ``MiltonPictureOverlayPlugin``
-     - ``PictureOverlay``
+   * - Responsive image overlay
+     - ``ResponsiveImageOverlayPlugin``
+     - ``ResponsiveImageOverlay``
      - Content
    * - Card
-     - ``MiltonCardPlugin``
+     - ``CardPlugin``
      - ``Card``
      - Content
    * - Hero
-     - ``MiltonHeroPlugin``
+     - ``HeroPlugin``
      - ``Hero``
      - Content
    * - Collapsible
-     - ``MiltonCollapsiblePlugin``
+     - ``CollapsiblePlugin``
      - ``Collapsible``
      - Content
    * - Collapsible trigger
-     - ``MiltonCollapsibleTriggerPlugin``
+     - ``CollapsibleTriggerPlugin``
      - ``CMSPlugin`` (no settings)
      - Content
    * - Slider
-     - ``MiltonSliderPlugin``
+     - ``SliderPlugin``
      - ``Slider``, ``SliderResponsiveRule``
      - Content
    * - Slide
-     - ``MiltonSlidePlugin``
+     - ``SlidePlugin``
      - ``Slide``
      - Content
 
@@ -97,8 +97,8 @@ class on ``milton.cms_plugins.base.MiltonPluginBase``. That gives each plugin:
    not editable itself; the plugin form adds a field per rule and breakpoint.
 
 Class names
-   The root element has the plugin's block class, such as ``milton-row``, a
-   modifier class per option that is set, such as ``milton-row--gap-md``,
+   The root element has the plugin's block class, such as ``row``, a
+   modifier class per option that is set, such as ``row-gap-md``,
    and then the classes of the responsive rules. Options left at their
    default add no class.
 
@@ -138,9 +138,9 @@ container. Sections are meant as the top level of a page.
 .. code-block:: html
    :force:
 
-   <div class="milton-section milton-section--theme-dark milton-section--padding-top">
-     <div class="milton-section__background"></div>
-     <div class="milton-section__inner">
+   <div class="section section-theme-dark section-padding-top">
+     <div class="section-background"></div>
+     <div class="section-inner">
        <!-- child plugins -->
      </div>
    </div>
@@ -191,7 +191,7 @@ the row. With one, children fill that many tracks and may span or skip some.
 .. code-block:: html
    :force:
 
-   <div class="milton-row milton-row--columns-3 milton-row--gap-lg">
+   <div class="row row-columns-3 row-gap-lg">
      <!-- columns -->
    </div>
 
@@ -234,7 +234,7 @@ A child of a row. It can only be added to a row.
 .. code-block:: html
    :force:
 
-   <div class="milton-column milton-column--span-6 milton-column--offset-2">
+   <div class="column column-span-6 column-offset-2">
      <!-- child plugins -->
    </div>
 
@@ -276,7 +276,7 @@ buttons, an icon next to a text, a stack with even spacing.
    * - ``tag_type``
      - The HTML tag.
 
-Modifiers: the direction by itself (``milton-flex--column``), ``gap-<size>``,
+Modifiers: the direction by itself (``flex-column``), ``gap-<size>``,
 ``justify-<value>``, ``align-<value>``, ``wrap``, ``fit``.
 
 Responsive fields: ``direction``, ``gap``, ``justify``, ``align``, ``wrap``.
@@ -286,14 +286,14 @@ Divider
 ~~~~~~~
 
 A thematic break. It has no fields beyond the shared ones and renders
-``<hr class="milton-divider">``.
+``<hr class="divider">``.
 
 
 Content
 -------
 
-Picture
-~~~~~~~
+Responsive image
+~~~~~~~~~~~~~~~~
 
 A responsive image from a filer image. See :doc:`images` for how the
 ``srcset``, ``sizes`` and ``<picture>`` are built.
@@ -316,33 +316,33 @@ A responsive image from a filer image. See :doc:`images` for how the
    * - ``link``, ``link_target``
      - An optional link around the image, from djangocms-link. The target
        is empty or ``_blank``.
-   * - ``picture_type``
-     - Template variant from ``MILTON_PICTURE_TYPES``.
+   * - ``responsive_image_type``
+     - Template variant from ``MILTON_RESPONSIVE_IMAGE_TYPES``.
    * - ``loading``
      - ``lazy`` (default) or ``eager``.
 
 .. code-block:: html
    :force:
 
-   <figure class="milton-picture">
-     <div class="milton-picture__media">
-       <a class="milton-picture__link" href="…">
-         <img class="milton-image milton-picture__image" src="…" srcset="…" sizes="…"
+   <figure class="responsive-image">
+     <div class="responsive-image-media">
+       <a class="responsive-image-link" href="…">
+         <img class="image responsive-image-image" src="…" srcset="…" sizes="…"
               width="800" height="533" alt="…" loading="lazy" decoding="async">
        </a>
-       <!-- picture overlays -->
+       <!-- responsive image overlays -->
      </div>
-     <figcaption class="milton-picture__caption">…</figcaption>
+     <figcaption class="responsive-image-caption">…</figcaption>
    </figure>
 
-A picture whose image has been deleted renders nothing. Its only possible
-children are picture overlays.
+A responsive image whose image has been deleted renders nothing. Its only possible
+children are responsive image overlays.
 
 
-Picture overlay
-~~~~~~~~~~~~~~~
+Responsive image overlay
+~~~~~~~~~~~~~~~~~~~~~~~~
 
-A child of a picture: content laid over the image, such as a title or a
+A child of a responsive image: content laid over the image, such as a title or a
 badge.
 
 .. list-table::
@@ -355,9 +355,9 @@ badge.
      - "Position": one of nine, ``top-left`` to ``bottom-right``, with
        ``center`` as the default.
    * - ``theme``
-     - Theme from ``MILTON_PICTURE_OVERLAY_THEMES``.
+     - Theme from ``MILTON_RESPONSIVE_IMAGE_OVERLAY_THEMES``.
 
-Modifiers: the position by itself (``milton-picture-overlay--bottom-right``)
+Modifiers: the position by itself (``responsive-image-overlay-bottom-right``)
 and ``theme-<value>``.
 
 Responsive fields: ``placement``.
@@ -378,7 +378,7 @@ An optional image, date and link around content from child plugins.
    * - Field
      - Meaning
    * - ``image``, ``size_set``, ``alt_text``, ``caption``
-     - As for a picture, but the image is optional.
+     - As for a responsive image, but the image is optional.
    * - ``date``
      - An optional date, rendered as a ``<time>``.
    * - ``theme``
@@ -391,14 +391,14 @@ An optional image, date and link around content from child plugins.
 .. code-block:: html
    :force:
 
-   <div class="milton-card milton-card--theme-outlined">
-     <a class="milton-card__link" href="…">
-       <figure class="milton-card__media">
-         <img class="milton-image milton-card__image" …>
-         <figcaption class="milton-card__caption">…</figcaption>
+   <div class="card card-theme-outlined">
+     <a class="card-link" href="…">
+       <figure class="card-media">
+         <img class="image card-image" …>
+         <figcaption class="card-caption">…</figcaption>
        </figure>
-       <div class="milton-card__content">
-         <time class="milton-card__date" datetime="2026-12-06">…</time>
+       <div class="card-content">
+         <time class="card-date" datetime="2026-12-06">…</time>
          <!-- child plugins -->
        </div>
      </a>
@@ -439,14 +439,14 @@ A background image and/or a looping video behind content from child plugins.
 .. code-block:: html
    :force:
 
-   <div class="milton-hero milton-hero--full-height">
-     <div class="milton-hero__media">
-       <img class="milton-image milton-hero__image" …>
-       <video class="milton-hero__video" autoplay muted loop playsinline poster="…">
+   <div class="hero hero-full-height">
+     <div class="hero-media">
+       <img class="image hero-image" …>
+       <video class="hero-video" autoplay muted loop playsinline poster="…">
          <source src="…" type="video/mp4">
        </video>
      </div>
-     <div class="milton-hero__content">
+     <div class="hero-content">
        <!-- child plugins -->
      </div>
    </div>
@@ -487,9 +487,9 @@ custom element.
 .. code-block:: html
    :force:
 
-   <milton-collapsible class="milton-collapsible" id="shipping" group="faq" open>
-     <div slot="trigger" class="milton-collapsible__trigger">How long does shipping take?</div>
-     <div class="milton-collapsible__content">
+   <milton-collapsible class="collapsible" id="shipping" group="faq" open>
+     <div slot="trigger" class="collapsible-trigger">How long does shipping take?</div>
+     <div class="collapsible-content">
        <!-- child plugins -->
      </div>
    </milton-collapsible>
@@ -656,16 +656,16 @@ shape.
 .. code-block:: html
    :force:
 
-   <milton-slider class="milton-slider milton-slider--aspect-ratio" role="region"
+   <milton-slider class="slider slider-aspect-ratio" role="region"
                   aria-roledescription="carousel" aria-label="Slider">
-     <div class="swiper milton-slider__viewport">
-       <div class="swiper-wrapper milton-slider__track">
+     <div class="swiper slider-viewport">
+       <div class="swiper-wrapper slider-track">
          <!-- slides -->
        </div>
      </div>
-     <button type="button" class="milton-slider__button milton-slider__button--prev">Previous</button>
-     <button type="button" class="milton-slider__button milton-slider__button--next">Next</button>
-     <div class="milton-slider__pagination"></div>
+     <button type="button" class="slider-button slider-button-prev">Previous</button>
+     <button type="button" class="slider-button slider-button-next">Next</button>
+     <div class="slider-pagination"></div>
      <script type="application/json">{"slidesPerView": 3, …}</script>
    </milton-slider>
 
@@ -694,12 +694,12 @@ A child of a slider: an optional image behind content from child plugins.
 .. code-block:: html
    :force:
 
-   <div class="milton-slide swiper-slide">
-     <figure class="milton-slide__media">
-       <img class="milton-image milton-slide__image" …>
-       <figcaption class="milton-slide__caption">…</figcaption>
+   <div class="slide swiper-slide">
+     <figure class="slide-media">
+       <img class="image slide-image" …>
+       <figcaption class="slide-caption">…</figcaption>
      </figure>
-     <div class="milton-slide__content">
+     <div class="slide-content">
        <!-- child plugins -->
      </div>
    </div>

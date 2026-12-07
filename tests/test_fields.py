@@ -3,7 +3,7 @@ from django.core import checks
 from django.core.management import call_command
 
 from milton.checks import check_settings
-from milton.models import Picture, Section
+from milton.models import ResponsiveImage, Section
 
 
 def field(name):
@@ -44,7 +44,7 @@ def test_option_labels_are_derived_from_bare_strings(settings):
 
 
 def test_size_set_field_lists_size_sets(settings, db):
-    size_set = Picture._meta.get_field("size_set")
+    size_set = ResponsiveImage._meta.get_field("size_set")
     assert size_set.formfield().choices == [
         ("", "---------"),
         ("teaser", "Teaser"),

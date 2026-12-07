@@ -1,17 +1,17 @@
 {% load cms_tags milton %}{% include "milton/includes/css.html" %}
 <div{{ attrs }}>
   {% if instance.image or instance.video_url %}
-    <div class="milton-hero__media">
-      {% if instance.image %}{% milton_image instance.image instance.size_set alt=alt_text loading="eager" css_class="milton-hero__image" %}{% endif %}
+    <div class="hero-media">
+      {% if instance.image %}{% milton_image instance.image instance.size_set alt=alt_text loading="eager" css_class="hero-image" %}{% endif %}
       {% if instance.video_url %}
-        <video class="milton-hero__video" autoplay muted loop playsinline{% if poster_url %} poster="{{ poster_url }}"{% endif %}>
+        <video class="hero-video" autoplay muted loop playsinline{% if poster_url %} poster="{{ poster_url }}"{% endif %}>
           <source src="{{ instance.video_url }}"{% if instance.video_type %} type="{{ instance.video_type }}"{% endif %}>
         </video>
       {% endif %}
     </div>
   {% endif %}
-  {% if link_url %}<a class="milton-hero__link" href="{{ link_url }}"{% if instance.link_target %} target="{{ instance.link_target }}" rel="noopener"{% endif %}>{% endif %}
-  <div class="milton-hero__content">
+  {% if link_url %}<a class="hero-link" href="{{ link_url }}"{% if instance.link_target %} target="{{ instance.link_target }}" rel="noopener"{% endif %}>{% endif %}
+  <div class="hero-content">
     {% for plugin in instance.child_plugin_instances %}{% render_plugin plugin %}{% endfor %}
   </div>
   {% if link_url %}</a>{% endif %}

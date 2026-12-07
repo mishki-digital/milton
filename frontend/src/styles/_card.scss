@@ -1,15 +1,15 @@
 // Card: an optional image above its content.
 
-.milton-card {
+.card {
   // Lets the card shrink inside a grid or flex parent.
   min-width: 0;
 }
 
-.milton-card__link {
+.card-link {
   display: block;
 }
 
-.milton-card__media {
+.card-media {
   // Browsers indent <figure> by default.
   margin: 0;
 }

@@ -6,14 +6,14 @@ from .base import ATTRIBUTES_FIELDSET, LINK_FIELDSET, MiltonPluginBase
 
 
 @plugin_pool.register_plugin
-class MiltonPicturePlugin(MiltonPluginBase):
-    model = models.Picture
-    name = _("Picture")
+class ResponsiveImagePlugin(MiltonPluginBase):
+    model = models.ResponsiveImage
+    name = _("Responsive image")
     module = _("Content")
-    block_class = "milton-picture"
-    default_template = "milton/plugins/picture.html"
+    block_class = "responsive-image"
+    default_template = "milton/plugins/responsive_image.html"
     allow_children = True
-    child_classes = ["MiltonPictureOverlayPlugin"]
+    child_classes = ["ResponsiveImageOverlayPlugin"]
 
     fieldsets = [
         (None, {"fields": ("image", "size_set", "alt_text", "caption")}),
@@ -22,17 +22,17 @@ class MiltonPicturePlugin(MiltonPluginBase):
             _("Advanced settings"),
             {
                 "classes": ("collapse",),
-                "fields": ("label", "picture_type", "loading", "attributes"),
+                "fields": ("label", "responsive_image_type", "loading", "attributes"),
             },
         ),
     ]
 
     def get_render_template(self, context, instance, placeholder):
-        return instance.get_picture_type_template(default=self.default_template)
+        return instance.get_responsive_image_type_template(default=self.default_template)
 
     def get_modifiers(self, instance):
-        if instance.picture_type and instance.picture_type != "default":
-            return [f"type-{instance.picture_type}"]
+        if instance.responsive_image_type and instance.responsive_image_type != "default":
+            return [f"type-{instance.responsive_image_type}"]
         return []
 
     def render(self, context, instance, placeholder):
@@ -48,14 +48,14 @@ class MiltonPicturePlugin(MiltonPluginBase):
 
 
 @plugin_pool.register_plugin
-class MiltonPictureOverlayPlugin(MiltonPluginBase):
-    model = models.PictureOverlay
-    name = _("Picture overlay")
+class ResponsiveImageOverlayPlugin(MiltonPluginBase):
+    model = models.ResponsiveImageOverlay
+    name = _("Responsive image overlay")
     module = _("Content")
-    render_template = "milton/plugins/picture_overlay.html"
+    render_template = "milton/plugins/responsive_image_overlay.html"
     allow_children = True
-    parent_classes = ["MiltonPicturePlugin"]
-    block_class = "milton-picture-overlay"
+    parent_classes = ["ResponsiveImagePlugin"]
+    block_class = "responsive-image-overlay"
     responsive_fields = ("placement",)
 
     fieldsets = [
@@ -64,7 +64,7 @@ class MiltonPictureOverlayPlugin(MiltonPluginBase):
     ]
 
     def get_modifiers(self, instance):
-        modifiers = [instance.placement or models.PictureOverlay.Placement.CENTER]
+        modifiers = [instance.placement or models.ResponsiveImageOverlay.Placement.CENTER]
         if instance.theme:
             modifiers.append(f"theme-{instance.theme}")
         return modifiers
@@ -76,7 +76,7 @@ class MiltonPictureOverlayPlugin(MiltonPluginBase):
         return super().get_rule_modifier(name, value)
 
     def get_rule_styles(self, name, value):
-        if name == "placement" and value in models.PictureOverlay.Placement.values:
+        if name == "placement" and value in models.ResponsiveImageOverlay.Placement.values:
             vertical, _dash, horizontal = value.partition("-")
             align = {"top": "start", "center": "center", "bottom": "end"}[vertical]
             return {"": f"align-content: {align}; justify-content: {horizontal or 'center'}"}

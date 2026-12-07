@@ -6,12 +6,12 @@ from .base import LINK_FIELDSET, MiltonPluginBase
 
 
 @plugin_pool.register_plugin
-class MiltonHeroPlugin(MiltonPluginBase):
+class HeroPlugin(MiltonPluginBase):
     model = models.Hero
     name = _("Hero")
     module = _("Content")
     allow_children = True
-    block_class = "milton-hero"
+    block_class = "hero"
     responsive_fields = ("full_height",)
     default_template = "milton/plugins/hero.html"
 

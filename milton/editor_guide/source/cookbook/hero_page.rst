@@ -1,7 +1,7 @@
 A page that opens with a hero
 =============================
 
-A large opening picture with a heading, followed by sections of content.
+A large opening image with a heading, followed by sections of content.
 
 .. figure:: ../images/hero/example.png
    :alt: A hero with a heading and a text on a large image
@@ -21,7 +21,7 @@ Structure
        ├── Column
        │   └── Text
        └── Column
-           └── Picture
+           └── Responsive image
 
    Section (theme)
    └── Text

@@ -5,9 +5,9 @@ import type { Slider, SliderOptions } from './swiper';
 /**
  * <milton-slider>
  *   <div class="swiper"><div class="swiper-wrapper">…slides…</div></div>
- *   <button class="milton-slider__button milton-slider__button--prev">…</button>
- *   <button class="milton-slider__button milton-slider__button--next">…</button>
- *   <div class="milton-slider__pagination"></div>
+ *   <button class="slider-button slider-button-prev">…</button>
+ *   <button class="slider-button slider-button-next">…</button>
+ *   <div class="slider-pagination"></div>
  *   <script type="application/json">{…options…}</script>
  * </milton-slider>
  *

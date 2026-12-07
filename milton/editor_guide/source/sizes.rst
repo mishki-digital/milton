@@ -2,7 +2,7 @@ Size sets for images
 ====================
 
 A size set is a named shape and size for images, such as *Teaser* or
-*Square*. Pictures, cards, heroes and sliders have a **Size set** field, and
+*Square*. Responsive images, cards, heroes and sliders have a **Size set** field, and
 the image is cut and delivered as the chosen size set says.
 
 Some size sets come with your site. They fit its layouts and cannot be
@@ -144,4 +144,4 @@ Tips
   image at 900.
 * When a size set cuts images, set the **subject location** of the image in
   the media library, so that the important part is kept. See
-  :doc:`content/picture`.
+  :doc:`content/responsive_image`.

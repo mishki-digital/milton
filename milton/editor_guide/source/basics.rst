@@ -15,7 +15,7 @@ layout is built by nesting them in this order::
    Section
    └── Row
        └── Column
-           └── your content: text, pictures, cards, …
+           └── your content: text, images, cards, …
 
 * A :doc:`Section <layout/section>` is the outermost block. It spans the
   full width of the page.
@@ -37,7 +37,7 @@ drag a plugin onto another one.
 Some plugins can only be added in one place, and are only offered there:
 
 * a **Column** inside a Row,
-* a **Picture overlay** inside a Picture,
+* a **Responsive image overlay** inside a Responsive image,
 * a **Slide** inside a Slider,
 * a **Collapsible trigger** inside a Collapsible.
 
@@ -49,7 +49,7 @@ side.
 Content comes from the plugins inside
 -------------------------------------
 
-Cards, heroes, slides and picture overlays have no text field of their own.
+Cards, heroes, slides and responsive image overlays have no text field of their own.
 Their text is whatever you put inside them: add a text plugin, a heading or
 a button as a child, as you would in a column.
 
@@ -94,10 +94,10 @@ Type
 
 Size set
    For plugins with an image: the shape the image is cut to and the sizes it
-   is delivered in. See :doc:`content/picture` and :doc:`sizes`.
+   is delivered in. See :doc:`content/responsive_image` and :doc:`sizes`.
 
 Link
-   For pictures, cards, heroes and slides. It is folded away under *Link*.
+   For images, cards, heroes and slides. It is folded away under *Link*.
    Choose what to link to, such as a page of the site or an address on the
    web. *Link target* decides whether the link opens in a new window.
 
@@ -106,6 +106,6 @@ Empty fields mean "the usual"
 -----------------------------
 
 Many fields can be left empty, and then do what is usual on your site: a
-row without a gap setting has the standard gap, a picture without
+row without a gap setting has the standard gap, an image without
 alternative text uses the text stored with the image file. You only fill in
 what should differ.

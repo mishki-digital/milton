@@ -7,6 +7,7 @@ Start with :doc:`installation` and :doc:`settings`. :doc:`plugins` describes
 what each plugin stores and renders. :doc:`responsive`, :doc:`images` and
 :doc:`styling` cover the three areas a project has to do something about:
 milton renders classes and markup, and the project gives them their look.
+:doc:`pages` is about placeholders on pages that are Django views.
 
 .. toctree::
    :maxdepth: 2
@@ -17,6 +18,7 @@ milton renders classes and markup, and the project gives them their look.
    plugins
    responsive
    images
+   pages
    styling
 
 .. toctree::
@@ -40,9 +42,9 @@ The idea in short
 -----------------
 
 Structure, not design
-   A plugin renders semantic markup with ``milton-`` prefixed classes. The
+   A plugin renders semantic markup with plain classes such as ``row``. The
    shipped stylesheet makes that markup *work* (a row is a grid, an overlay
-   lies over its picture) and stops there. Nothing has a colour, a font or a
+   lies over its image) and stops there. Nothing has a colour, a font or a
    fixed spacing value.
 
 Options come from settings
@@ -57,6 +59,6 @@ Editors set up large screens, then record exceptions
    add breakpoints of their own, for which milton writes the CSS itself.
 
 Content comes from child plugins
-   Cards, heroes, slides and picture overlays have no text field of their
+   Cards, heroes, slides and responsive image overlays have no text field of their
    own. Whatever plugins a project offers, such as a text plugin, go inside
    them.

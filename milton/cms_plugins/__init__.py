@@ -1,28 +1,28 @@
-from .card import MiltonCardPlugin
-from .collapsible import MiltonCollapsiblePlugin, MiltonCollapsibleTriggerPlugin
-from .hero import MiltonHeroPlugin
+from .card import CardPlugin
+from .collapsible import CollapsiblePlugin, CollapsibleTriggerPlugin
+from .hero import HeroPlugin
 from .layout import (
-    MiltonColumnPlugin,
-    MiltonDividerPlugin,
-    MiltonFlexPlugin,
-    MiltonRowPlugin,
-    MiltonSectionPlugin,
+    ColumnPlugin,
+    DividerPlugin,
+    FlexPlugin,
+    RowPlugin,
+    SectionPlugin,
 )
-from .picture import MiltonPictureOverlayPlugin, MiltonPicturePlugin
-from .slider import MiltonSlidePlugin, MiltonSliderPlugin
+from .responsive_image import ResponsiveImageOverlayPlugin, ResponsiveImagePlugin
+from .slider import SlidePlugin, SliderPlugin
 
 __all__ = [
-    "MiltonCardPlugin",
-    "MiltonCollapsiblePlugin",
-    "MiltonCollapsibleTriggerPlugin",
-    "MiltonColumnPlugin",
-    "MiltonDividerPlugin",
-    "MiltonFlexPlugin",
-    "MiltonHeroPlugin",
-    "MiltonPictureOverlayPlugin",
-    "MiltonPicturePlugin",
-    "MiltonRowPlugin",
-    "MiltonSectionPlugin",
-    "MiltonSlidePlugin",
-    "MiltonSliderPlugin",
+    "CardPlugin",
+    "CollapsiblePlugin",
+    "CollapsibleTriggerPlugin",
+    "ColumnPlugin",
+    "DividerPlugin",
+    "FlexPlugin",
+    "HeroPlugin",
+    "ResponsiveImageOverlayPlugin",
+    "ResponsiveImagePlugin",
+    "RowPlugin",
+    "SectionPlugin",
+    "SlidePlugin",
+    "SliderPlugin",
 ]

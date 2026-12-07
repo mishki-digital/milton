@@ -4,38 +4,38 @@
 // Row: a grid. Without a column count every child gets an equal share; with
 // one, children fill a fixed number of tracks and may span or skip some.
 
-.milton-row {
+.row {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: var(--milton-gap, #{map.get(config.$gaps, "md")});
 
   @for $count from 1 through config.$grid-columns {
-    &--columns-#{$count} {
+    &-columns-#{$count} {
       grid-auto-flow: row;
       grid-template-columns: repeat(#{$count}, minmax(0, 1fr));
     }
   }
 
   @each $name, $value in config.$gaps {
-    &--gap-#{$name} {
+    &-gap-#{$name} {
       gap: $value;
     }
   }
 
   @each $name, $value in config.$alignment {
-    &--justify-#{$name} {
+    &-justify-#{$name} {
       justify-items: $value;
     }
 
-    &--align-#{$name} {
+    &-align-#{$name} {
       align-items: $value;
     }
   }
 
   // Grid has no reverse order, so the inline direction is flipped for the row
   // and restored for its children.
-  &--reverse {
+  &-reverse {
     direction: rtl;
 
     > * {
@@ -43,7 +43,7 @@
     }
   }
 
-  [dir="rtl"] &--reverse {
+  [dir="rtl"] &-reverse {
     direction: ltr;
 
     > * {
@@ -52,7 +52,7 @@
   }
 
   @media (width < #{config.$stack-below}) {
-    &:not(&--keep-columns) {
+    &:not(&-keep-columns) {
       display: flex;
       flex-direction: column;
 
@@ -62,7 +62,7 @@
       }
     }
 
-    &--reverse:not(&--keep-columns) {
+    &-reverse:not(&-keep-columns) {
       flex-direction: column-reverse;
     }
   }

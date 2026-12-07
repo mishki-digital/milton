@@ -110,10 +110,10 @@ class Builder:
         return self.add(placeholder, "SampleButtonPlugin", target, text=text)
 
     def section(self, placeholder, **fields):
-        return self.add(placeholder, "MiltonSectionPlugin", **fields)
+        return self.add(placeholder, "SectionPlugin", **fields)
 
     def columns(self, placeholder, row, count, **fields):
-        return [self.add(placeholder, "MiltonColumnPlugin", row, **fields) for _ in range(count)]
+        return [self.add(placeholder, "ColumnPlugin", row, **fields) for _ in range(count)]
 
     @staticmethod
     def url(page):
@@ -184,9 +184,9 @@ def scene_basics(b):
 
     page, ph = b.page("Structure")
     section = b.section(ph, label="Our services")
-    row = b.add(ph, "MiltonRowPlugin", section, columns=3)
+    row = b.add(ph, "RowPlugin", section, columns=3)
     for index, title in enumerate(("Planning", "Building", "Care")):
-        column = b.add(ph, "MiltonColumnPlugin", row)
+        column = b.add(ph, "ColumnPlugin", row)
         b.heading(ph, column, title)
         b.text(ph, column, index)
     url = get_object_structure_url(page.get_content_obj(LANGUAGE), language=LANGUAGE)
@@ -207,10 +207,10 @@ def scene_section(b):
 def scene_row(b):
     page, ph = b.page("Row")
     section = b.section(ph)
-    wide = b.add(ph, "MiltonRowPlugin", section, gap="lg")
+    wide = b.add(ph, "RowPlugin", section, gap="lg")
     for index, column in enumerate(b.columns(ph, wide, 2)):
         b.text(ph, column, index)
-    thirds = b.add(ph, "MiltonRowPlugin", section, columns=3, label="Services")
+    thirds = b.add(ph, "RowPlugin", section, columns=3, label="Services")
     for index, column in enumerate(b.columns(ph, thirds, 3)):
         b.text(ph, column, index + 1)
     return [Example("row/example", b.url(page), outlines=True), Form("row/form", thirds.pk)]
@@ -219,11 +219,11 @@ def scene_row(b):
 def scene_column(b):
     page, ph = b.page("Column")
     section = b.section(ph)
-    row = b.add(ph, "MiltonRowPlugin", section, columns=12)
-    b.text(ph, b.add(ph, "MiltonColumnPlugin", row, span=8), 0)
-    b.text(ph, b.add(ph, "MiltonColumnPlugin", row, span=4), 1)
-    centred = b.add(ph, "MiltonRowPlugin", section, columns=12)
-    column = b.add(ph, "MiltonColumnPlugin", centred, span=6, offset=3, label="Intro")
+    row = b.add(ph, "RowPlugin", section, columns=12)
+    b.text(ph, b.add(ph, "ColumnPlugin", row, span=8), 0)
+    b.text(ph, b.add(ph, "ColumnPlugin", row, span=4), 1)
+    centred = b.add(ph, "RowPlugin", section, columns=12)
+    column = b.add(ph, "ColumnPlugin", centred, span=6, offset=3, label="Intro")
     b.text(ph, column, 2)
     return [Example("column/example", b.url(page), outlines=True), Form("column/form", column.pk)]
 
@@ -231,12 +231,10 @@ def scene_column(b):
 def scene_flex(b):
     page, ph = b.page("Flex layout")
     section = b.section(ph)
-    line = b.add(
-        ph, "MiltonFlexPlugin", section, justify="between", align="center", label="Buttons"
-    )
+    line = b.add(ph, "FlexPlugin", section, justify="between", align="center", label="Buttons")
     for text in ("Planning", "Building", "Care"):
         b.button(ph, line, text)
-    stack = b.add(ph, "MiltonFlexPlugin", section, direction="column", align="center")
+    stack = b.add(ph, "FlexPlugin", section, direction="column", align="center")
     for text in ("Planning", "Building", "Care"):
         b.button(ph, stack, text)
     return [Example("flex/example", b.url(page), outlines=True), Form("flex/form", line.pk)]
@@ -246,7 +244,7 @@ def scene_divider(b):
     page, ph = b.page("Divider")
     section = b.section(ph)
     b.text(ph, section, 0)
-    divider = b.add(ph, "MiltonDividerPlugin", section)
+    divider = b.add(ph, "DividerPlugin", section)
     b.text(ph, section, 1)
     return [
         Example("divider/example", b.url(page), width=800),
@@ -254,40 +252,40 @@ def scene_divider(b):
     ]
 
 
-def scene_picture(b):
-    page, ph = b.page("Picture")
-    picture = b.add(
+def scene_responsive_image(b):
+    page, ph = b.page("Responsive image")
+    responsive_image = b.add(
         ph,
-        "MiltonPicturePlugin",
+        "ResponsiveImagePlugin",
         b.section(ph),
         image=b.photos[0],
         size_set="teaser",
         caption="The garden in early summer. Photo: Garden archive",
     )
-    overlay_page, ph = b.page("Picture overlay")
+    overlay_page, ph = b.page("Responsive image overlay")
     with_overlay = b.add(
-        ph, "MiltonPicturePlugin", b.section(ph), image=b.photos[1], size_set="teaser"
+        ph, "ResponsiveImagePlugin", b.section(ph), image=b.photos[1], size_set="teaser"
     )
     overlay = b.add(
-        ph, "MiltonPictureOverlayPlugin", with_overlay, placement="bottom-right", theme="badge"
+        ph, "ResponsiveImageOverlayPlugin", with_overlay, placement="bottom-right", theme="badge"
     )
     b.add(ph, "SampleTextPlugin", overlay, text="New this spring")
     return [
-        Example("picture/example", b.url(page), width=860),
-        Form("picture/form", picture.pk),
-        Example("picture/overlay", b.url(overlay_page), width=860),
-        Form("picture/overlay_form", overlay.pk),
+        Example("responsive_image/example", b.url(page), width=860),
+        Form("responsive_image/form", responsive_image.pk),
+        Example("responsive_image/overlay", b.url(overlay_page), width=860),
+        Form("responsive_image/overlay_form", overlay.pk),
     ]
 
 
 def card_row(b, ph, section, titles):
-    row = b.add(ph, "MiltonRowPlugin", section, columns=3)
+    row = b.add(ph, "RowPlugin", section, columns=3)
     cards = []
     for index, title in enumerate(titles):
         card = b.add(
             ph,
-            "MiltonCardPlugin",
-            b.add(ph, "MiltonColumnPlugin", row),
+            "CardPlugin",
+            b.add(ph, "ColumnPlugin", row),
             image=b.photos[index % len(b.photos)],
             size_set="teaser",
             date=date(2026, 3 + index, 4 + 5 * index % 20),
@@ -306,7 +304,7 @@ def scene_card(b):
 
 def scene_hero(b):
     page, ph = b.page("Hero")
-    hero = b.add(ph, "MiltonHeroPlugin", image=b.photos[2], size_set="wide", theme="dark")
+    hero = b.add(ph, "HeroPlugin", image=b.photos[2], size_set="wide", theme="dark")
     b.heading(ph, hero, "Gardens for every place")
     b.text(ph, hero, 0)
     b.button(ph, hero, "See our work")
@@ -315,8 +313,8 @@ def scene_hero(b):
 
 def scene_collapsible(b):
     page, ph = b.page("Collapsible")
-    row = b.add(ph, "MiltonRowPlugin", b.section(ph), columns=12)
-    column = b.add(ph, "MiltonColumnPlugin", row, span=8, offset=2)
+    row = b.add(ph, "RowPlugin", b.section(ph), columns=12)
+    column = b.add(ph, "ColumnPlugin", row, span=8, offset=2)
     questions = (
         "When is the best time to plant?",
         "Do you also look after gardens?",
@@ -326,7 +324,7 @@ def scene_collapsible(b):
     for index, question in enumerate(questions):
         collapsible = b.add(
             ph,
-            "MiltonCollapsiblePlugin",
+            "CollapsiblePlugin",
             column,
             trigger_text=question,
             group="faq",
@@ -353,7 +351,7 @@ def scene_slider(b):
     page, ph = b.page("Slider")
     slider = b.add(
         ph,
-        "MiltonSliderPlugin",
+        "SliderPlugin",
         b.section(ph),
         label="Gallery",
         slides_per_view="3",
@@ -370,7 +368,7 @@ def scene_slider(b):
     SliderResponsiveRule.objects.create(
         slider=slider, breakpoint=get_breakpoint("sm"), settings={"navigation": False}
     )
-    slides = [b.add(ph, "MiltonSlidePlugin", slider, image=photo) for photo in b.photos[:5]]
+    slides = [b.add(ph, "SlidePlugin", slider, image=photo) for photo in b.photos[:5]]
     return [
         Example("slider/example", b.url(page)),
         Form("slider/form", slider.pk),
@@ -383,7 +381,7 @@ def scene_responsive(b):
     page, ph = b.page("Responsive rules")
     row = b.add(
         ph,
-        "MiltonRowPlugin",
+        "RowPlugin",
         b.section(ph),
         label="Services",
         columns=4,
@@ -405,7 +403,7 @@ def scene_cookbook(b):
     shots = []
 
     page, ph = b.page("Two columns")
-    row = b.add(ph, "MiltonRowPlugin", b.section(ph))
+    row = b.add(ph, "RowPlugin", b.section(ph))
     titles = ("Planning", "Building")
     for index, (column, title) in enumerate(zip(b.columns(ph, row, 2), titles, strict=True)):
         b.heading(ph, column, title)
@@ -414,12 +412,12 @@ def scene_cookbook(b):
     shots.append(Example("cookbook/two_columns", b.url(page), outlines=True))
 
     page, ph = b.page("Wide and narrow")
-    row = b.add(ph, "MiltonRowPlugin", b.section(ph), columns=12, gap="lg")
-    main = b.add(ph, "MiltonColumnPlugin", row, span=8)
+    row = b.add(ph, "RowPlugin", b.section(ph), columns=12, gap="lg")
+    main = b.add(ph, "ColumnPlugin", row, span=8)
     b.heading(ph, main, "Gardens for every place")
     for index in range(3):
         b.text(ph, main, index)
-    side = b.add(ph, "MiltonColumnPlugin", row, span=4)
+    side = b.add(ph, "ColumnPlugin", row, span=4)
     b.heading(ph, side, "Contact")
     b.text(ph, side, 3)
     shots.append(Example("cookbook/asymmetric", b.url(page), outlines=True))
@@ -437,24 +435,24 @@ def scene_cookbook(b):
     card_row(b, ph, section, titles)
     shots.append(Example("cookbook/card_grid", b.url(page)))
 
-    page, ph = b.page("Picture and text")
+    page, ph = b.page("Image and text")
     row = b.add(
         ph,
-        "MiltonRowPlugin",
+        "RowPlugin",
         b.section(ph),
         reverse=True,
         align="center",
         gap="lg",
         responsive={"sm": {"columns": 1, "reverse": False}},
     )
-    picture_column, text_column = b.columns(ph, row, 2)
-    b.add(ph, "MiltonPicturePlugin", picture_column, image=b.photos[3], size_set="teaser")
+    image_column, text_column = b.columns(ph, row, 2)
+    b.add(ph, "ResponsiveImagePlugin", image_column, image=b.photos[3], size_set="teaser")
     b.heading(ph, text_column, "A pond in a week")
     b.text(ph, text_column, 1)
     b.button(ph, text_column, "Read more")
     url = b.url(page)
-    shots.append(Example("cookbook/picture_and_text", url))
-    shots.append(Example("cookbook/picture_and_text_phone", url, width=420))
+    shots.append(Example("cookbook/image_and_text", url))
+    shots.append(Example("cookbook/image_and_text_phone", url, width=420))
     return shots
 
 
@@ -472,7 +470,7 @@ def scene_sizes(b):
     )
     ImageSizeSet.objects.create(label="Logo", name="logo", height=80)
     page, ph = b.page("Size sets")
-    b.add(ph, "MiltonPicturePlugin", b.section(ph), image=b.photos[2], size_set="portrait")
+    b.add(ph, "ResponsiveImagePlugin", b.section(ph), image=b.photos[2], size_set="portrait")
     admin = f"/{LANGUAGE}/admin/milton/imagesizeset/"
     return [
         Admin("sizes/list", admin),
@@ -486,8 +484,8 @@ def scene_breakpoints(b):
     tablet = Breakpoint.objects.create(name="tablet", max_width=900)
     page, ph = b.page("Breakpoints")
     section = b.section(ph)
-    b.add(ph, "MiltonRowPlugin", section, columns=4, responsive={"tablet": {"columns": 2}})
-    slider = b.add(ph, "MiltonSliderPlugin", section, slides_per_view="3")
+    b.add(ph, "RowPlugin", section, columns=4, responsive={"tablet": {"columns": 2}})
+    slider = b.add(ph, "SliderPlugin", section, slides_per_view="3")
     SliderResponsiveRule.objects.create(
         slider=slider, breakpoint=tablet, settings={"slides_per_view": "2"}
     )
@@ -505,7 +503,7 @@ SCENES = {
     "column": scene_column,
     "flex": scene_flex,
     "divider": scene_divider,
-    "picture": scene_picture,
+    "responsive_image": scene_responsive_image,
     "card": scene_card,
     "hero": scene_hero,
     "collapsible": scene_collapsible,
@@ -676,7 +674,7 @@ def main(argv=None):
             )
         scenes = [name for name in scenes if name not in ALONE]
 
-    work_dir = Path(tempfile.mkdtemp(prefix="milton-screenshots-"))
+    work_dir = Path(tempfile.mkdtemp(prefix="screenshots-"))
     paths = [str(ROOT), str(HERE.parent)]
     env = {
         **os.environ,

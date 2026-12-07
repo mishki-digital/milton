@@ -29,7 +29,7 @@ MILTON_SECTION_THEMES = [("light", "Light"), ("dark", "Dark")]
 MILTON_CARD_THEMES = [("plain", "Plain"), ("outlined", "Outlined")]
 MILTON_HERO_THEMES = [("dark", "Dark image, light text"), ("light", "Light image, dark text")]
 MILTON_SLIDE_THEMES = [("dark", "Dark image, light text")]
-MILTON_PICTURE_OVERLAY_THEMES = [("badge", "Badge"), ("shade", "Shade")]
+MILTON_RESPONSIVE_IMAGE_OVERLAY_THEMES = [("badge", "Badge"), ("shade", "Shade")]
 
 MILTON_SIZE_SETS = {
     "teaser": {"label": "Teaser", "width": 800, "aspect_ratio": 1.5},

@@ -40,7 +40,7 @@ def test_breakpoints_setting_is_checked(settings):
 def test_rules_render_as_classes_widest_breakpoint_first(placeholder, render_page):
     row = add_plugin(
         placeholder,
-        "MiltonRowPlugin",
+        "RowPlugin",
         "en",
         columns=4,
         responsive={
@@ -50,7 +50,7 @@ def test_rules_render_as_classes_widest_breakpoint_first(placeholder, render_pag
     )
     add_plugin(
         placeholder,
-        "MiltonColumnPlugin",
+        "ColumnPlugin",
         "en",
         target=row,
         span=2,
@@ -61,44 +61,43 @@ def test_rules_render_as_classes_widest_breakpoint_first(placeholder, render_pag
     html = render_page()
 
     assert (
-        '<div class="milton-row milton-row--columns-4 milton-row--keep-columns '
-        "milton-row--lg-columns-2 milton-row--lg-gap-sm "
-        'milton-row--sm-columns-1 milton-row--sm-reverse milton-hidden--sm">' in html
+        '<div class="row row-columns-4 row-keep-columns '
+        "row-lg-columns-2 row-lg-gap-sm "
+        'row-sm-columns-1 row-sm-reverse hidden-sm">' in html
     )
     assert (
-        '<div class="milton-column milton-column--span-2 milton-column--offset-1 '
-        'milton-column--md-span-4 milton-column--md-offset-0 milton-column--md-align-center">'
-        in html
+        '<div class="column column-span-2 column-offset-1 '
+        'column-md-span-4 column-md-offset-0 column-md-align-center">' in html
     )
 
 
 def test_row_only_gives_up_stacking_when_a_rule_sets_columns(placeholder, render_page):
-    add_plugin(placeholder, "MiltonRowPlugin", "en", responsive={"sm": {"gap": "none"}})
+    add_plugin(placeholder, "RowPlugin", "en", responsive={"sm": {"gap": "none"}})
 
     html = render_page()
 
-    assert '<div class="milton-row milton-row--sm-gap-none">' in html
+    assert '<div class="row row-sm-gap-none">' in html
 
 
 def test_boolean_and_bare_modifiers(placeholder, render_page, make_image):
     add_plugin(
         placeholder,
-        "MiltonFlexPlugin",
+        "FlexPlugin",
         "en",
         wrap=True,
         responsive={"md": {"direction": "column", "wrap": False}, "sm": {"direction": "row"}},
     )
-    picture = add_plugin(placeholder, "MiltonPicturePlugin", "en", image=make_image())
+    responsive_image = add_plugin(placeholder, "ResponsiveImagePlugin", "en", image=make_image())
     add_plugin(
         placeholder,
-        "MiltonPictureOverlayPlugin",
+        "ResponsiveImageOverlayPlugin",
         "en",
-        target=picture,
+        target=responsive_image,
         responsive={"sm": {"placement": "bottom-center"}},
     )
     add_plugin(
         placeholder,
-        "MiltonHeroPlugin",
+        "HeroPlugin",
         "en",
         full_height=True,
         responsive={"md": {"full_height": False}},
@@ -106,43 +105,40 @@ def test_boolean_and_bare_modifiers(placeholder, render_page, make_image):
 
     html = render_page()
 
-    assert (
-        '<div class="milton-flex milton-flex--wrap '
-        'milton-flex--md-column milton-flex--md-no-wrap milton-flex--sm-row">' in html
-    )
-    assert "milton-picture-overlay--center milton-picture-overlay--sm-bottom-center" in html
-    assert "milton-hero--full-height milton-hero--md-no-full-height" in html
+    assert '<div class="flex flex-wrap flex-md-column flex-md-no-wrap flex-sm-row">' in html
+    assert "responsive-image-overlay-center responsive-image-overlay-sm-bottom-center" in html
+    assert "hero-full-height hero-md-no-full-height" in html
 
 
 def test_visibility_classes_are_shared_by_all_plugins(placeholder, render_page):
     add_plugin(
         placeholder,
-        "MiltonDividerPlugin",
+        "DividerPlugin",
         "en",
         responsive={"md": {"visibility": "only"}, "sm": {"visibility": "hidden"}},
     )
 
     html = render_page()
 
-    assert '<hr class="milton-divider milton-only--md milton-hidden--sm">' in html
+    assert '<hr class="divider only-md hidden-sm">' in html
 
 
 def test_rules_for_unknown_breakpoints_and_fields_are_ignored(placeholder, render_page, settings):
     settings.MILTON_BREAKPOINTS = {"phone": 600}
     add_plugin(
         placeholder,
-        "MiltonRowPlugin",
+        "RowPlugin",
         "en",
         responsive={"tablet": {"columns": 2}, "phone": {"span": 3, "gap": "lg"}},
     )
 
     html = render_page()
 
-    assert '<div class="milton-row milton-row--phone-gap-lg">' in html
+    assert '<div class="row row-phone-gap-lg">' in html
 
 
 def test_row_form_offers_every_breakpoint_widest_first(admin_client, placeholder):
-    html = admin_client.get(add_plugin_url(placeholder, "MiltonRowPlugin")).content.decode()
+    html = admin_client.get(add_plugin_url(placeholder, "RowPlugin")).content.decode()
 
     positions = [
         html.index(f"Screens up to {width} px ({name})")
@@ -161,7 +157,7 @@ def test_row_form_offers_every_breakpoint_widest_first(admin_client, placeholder
 
 
 def test_plugin_without_responsive_fields_gets_one_fieldset(admin_client, placeholder):
-    html = admin_client.get(add_plugin_url(placeholder, "MiltonDividerPlugin")).content.decode()
+    html = admin_client.get(add_plugin_url(placeholder, "DividerPlugin")).content.decode()
 
     assert "Responsive rules" in html
     assert html.count("Screens up to 768 px (md)") == 1
@@ -174,7 +170,7 @@ def test_forms_have_no_rules_without_breakpoints(admin_client, placeholder, sett
     settings.MILTON_BREAKPOINTS = {}
     Breakpoint.objects.all().delete()
 
-    html = admin_client.get(add_plugin_url(placeholder, "MiltonRowPlugin")).content.decode()
+    html = admin_client.get(add_plugin_url(placeholder, "RowPlugin")).content.decode()
 
     assert 'name="label"' in html
     assert "responsive__" not in html
@@ -182,7 +178,7 @@ def test_forms_have_no_rules_without_breakpoints(admin_client, placeholder, sett
 
 
 def test_rules_are_saved_through_the_form(admin_client, placeholder):
-    url = add_plugin_url(placeholder, "MiltonRowPlugin")
+    url = add_plugin_url(placeholder, "RowPlugin")
     data = {
         "columns": "4",
         "tag_type": "div",
@@ -205,7 +201,7 @@ def test_rules_are_saved_through_the_form(admin_client, placeholder):
 def test_edit_form_shows_stored_rules_and_clears_them(admin_client, placeholder):
     row = add_plugin(
         placeholder,
-        "MiltonRowPlugin",
+        "RowPlugin",
         "en",
         columns=3,
         responsive={"md": {"columns": 2, "reverse": True}},
@@ -228,7 +224,7 @@ def test_edit_form_shows_stored_rules_and_clears_them(admin_client, placeholder)
 
 
 def test_divider_visibility_is_saved_through_the_form(admin_client, placeholder):
-    url = add_plugin_url(placeholder, "MiltonDividerPlugin")
+    url = add_plugin_url(placeholder, "DividerPlugin")
 
     admin_client.post(url, {"responsive__sm__visibility": "only"})
 
@@ -236,7 +232,7 @@ def test_divider_visibility_is_saved_through_the_form(admin_client, placeholder)
 
 
 def test_a_rule_cannot_ask_for_more_columns_than_the_grid_has(admin_client, placeholder):
-    url = add_plugin_url(placeholder, "MiltonRowPlugin")
+    url = add_plugin_url(placeholder, "RowPlugin")
     data = {"columns": "4", "tag_type": "div", "responsive__md__columns": "13"}
 
     response = admin_client.post(url, data)
@@ -249,8 +245,8 @@ def test_a_rule_cannot_ask_for_more_columns_than_the_grid_has(admin_client, plac
 
 
 def test_column_rules_are_validated_together_with_wider_rules(admin_client, placeholder):
-    row = add_plugin(placeholder, "MiltonRowPlugin", "en")
-    url = add_plugin_url(placeholder, "MiltonColumnPlugin", parent=row)
+    row = add_plugin(placeholder, "RowPlugin", "en")
+    url = add_plugin_url(placeholder, "ColumnPlugin", parent=row)
     # Width 4 and offset 2 fit; width 11 from the lg rule and offset 2 do not.
     data = {"span": "4", "offset": "2", "tag_type": "div", "responsive__lg__span": "11"}
 
@@ -267,7 +263,7 @@ def test_column_rules_are_validated_together_with_wider_rules(admin_client, plac
 
 
 def test_rules_are_copied_with_the_plugin(placeholder):
-    row = add_plugin(placeholder, "MiltonRowPlugin", "en", responsive={"md": {"columns": 2}})
+    row = add_plugin(placeholder, "RowPlugin", "en", responsive={"md": {"columns": 2}})
 
     copy_plugins_to_placeholder([row], placeholder, language="en")
 

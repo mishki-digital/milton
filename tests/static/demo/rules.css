@@ -1,1136 +1,1136 @@
 @media (width <= 1440px) {
-  .milton-hidden--xl {
+  .hidden-xl {
     display: none !important;
   }
-  .milton-row--xl-columns-1 {
+  .row-xl-columns-1 {
     grid-auto-flow: row;
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
-  .milton-row--xl-columns-2 {
+  .row-xl-columns-2 {
     grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .milton-row--xl-columns-3 {
+  .row-xl-columns-3 {
     grid-auto-flow: row;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .milton-row--xl-columns-4 {
+  .row-xl-columns-4 {
     grid-auto-flow: row;
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .milton-row--xl-columns-5 {
+  .row-xl-columns-5 {
     grid-auto-flow: row;
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
-  .milton-row--xl-columns-6 {
+  .row-xl-columns-6 {
     grid-auto-flow: row;
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .milton-row--xl-columns-7 {
+  .row-xl-columns-7 {
     grid-auto-flow: row;
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
-  .milton-row--xl-columns-8 {
+  .row-xl-columns-8 {
     grid-auto-flow: row;
     grid-template-columns: repeat(8, minmax(0, 1fr));
   }
-  .milton-row--xl-columns-9 {
+  .row-xl-columns-9 {
     grid-auto-flow: row;
     grid-template-columns: repeat(9, minmax(0, 1fr));
   }
-  .milton-row--xl-columns-10 {
+  .row-xl-columns-10 {
     grid-auto-flow: row;
     grid-template-columns: repeat(10, minmax(0, 1fr));
   }
-  .milton-row--xl-columns-11 {
+  .row-xl-columns-11 {
     grid-auto-flow: row;
     grid-template-columns: repeat(11, minmax(0, 1fr));
   }
-  .milton-row--xl-columns-12 {
+  .row-xl-columns-12 {
     grid-auto-flow: row;
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
-  .milton-row--xl-reverse {
+  .row-xl-reverse {
     direction: rtl;
   }
-  .milton-row--xl-reverse > * {
+  .row-xl-reverse > * {
     direction: ltr;
   }
-  .milton-row--xl-no-reverse {
+  .row-xl-no-reverse {
     direction: ltr;
   }
-  .milton-row--xl-justify-start {
+  .row-xl-justify-start {
     justify-items: start;
   }
-  .milton-row--xl-align-start,
-  .milton-column--xl-align-start,
-  .milton-flex--xl-align-start {
+  .row-xl-align-start,
+  .column-xl-align-start,
+  .flex-xl-align-start {
     align-items: start;
   }
-  .milton-row--xl-justify-center {
+  .row-xl-justify-center {
     justify-items: center;
   }
-  .milton-row--xl-align-center,
-  .milton-column--xl-align-center,
-  .milton-flex--xl-align-center {
+  .row-xl-align-center,
+  .column-xl-align-center,
+  .flex-xl-align-center {
     align-items: center;
   }
-  .milton-row--xl-justify-end {
+  .row-xl-justify-end {
     justify-items: end;
   }
-  .milton-row--xl-align-end,
-  .milton-column--xl-align-end,
-  .milton-flex--xl-align-end {
+  .row-xl-align-end,
+  .column-xl-align-end,
+  .flex-xl-align-end {
     align-items: end;
   }
-  .milton-row--xl-justify-stretch {
+  .row-xl-justify-stretch {
     justify-items: stretch;
   }
-  .milton-row--xl-align-stretch,
-  .milton-column--xl-align-stretch,
-  .milton-flex--xl-align-stretch {
+  .row-xl-align-stretch,
+  .column-xl-align-stretch,
+  .flex-xl-align-stretch {
     align-items: stretch;
   }
-  .milton-row--xl-justify-baseline {
+  .row-xl-justify-baseline {
     justify-items: baseline;
   }
-  .milton-row--xl-align-baseline,
-  .milton-column--xl-align-baseline,
-  .milton-flex--xl-align-baseline {
+  .row-xl-align-baseline,
+  .column-xl-align-baseline,
+  .flex-xl-align-baseline {
     align-items: baseline;
   }
-  .milton-column--xl-span-1 {
+  .column-xl-span-1 {
     grid-column-end: span 1;
   }
-  .milton-column--xl-span-2 {
+  .column-xl-span-2 {
     grid-column-end: span 2;
   }
-  .milton-column--xl-span-3 {
+  .column-xl-span-3 {
     grid-column-end: span 3;
   }
-  .milton-column--xl-span-4 {
+  .column-xl-span-4 {
     grid-column-end: span 4;
   }
-  .milton-column--xl-span-5 {
+  .column-xl-span-5 {
     grid-column-end: span 5;
   }
-  .milton-column--xl-span-6 {
+  .column-xl-span-6 {
     grid-column-end: span 6;
   }
-  .milton-column--xl-span-7 {
+  .column-xl-span-7 {
     grid-column-end: span 7;
   }
-  .milton-column--xl-span-8 {
+  .column-xl-span-8 {
     grid-column-end: span 8;
   }
-  .milton-column--xl-span-9 {
+  .column-xl-span-9 {
     grid-column-end: span 9;
   }
-  .milton-column--xl-span-10 {
+  .column-xl-span-10 {
     grid-column-end: span 10;
   }
-  .milton-column--xl-span-11 {
+  .column-xl-span-11 {
     grid-column-end: span 11;
   }
-  .milton-column--xl-span-12 {
+  .column-xl-span-12 {
     grid-column-end: span 12;
   }
-  .milton-column--xl-offset-0 {
+  .column-xl-offset-0 {
     grid-column-start: auto;
   }
-  .milton-column--xl-offset-1 {
+  .column-xl-offset-1 {
     grid-column-start: 2;
   }
-  .milton-column--xl-offset-2 {
+  .column-xl-offset-2 {
     grid-column-start: 3;
   }
-  .milton-column--xl-offset-3 {
+  .column-xl-offset-3 {
     grid-column-start: 4;
   }
-  .milton-column--xl-offset-4 {
+  .column-xl-offset-4 {
     grid-column-start: 5;
   }
-  .milton-column--xl-offset-5 {
+  .column-xl-offset-5 {
     grid-column-start: 6;
   }
-  .milton-column--xl-offset-6 {
+  .column-xl-offset-6 {
     grid-column-start: 7;
   }
-  .milton-column--xl-offset-7 {
+  .column-xl-offset-7 {
     grid-column-start: 8;
   }
-  .milton-column--xl-offset-8 {
+  .column-xl-offset-8 {
     grid-column-start: 9;
   }
-  .milton-column--xl-offset-9 {
+  .column-xl-offset-9 {
     grid-column-start: 10;
   }
-  .milton-column--xl-offset-10 {
+  .column-xl-offset-10 {
     grid-column-start: 11;
   }
-  .milton-column--xl-offset-11 {
+  .column-xl-offset-11 {
     grid-column-start: 12;
   }
-  .milton-flex--xl-row {
+  .flex-xl-row {
     flex-direction: row;
   }
-  .milton-flex--xl-row-reverse {
+  .flex-xl-row-reverse {
     flex-direction: row-reverse;
   }
-  .milton-flex--xl-column {
+  .flex-xl-column {
     flex-direction: column;
   }
-  .milton-flex--xl-column-reverse {
+  .flex-xl-column-reverse {
     flex-direction: column-reverse;
   }
-  .milton-flex--xl-wrap {
+  .flex-xl-wrap {
     flex-wrap: wrap;
   }
-  .milton-flex--xl-no-wrap {
+  .flex-xl-no-wrap {
     flex-wrap: nowrap;
   }
-  .milton-column--xl-justify-start,
-  .milton-flex--xl-justify-start {
+  .column-xl-justify-start,
+  .flex-xl-justify-start {
     justify-content: flex-start;
   }
-  .milton-column--xl-justify-center,
-  .milton-flex--xl-justify-center {
+  .column-xl-justify-center,
+  .flex-xl-justify-center {
     justify-content: center;
   }
-  .milton-column--xl-justify-end,
-  .milton-flex--xl-justify-end {
+  .column-xl-justify-end,
+  .flex-xl-justify-end {
     justify-content: flex-end;
   }
-  .milton-column--xl-justify-between,
-  .milton-flex--xl-justify-between {
+  .column-xl-justify-between,
+  .flex-xl-justify-between {
     justify-content: space-between;
   }
-  .milton-column--xl-justify-around,
-  .milton-flex--xl-justify-around {
+  .column-xl-justify-around,
+  .flex-xl-justify-around {
     justify-content: space-around;
   }
-  .milton-column--xl-justify-evenly,
-  .milton-flex--xl-justify-evenly {
+  .column-xl-justify-evenly,
+  .flex-xl-justify-evenly {
     justify-content: space-evenly;
   }
-  .milton-row--xl-gap-none,
-  .milton-flex--xl-gap-none {
+  .row-xl-gap-none,
+  .flex-xl-gap-none {
     gap: 0;
   }
-  .milton-row--xl-gap-sm,
-  .milton-flex--xl-gap-sm {
+  .row-xl-gap-sm,
+  .flex-xl-gap-sm {
     gap: var(--milton-gap-sm, 0.5rem);
   }
-  .milton-row--xl-gap-md,
-  .milton-flex--xl-gap-md {
+  .row-xl-gap-md,
+  .flex-xl-gap-md {
     gap: var(--milton-gap-md, 1rem);
   }
-  .milton-row--xl-gap-lg,
-  .milton-flex--xl-gap-lg {
+  .row-xl-gap-lg,
+  .flex-xl-gap-lg {
     gap: var(--milton-gap-lg, 2rem);
   }
-  .milton-row--xl-gap-xl,
-  .milton-flex--xl-gap-xl {
+  .row-xl-gap-xl,
+  .flex-xl-gap-xl {
     gap: var(--milton-gap-xl, 4rem);
   }
-  .milton-hero--xl-full-height {
+  .hero-xl-full-height {
     min-height: 100vh;
     min-height: 100svh;
   }
-  .milton-hero--xl-no-full-height {
+  .hero-xl-no-full-height {
     min-height: var(--milton-hero-min-height, 0);
   }
-  .milton-picture-overlay--xl-top-left {
+  .responsive-image-overlay-xl-top-left {
     align-content: start;
     justify-content: left;
   }
-  .milton-picture-overlay--xl-top-center {
+  .responsive-image-overlay-xl-top-center {
     align-content: start;
     justify-content: center;
   }
-  .milton-picture-overlay--xl-top-right {
+  .responsive-image-overlay-xl-top-right {
     align-content: start;
     justify-content: right;
   }
-  .milton-picture-overlay--xl-center-left {
+  .responsive-image-overlay-xl-center-left {
     align-content: center;
     justify-content: left;
   }
-  .milton-picture-overlay--xl-center {
+  .responsive-image-overlay-xl-center {
     align-content: center;
     justify-content: center;
   }
-  .milton-picture-overlay--xl-center-right {
+  .responsive-image-overlay-xl-center-right {
     align-content: center;
     justify-content: right;
   }
-  .milton-picture-overlay--xl-bottom-left {
+  .responsive-image-overlay-xl-bottom-left {
     align-content: end;
     justify-content: left;
   }
-  .milton-picture-overlay--xl-bottom-center {
+  .responsive-image-overlay-xl-bottom-center {
     align-content: end;
     justify-content: center;
   }
-  .milton-picture-overlay--xl-bottom-right {
+  .responsive-image-overlay-xl-bottom-right {
     align-content: end;
     justify-content: right;
   }
 }
 @media (width > 1440px) {
-  .milton-only--xl {
+  .only-xl {
     display: none !important;
   }
 }
 @media (width <= 1024px) {
-  .milton-hidden--lg {
+  .hidden-lg {
     display: none !important;
   }
-  .milton-row--lg-columns-1 {
+  .row-lg-columns-1 {
     grid-auto-flow: row;
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
-  .milton-row--lg-columns-2 {
+  .row-lg-columns-2 {
     grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .milton-row--lg-columns-3 {
+  .row-lg-columns-3 {
     grid-auto-flow: row;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .milton-row--lg-columns-4 {
+  .row-lg-columns-4 {
     grid-auto-flow: row;
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .milton-row--lg-columns-5 {
+  .row-lg-columns-5 {
     grid-auto-flow: row;
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
-  .milton-row--lg-columns-6 {
+  .row-lg-columns-6 {
     grid-auto-flow: row;
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .milton-row--lg-columns-7 {
+  .row-lg-columns-7 {
     grid-auto-flow: row;
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
-  .milton-row--lg-columns-8 {
+  .row-lg-columns-8 {
     grid-auto-flow: row;
     grid-template-columns: repeat(8, minmax(0, 1fr));
   }
-  .milton-row--lg-columns-9 {
+  .row-lg-columns-9 {
     grid-auto-flow: row;
     grid-template-columns: repeat(9, minmax(0, 1fr));
   }
-  .milton-row--lg-columns-10 {
+  .row-lg-columns-10 {
     grid-auto-flow: row;
     grid-template-columns: repeat(10, minmax(0, 1fr));
   }
-  .milton-row--lg-columns-11 {
+  .row-lg-columns-11 {
     grid-auto-flow: row;
     grid-template-columns: repeat(11, minmax(0, 1fr));
   }
-  .milton-row--lg-columns-12 {
+  .row-lg-columns-12 {
     grid-auto-flow: row;
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
-  .milton-row--lg-reverse {
+  .row-lg-reverse {
     direction: rtl;
   }
-  .milton-row--lg-reverse > * {
+  .row-lg-reverse > * {
     direction: ltr;
   }
-  .milton-row--lg-no-reverse {
+  .row-lg-no-reverse {
     direction: ltr;
   }
-  .milton-row--lg-justify-start {
+  .row-lg-justify-start {
     justify-items: start;
   }
-  .milton-row--lg-align-start,
-  .milton-column--lg-align-start,
-  .milton-flex--lg-align-start {
+  .row-lg-align-start,
+  .column-lg-align-start,
+  .flex-lg-align-start {
     align-items: start;
   }
-  .milton-row--lg-justify-center {
+  .row-lg-justify-center {
     justify-items: center;
   }
-  .milton-row--lg-align-center,
-  .milton-column--lg-align-center,
-  .milton-flex--lg-align-center {
+  .row-lg-align-center,
+  .column-lg-align-center,
+  .flex-lg-align-center {
     align-items: center;
   }
-  .milton-row--lg-justify-end {
+  .row-lg-justify-end {
     justify-items: end;
   }
-  .milton-row--lg-align-end,
-  .milton-column--lg-align-end,
-  .milton-flex--lg-align-end {
+  .row-lg-align-end,
+  .column-lg-align-end,
+  .flex-lg-align-end {
     align-items: end;
   }
-  .milton-row--lg-justify-stretch {
+  .row-lg-justify-stretch {
     justify-items: stretch;
   }
-  .milton-row--lg-align-stretch,
-  .milton-column--lg-align-stretch,
-  .milton-flex--lg-align-stretch {
+  .row-lg-align-stretch,
+  .column-lg-align-stretch,
+  .flex-lg-align-stretch {
     align-items: stretch;
   }
-  .milton-row--lg-justify-baseline {
+  .row-lg-justify-baseline {
     justify-items: baseline;
   }
-  .milton-row--lg-align-baseline,
-  .milton-column--lg-align-baseline,
-  .milton-flex--lg-align-baseline {
+  .row-lg-align-baseline,
+  .column-lg-align-baseline,
+  .flex-lg-align-baseline {
     align-items: baseline;
   }
-  .milton-column--lg-span-1 {
+  .column-lg-span-1 {
     grid-column-end: span 1;
   }
-  .milton-column--lg-span-2 {
+  .column-lg-span-2 {
     grid-column-end: span 2;
   }
-  .milton-column--lg-span-3 {
+  .column-lg-span-3 {
     grid-column-end: span 3;
   }
-  .milton-column--lg-span-4 {
+  .column-lg-span-4 {
     grid-column-end: span 4;
   }
-  .milton-column--lg-span-5 {
+  .column-lg-span-5 {
     grid-column-end: span 5;
   }
-  .milton-column--lg-span-6 {
+  .column-lg-span-6 {
     grid-column-end: span 6;
   }
-  .milton-column--lg-span-7 {
+  .column-lg-span-7 {
     grid-column-end: span 7;
   }
-  .milton-column--lg-span-8 {
+  .column-lg-span-8 {
     grid-column-end: span 8;
   }
-  .milton-column--lg-span-9 {
+  .column-lg-span-9 {
     grid-column-end: span 9;
   }
-  .milton-column--lg-span-10 {
+  .column-lg-span-10 {
     grid-column-end: span 10;
   }
-  .milton-column--lg-span-11 {
+  .column-lg-span-11 {
     grid-column-end: span 11;
   }
-  .milton-column--lg-span-12 {
+  .column-lg-span-12 {
     grid-column-end: span 12;
   }
-  .milton-column--lg-offset-0 {
+  .column-lg-offset-0 {
     grid-column-start: auto;
   }
-  .milton-column--lg-offset-1 {
+  .column-lg-offset-1 {
     grid-column-start: 2;
   }
-  .milton-column--lg-offset-2 {
+  .column-lg-offset-2 {
     grid-column-start: 3;
   }
-  .milton-column--lg-offset-3 {
+  .column-lg-offset-3 {
     grid-column-start: 4;
   }
-  .milton-column--lg-offset-4 {
+  .column-lg-offset-4 {
     grid-column-start: 5;
   }
-  .milton-column--lg-offset-5 {
+  .column-lg-offset-5 {
     grid-column-start: 6;
   }
-  .milton-column--lg-offset-6 {
+  .column-lg-offset-6 {
     grid-column-start: 7;
   }
-  .milton-column--lg-offset-7 {
+  .column-lg-offset-7 {
     grid-column-start: 8;
   }
-  .milton-column--lg-offset-8 {
+  .column-lg-offset-8 {
     grid-column-start: 9;
   }
-  .milton-column--lg-offset-9 {
+  .column-lg-offset-9 {
     grid-column-start: 10;
   }
-  .milton-column--lg-offset-10 {
+  .column-lg-offset-10 {
     grid-column-start: 11;
   }
-  .milton-column--lg-offset-11 {
+  .column-lg-offset-11 {
     grid-column-start: 12;
   }
-  .milton-flex--lg-row {
+  .flex-lg-row {
     flex-direction: row;
   }
-  .milton-flex--lg-row-reverse {
+  .flex-lg-row-reverse {
     flex-direction: row-reverse;
   }
-  .milton-flex--lg-column {
+  .flex-lg-column {
     flex-direction: column;
   }
-  .milton-flex--lg-column-reverse {
+  .flex-lg-column-reverse {
     flex-direction: column-reverse;
   }
-  .milton-flex--lg-wrap {
+  .flex-lg-wrap {
     flex-wrap: wrap;
   }
-  .milton-flex--lg-no-wrap {
+  .flex-lg-no-wrap {
     flex-wrap: nowrap;
   }
-  .milton-column--lg-justify-start,
-  .milton-flex--lg-justify-start {
+  .column-lg-justify-start,
+  .flex-lg-justify-start {
     justify-content: flex-start;
   }
-  .milton-column--lg-justify-center,
-  .milton-flex--lg-justify-center {
+  .column-lg-justify-center,
+  .flex-lg-justify-center {
     justify-content: center;
   }
-  .milton-column--lg-justify-end,
-  .milton-flex--lg-justify-end {
+  .column-lg-justify-end,
+  .flex-lg-justify-end {
     justify-content: flex-end;
   }
-  .milton-column--lg-justify-between,
-  .milton-flex--lg-justify-between {
+  .column-lg-justify-between,
+  .flex-lg-justify-between {
     justify-content: space-between;
   }
-  .milton-column--lg-justify-around,
-  .milton-flex--lg-justify-around {
+  .column-lg-justify-around,
+  .flex-lg-justify-around {
     justify-content: space-around;
   }
-  .milton-column--lg-justify-evenly,
-  .milton-flex--lg-justify-evenly {
+  .column-lg-justify-evenly,
+  .flex-lg-justify-evenly {
     justify-content: space-evenly;
   }
-  .milton-row--lg-gap-none,
-  .milton-flex--lg-gap-none {
+  .row-lg-gap-none,
+  .flex-lg-gap-none {
     gap: 0;
   }
-  .milton-row--lg-gap-sm,
-  .milton-flex--lg-gap-sm {
+  .row-lg-gap-sm,
+  .flex-lg-gap-sm {
     gap: var(--milton-gap-sm, 0.5rem);
   }
-  .milton-row--lg-gap-md,
-  .milton-flex--lg-gap-md {
+  .row-lg-gap-md,
+  .flex-lg-gap-md {
     gap: var(--milton-gap-md, 1rem);
   }
-  .milton-row--lg-gap-lg,
-  .milton-flex--lg-gap-lg {
+  .row-lg-gap-lg,
+  .flex-lg-gap-lg {
     gap: var(--milton-gap-lg, 2rem);
   }
-  .milton-row--lg-gap-xl,
-  .milton-flex--lg-gap-xl {
+  .row-lg-gap-xl,
+  .flex-lg-gap-xl {
     gap: var(--milton-gap-xl, 4rem);
   }
-  .milton-hero--lg-full-height {
+  .hero-lg-full-height {
     min-height: 100vh;
     min-height: 100svh;
   }
-  .milton-hero--lg-no-full-height {
+  .hero-lg-no-full-height {
     min-height: var(--milton-hero-min-height, 0);
   }
-  .milton-picture-overlay--lg-top-left {
+  .responsive-image-overlay-lg-top-left {
     align-content: start;
     justify-content: left;
   }
-  .milton-picture-overlay--lg-top-center {
+  .responsive-image-overlay-lg-top-center {
     align-content: start;
     justify-content: center;
   }
-  .milton-picture-overlay--lg-top-right {
+  .responsive-image-overlay-lg-top-right {
     align-content: start;
     justify-content: right;
   }
-  .milton-picture-overlay--lg-center-left {
+  .responsive-image-overlay-lg-center-left {
     align-content: center;
     justify-content: left;
   }
-  .milton-picture-overlay--lg-center {
+  .responsive-image-overlay-lg-center {
     align-content: center;
     justify-content: center;
   }
-  .milton-picture-overlay--lg-center-right {
+  .responsive-image-overlay-lg-center-right {
     align-content: center;
     justify-content: right;
   }
-  .milton-picture-overlay--lg-bottom-left {
+  .responsive-image-overlay-lg-bottom-left {
     align-content: end;
     justify-content: left;
   }
-  .milton-picture-overlay--lg-bottom-center {
+  .responsive-image-overlay-lg-bottom-center {
     align-content: end;
     justify-content: center;
   }
-  .milton-picture-overlay--lg-bottom-right {
+  .responsive-image-overlay-lg-bottom-right {
     align-content: end;
     justify-content: right;
   }
 }
 @media (width > 1024px) {
-  .milton-only--lg {
+  .only-lg {
     display: none !important;
   }
 }
 @media (width <= 768px) {
-  .milton-hidden--md {
+  .hidden-md {
     display: none !important;
   }
-  .milton-row--md-columns-1 {
+  .row-md-columns-1 {
     grid-auto-flow: row;
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
-  .milton-row--md-columns-2 {
+  .row-md-columns-2 {
     grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .milton-row--md-columns-3 {
+  .row-md-columns-3 {
     grid-auto-flow: row;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .milton-row--md-columns-4 {
+  .row-md-columns-4 {
     grid-auto-flow: row;
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .milton-row--md-columns-5 {
+  .row-md-columns-5 {
     grid-auto-flow: row;
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
-  .milton-row--md-columns-6 {
+  .row-md-columns-6 {
     grid-auto-flow: row;
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .milton-row--md-columns-7 {
+  .row-md-columns-7 {
     grid-auto-flow: row;
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
-  .milton-row--md-columns-8 {
+  .row-md-columns-8 {
     grid-auto-flow: row;
     grid-template-columns: repeat(8, minmax(0, 1fr));
   }
-  .milton-row--md-columns-9 {
+  .row-md-columns-9 {
     grid-auto-flow: row;
     grid-template-columns: repeat(9, minmax(0, 1fr));
   }
-  .milton-row--md-columns-10 {
+  .row-md-columns-10 {
     grid-auto-flow: row;
     grid-template-columns: repeat(10, minmax(0, 1fr));
   }
-  .milton-row--md-columns-11 {
+  .row-md-columns-11 {
     grid-auto-flow: row;
     grid-template-columns: repeat(11, minmax(0, 1fr));
   }
-  .milton-row--md-columns-12 {
+  .row-md-columns-12 {
     grid-auto-flow: row;
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
-  .milton-row--md-reverse {
+  .row-md-reverse {
     direction: rtl;
   }
-  .milton-row--md-reverse > * {
+  .row-md-reverse > * {
     direction: ltr;
   }
-  .milton-row--md-no-reverse {
+  .row-md-no-reverse {
     direction: ltr;
   }
-  .milton-row--md-justify-start {
+  .row-md-justify-start {
     justify-items: start;
   }
-  .milton-row--md-align-start,
-  .milton-column--md-align-start,
-  .milton-flex--md-align-start {
+  .row-md-align-start,
+  .column-md-align-start,
+  .flex-md-align-start {
     align-items: start;
   }
-  .milton-row--md-justify-center {
+  .row-md-justify-center {
     justify-items: center;
   }
-  .milton-row--md-align-center,
-  .milton-column--md-align-center,
-  .milton-flex--md-align-center {
+  .row-md-align-center,
+  .column-md-align-center,
+  .flex-md-align-center {
     align-items: center;
   }
-  .milton-row--md-justify-end {
+  .row-md-justify-end {
     justify-items: end;
   }
-  .milton-row--md-align-end,
-  .milton-column--md-align-end,
-  .milton-flex--md-align-end {
+  .row-md-align-end,
+  .column-md-align-end,
+  .flex-md-align-end {
     align-items: end;
   }
-  .milton-row--md-justify-stretch {
+  .row-md-justify-stretch {
     justify-items: stretch;
   }
-  .milton-row--md-align-stretch,
-  .milton-column--md-align-stretch,
-  .milton-flex--md-align-stretch {
+  .row-md-align-stretch,
+  .column-md-align-stretch,
+  .flex-md-align-stretch {
     align-items: stretch;
   }
-  .milton-row--md-justify-baseline {
+  .row-md-justify-baseline {
     justify-items: baseline;
   }
-  .milton-row--md-align-baseline,
-  .milton-column--md-align-baseline,
-  .milton-flex--md-align-baseline {
+  .row-md-align-baseline,
+  .column-md-align-baseline,
+  .flex-md-align-baseline {
     align-items: baseline;
   }
-  .milton-column--md-span-1 {
+  .column-md-span-1 {
     grid-column-end: span 1;
   }
-  .milton-column--md-span-2 {
+  .column-md-span-2 {
     grid-column-end: span 2;
   }
-  .milton-column--md-span-3 {
+  .column-md-span-3 {
     grid-column-end: span 3;
   }
-  .milton-column--md-span-4 {
+  .column-md-span-4 {
     grid-column-end: span 4;
   }
-  .milton-column--md-span-5 {
+  .column-md-span-5 {
     grid-column-end: span 5;
   }
-  .milton-column--md-span-6 {
+  .column-md-span-6 {
     grid-column-end: span 6;
   }
-  .milton-column--md-span-7 {
+  .column-md-span-7 {
     grid-column-end: span 7;
   }
-  .milton-column--md-span-8 {
+  .column-md-span-8 {
     grid-column-end: span 8;
   }
-  .milton-column--md-span-9 {
+  .column-md-span-9 {
     grid-column-end: span 9;
   }
-  .milton-column--md-span-10 {
+  .column-md-span-10 {
     grid-column-end: span 10;
   }
-  .milton-column--md-span-11 {
+  .column-md-span-11 {
     grid-column-end: span 11;
   }
-  .milton-column--md-span-12 {
+  .column-md-span-12 {
     grid-column-end: span 12;
   }
-  .milton-column--md-offset-0 {
+  .column-md-offset-0 {
     grid-column-start: auto;
   }
-  .milton-column--md-offset-1 {
+  .column-md-offset-1 {
     grid-column-start: 2;
   }
-  .milton-column--md-offset-2 {
+  .column-md-offset-2 {
     grid-column-start: 3;
   }
-  .milton-column--md-offset-3 {
+  .column-md-offset-3 {
     grid-column-start: 4;
   }
-  .milton-column--md-offset-4 {
+  .column-md-offset-4 {
     grid-column-start: 5;
   }
-  .milton-column--md-offset-5 {
+  .column-md-offset-5 {
     grid-column-start: 6;
   }
-  .milton-column--md-offset-6 {
+  .column-md-offset-6 {
     grid-column-start: 7;
   }
-  .milton-column--md-offset-7 {
+  .column-md-offset-7 {
     grid-column-start: 8;
   }
-  .milton-column--md-offset-8 {
+  .column-md-offset-8 {
     grid-column-start: 9;
   }
-  .milton-column--md-offset-9 {
+  .column-md-offset-9 {
     grid-column-start: 10;
   }
-  .milton-column--md-offset-10 {
+  .column-md-offset-10 {
     grid-column-start: 11;
   }
-  .milton-column--md-offset-11 {
+  .column-md-offset-11 {
     grid-column-start: 12;
   }
-  .milton-flex--md-row {
+  .flex-md-row {
     flex-direction: row;
   }
-  .milton-flex--md-row-reverse {
+  .flex-md-row-reverse {
     flex-direction: row-reverse;
   }
-  .milton-flex--md-column {
+  .flex-md-column {
     flex-direction: column;
   }
-  .milton-flex--md-column-reverse {
+  .flex-md-column-reverse {
     flex-direction: column-reverse;
   }
-  .milton-flex--md-wrap {
+  .flex-md-wrap {
     flex-wrap: wrap;
   }
-  .milton-flex--md-no-wrap {
+  .flex-md-no-wrap {
     flex-wrap: nowrap;
   }
-  .milton-column--md-justify-start,
-  .milton-flex--md-justify-start {
+  .column-md-justify-start,
+  .flex-md-justify-start {
     justify-content: flex-start;
   }
-  .milton-column--md-justify-center,
-  .milton-flex--md-justify-center {
+  .column-md-justify-center,
+  .flex-md-justify-center {
     justify-content: center;
   }
-  .milton-column--md-justify-end,
-  .milton-flex--md-justify-end {
+  .column-md-justify-end,
+  .flex-md-justify-end {
     justify-content: flex-end;
   }
-  .milton-column--md-justify-between,
-  .milton-flex--md-justify-between {
+  .column-md-justify-between,
+  .flex-md-justify-between {
     justify-content: space-between;
   }
-  .milton-column--md-justify-around,
-  .milton-flex--md-justify-around {
+  .column-md-justify-around,
+  .flex-md-justify-around {
     justify-content: space-around;
   }
-  .milton-column--md-justify-evenly,
-  .milton-flex--md-justify-evenly {
+  .column-md-justify-evenly,
+  .flex-md-justify-evenly {
     justify-content: space-evenly;
   }
-  .milton-row--md-gap-none,
-  .milton-flex--md-gap-none {
+  .row-md-gap-none,
+  .flex-md-gap-none {
     gap: 0;
   }
-  .milton-row--md-gap-sm,
-  .milton-flex--md-gap-sm {
+  .row-md-gap-sm,
+  .flex-md-gap-sm {
     gap: var(--milton-gap-sm, 0.5rem);
   }
-  .milton-row--md-gap-md,
-  .milton-flex--md-gap-md {
+  .row-md-gap-md,
+  .flex-md-gap-md {
     gap: var(--milton-gap-md, 1rem);
   }
-  .milton-row--md-gap-lg,
-  .milton-flex--md-gap-lg {
+  .row-md-gap-lg,
+  .flex-md-gap-lg {
     gap: var(--milton-gap-lg, 2rem);
   }
-  .milton-row--md-gap-xl,
-  .milton-flex--md-gap-xl {
+  .row-md-gap-xl,
+  .flex-md-gap-xl {
     gap: var(--milton-gap-xl, 4rem);
   }
-  .milton-hero--md-full-height {
+  .hero-md-full-height {
     min-height: 100vh;
     min-height: 100svh;
   }
-  .milton-hero--md-no-full-height {
+  .hero-md-no-full-height {
     min-height: var(--milton-hero-min-height, 0);
   }
-  .milton-picture-overlay--md-top-left {
+  .responsive-image-overlay-md-top-left {
     align-content: start;
     justify-content: left;
   }
-  .milton-picture-overlay--md-top-center {
+  .responsive-image-overlay-md-top-center {
     align-content: start;
     justify-content: center;
   }
-  .milton-picture-overlay--md-top-right {
+  .responsive-image-overlay-md-top-right {
     align-content: start;
     justify-content: right;
   }
-  .milton-picture-overlay--md-center-left {
+  .responsive-image-overlay-md-center-left {
     align-content: center;
     justify-content: left;
   }
-  .milton-picture-overlay--md-center {
+  .responsive-image-overlay-md-center {
     align-content: center;
     justify-content: center;
   }
-  .milton-picture-overlay--md-center-right {
+  .responsive-image-overlay-md-center-right {
     align-content: center;
     justify-content: right;
   }
-  .milton-picture-overlay--md-bottom-left {
+  .responsive-image-overlay-md-bottom-left {
     align-content: end;
     justify-content: left;
   }
-  .milton-picture-overlay--md-bottom-center {
+  .responsive-image-overlay-md-bottom-center {
     align-content: end;
     justify-content: center;
   }
-  .milton-picture-overlay--md-bottom-right {
+  .responsive-image-overlay-md-bottom-right {
     align-content: end;
     justify-content: right;
   }
 }
 @media (width > 768px) {
-  .milton-only--md {
+  .only-md {
     display: none !important;
   }
 }
 @media (width <= 480px) {
-  .milton-hidden--sm {
+  .hidden-sm {
     display: none !important;
   }
-  .milton-row--sm-columns-1 {
+  .row-sm-columns-1 {
     grid-auto-flow: row;
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
-  .milton-row--sm-columns-2 {
+  .row-sm-columns-2 {
     grid-auto-flow: row;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .milton-row--sm-columns-3 {
+  .row-sm-columns-3 {
     grid-auto-flow: row;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .milton-row--sm-columns-4 {
+  .row-sm-columns-4 {
     grid-auto-flow: row;
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .milton-row--sm-columns-5 {
+  .row-sm-columns-5 {
     grid-auto-flow: row;
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
-  .milton-row--sm-columns-6 {
+  .row-sm-columns-6 {
     grid-auto-flow: row;
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .milton-row--sm-columns-7 {
+  .row-sm-columns-7 {
     grid-auto-flow: row;
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
-  .milton-row--sm-columns-8 {
+  .row-sm-columns-8 {
     grid-auto-flow: row;
     grid-template-columns: repeat(8, minmax(0, 1fr));
   }
-  .milton-row--sm-columns-9 {
+  .row-sm-columns-9 {
     grid-auto-flow: row;
     grid-template-columns: repeat(9, minmax(0, 1fr));
   }
-  .milton-row--sm-columns-10 {
+  .row-sm-columns-10 {
     grid-auto-flow: row;
     grid-template-columns: repeat(10, minmax(0, 1fr));
   }
-  .milton-row--sm-columns-11 {
+  .row-sm-columns-11 {
     grid-auto-flow: row;
     grid-template-columns: repeat(11, minmax(0, 1fr));
   }
-  .milton-row--sm-columns-12 {
+  .row-sm-columns-12 {
     grid-auto-flow: row;
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
-  .milton-row--sm-reverse {
+  .row-sm-reverse {
     direction: rtl;
   }
-  .milton-row--sm-reverse > * {
+  .row-sm-reverse > * {
     direction: ltr;
   }
-  .milton-row--sm-no-reverse {
+  .row-sm-no-reverse {
     direction: ltr;
   }
-  .milton-row--sm-justify-start {
+  .row-sm-justify-start {
     justify-items: start;
   }
-  .milton-row--sm-align-start,
-  .milton-column--sm-align-start,
-  .milton-flex--sm-align-start {
+  .row-sm-align-start,
+  .column-sm-align-start,
+  .flex-sm-align-start {
     align-items: start;
   }
-  .milton-row--sm-justify-center {
+  .row-sm-justify-center {
     justify-items: center;
   }
-  .milton-row--sm-align-center,
-  .milton-column--sm-align-center,
-  .milton-flex--sm-align-center {
+  .row-sm-align-center,
+  .column-sm-align-center,
+  .flex-sm-align-center {
     align-items: center;
   }
-  .milton-row--sm-justify-end {
+  .row-sm-justify-end {
     justify-items: end;
   }
-  .milton-row--sm-align-end,
-  .milton-column--sm-align-end,
-  .milton-flex--sm-align-end {
+  .row-sm-align-end,
+  .column-sm-align-end,
+  .flex-sm-align-end {
     align-items: end;
   }
-  .milton-row--sm-justify-stretch {
+  .row-sm-justify-stretch {
     justify-items: stretch;
   }
-  .milton-row--sm-align-stretch,
-  .milton-column--sm-align-stretch,
-  .milton-flex--sm-align-stretch {
+  .row-sm-align-stretch,
+  .column-sm-align-stretch,
+  .flex-sm-align-stretch {
     align-items: stretch;
   }
-  .milton-row--sm-justify-baseline {
+  .row-sm-justify-baseline {
     justify-items: baseline;
   }
-  .milton-row--sm-align-baseline,
-  .milton-column--sm-align-baseline,
-  .milton-flex--sm-align-baseline {
+  .row-sm-align-baseline,
+  .column-sm-align-baseline,
+  .flex-sm-align-baseline {
     align-items: baseline;
   }
-  .milton-column--sm-span-1 {
+  .column-sm-span-1 {
     grid-column-end: span 1;
   }
-  .milton-column--sm-span-2 {
+  .column-sm-span-2 {
     grid-column-end: span 2;
   }
-  .milton-column--sm-span-3 {
+  .column-sm-span-3 {
     grid-column-end: span 3;
   }
-  .milton-column--sm-span-4 {
+  .column-sm-span-4 {
     grid-column-end: span 4;
   }
-  .milton-column--sm-span-5 {
+  .column-sm-span-5 {
     grid-column-end: span 5;
   }
-  .milton-column--sm-span-6 {
+  .column-sm-span-6 {
     grid-column-end: span 6;
   }
-  .milton-column--sm-span-7 {
+  .column-sm-span-7 {
     grid-column-end: span 7;
   }
-  .milton-column--sm-span-8 {
+  .column-sm-span-8 {
     grid-column-end: span 8;
   }
-  .milton-column--sm-span-9 {
+  .column-sm-span-9 {
     grid-column-end: span 9;
   }
-  .milton-column--sm-span-10 {
+  .column-sm-span-10 {
     grid-column-end: span 10;
   }
-  .milton-column--sm-span-11 {
+  .column-sm-span-11 {
     grid-column-end: span 11;
   }
-  .milton-column--sm-span-12 {
+  .column-sm-span-12 {
     grid-column-end: span 12;
   }
-  .milton-column--sm-offset-0 {
+  .column-sm-offset-0 {
     grid-column-start: auto;
   }
-  .milton-column--sm-offset-1 {
+  .column-sm-offset-1 {
     grid-column-start: 2;
   }
-  .milton-column--sm-offset-2 {
+  .column-sm-offset-2 {
     grid-column-start: 3;
   }
-  .milton-column--sm-offset-3 {
+  .column-sm-offset-3 {
     grid-column-start: 4;
   }
-  .milton-column--sm-offset-4 {
+  .column-sm-offset-4 {
     grid-column-start: 5;
   }
-  .milton-column--sm-offset-5 {
+  .column-sm-offset-5 {
     grid-column-start: 6;
   }
-  .milton-column--sm-offset-6 {
+  .column-sm-offset-6 {
     grid-column-start: 7;
   }
-  .milton-column--sm-offset-7 {
+  .column-sm-offset-7 {
     grid-column-start: 8;
   }
-  .milton-column--sm-offset-8 {
+  .column-sm-offset-8 {
     grid-column-start: 9;
   }
-  .milton-column--sm-offset-9 {
+  .column-sm-offset-9 {
     grid-column-start: 10;
   }
-  .milton-column--sm-offset-10 {
+  .column-sm-offset-10 {
     grid-column-start: 11;
   }
-  .milton-column--sm-offset-11 {
+  .column-sm-offset-11 {
     grid-column-start: 12;
   }
-  .milton-flex--sm-row {
+  .flex-sm-row {
     flex-direction: row;
   }
-  .milton-flex--sm-row-reverse {
+  .flex-sm-row-reverse {
     flex-direction: row-reverse;
   }
-  .milton-flex--sm-column {
+  .flex-sm-column {
     flex-direction: column;
   }
-  .milton-flex--sm-column-reverse {
+  .flex-sm-column-reverse {
     flex-direction: column-reverse;
   }
-  .milton-flex--sm-wrap {
+  .flex-sm-wrap {
     flex-wrap: wrap;
   }
-  .milton-flex--sm-no-wrap {
+  .flex-sm-no-wrap {
     flex-wrap: nowrap;
   }
-  .milton-column--sm-justify-start,
-  .milton-flex--sm-justify-start {
+  .column-sm-justify-start,
+  .flex-sm-justify-start {
     justify-content: flex-start;
   }
-  .milton-column--sm-justify-center,
-  .milton-flex--sm-justify-center {
+  .column-sm-justify-center,
+  .flex-sm-justify-center {
     justify-content: center;
   }
-  .milton-column--sm-justify-end,
-  .milton-flex--sm-justify-end {
+  .column-sm-justify-end,
+  .flex-sm-justify-end {
     justify-content: flex-end;
   }
-  .milton-column--sm-justify-between,
-  .milton-flex--sm-justify-between {
+  .column-sm-justify-between,
+  .flex-sm-justify-between {
     justify-content: space-between;
   }
-  .milton-column--sm-justify-around,
-  .milton-flex--sm-justify-around {
+  .column-sm-justify-around,
+  .flex-sm-justify-around {
     justify-content: space-around;
   }
-  .milton-column--sm-justify-evenly,
-  .milton-flex--sm-justify-evenly {
+  .column-sm-justify-evenly,
+  .flex-sm-justify-evenly {
     justify-content: space-evenly;
   }
-  .milton-row--sm-gap-none,
-  .milton-flex--sm-gap-none {
+  .row-sm-gap-none,
+  .flex-sm-gap-none {
     gap: 0;
   }
-  .milton-row--sm-gap-sm,
-  .milton-flex--sm-gap-sm {
+  .row-sm-gap-sm,
+  .flex-sm-gap-sm {
     gap: var(--milton-gap-sm, 0.5rem);
   }
-  .milton-row--sm-gap-md,
-  .milton-flex--sm-gap-md {
+  .row-sm-gap-md,
+  .flex-sm-gap-md {
     gap: var(--milton-gap-md, 1rem);
   }
-  .milton-row--sm-gap-lg,
-  .milton-flex--sm-gap-lg {
+  .row-sm-gap-lg,
+  .flex-sm-gap-lg {
     gap: var(--milton-gap-lg, 2rem);
   }
-  .milton-row--sm-gap-xl,
-  .milton-flex--sm-gap-xl {
+  .row-sm-gap-xl,
+  .flex-sm-gap-xl {
     gap: var(--milton-gap-xl, 4rem);
   }
-  .milton-hero--sm-full-height {
+  .hero-sm-full-height {
     min-height: 100vh;
     min-height: 100svh;
   }
-  .milton-hero--sm-no-full-height {
+  .hero-sm-no-full-height {
     min-height: var(--milton-hero-min-height, 0);
   }
-  .milton-picture-overlay--sm-top-left {
+  .responsive-image-overlay-sm-top-left {
     align-content: start;
     justify-content: left;
   }
-  .milton-picture-overlay--sm-top-center {
+  .responsive-image-overlay-sm-top-center {
     align-content: start;
     justify-content: center;
   }
-  .milton-picture-overlay--sm-top-right {
+  .responsive-image-overlay-sm-top-right {
     align-content: start;
     justify-content: right;
   }
-  .milton-picture-overlay--sm-center-left {
+  .responsive-image-overlay-sm-center-left {
     align-content: center;
     justify-content: left;
   }
-  .milton-picture-overlay--sm-center {
+  .responsive-image-overlay-sm-center {
     align-content: center;
     justify-content: center;
   }
-  .milton-picture-overlay--sm-center-right {
+  .responsive-image-overlay-sm-center-right {
     align-content: center;
     justify-content: right;
   }
-  .milton-picture-overlay--sm-bottom-left {
+  .responsive-image-overlay-sm-bottom-left {
     align-content: end;
     justify-content: left;
   }
-  .milton-picture-overlay--sm-bottom-center {
+  .responsive-image-overlay-sm-bottom-center {
     align-content: end;
     justify-content: center;
   }
-  .milton-picture-overlay--sm-bottom-right {
+  .responsive-image-overlay-sm-bottom-right {
     align-content: end;
     justify-content: right;
   }
 }
 @media (width > 480px) {
-  .milton-only--sm {
+  .only-sm {
     display: none !important;
   }
 }

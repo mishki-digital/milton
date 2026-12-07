@@ -1,13 +1,13 @@
 {% load cms_tags %}{% include "milton/includes/css.html" %}{% include "milton/includes/js.html" %}
 <milton-collapsible{{ attrs }}>
   {% if trigger_plugins %}
-    <div slot="trigger" class="milton-collapsible__trigger">
+    <div slot="trigger" class="collapsible-trigger">
       {% for plugin in trigger_plugins %}{% render_plugin plugin %}{% endfor %}
     </div>
   {% elif instance.trigger_text %}
-    <div slot="trigger" class="milton-collapsible__trigger">{{ instance.trigger_text }}</div>
+    <div slot="trigger" class="collapsible-trigger">{{ instance.trigger_text }}</div>
   {% endif %}
-  <div class="milton-collapsible__content">
+  <div class="collapsible-content">
     {% for plugin in content_plugins %}{% render_plugin plugin %}{% endfor %}
   </div>
 </milton-collapsible>

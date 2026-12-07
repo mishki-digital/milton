@@ -6,7 +6,13 @@ from django.utils.translation import gettext_lazy as _
 from .breakpoints import BreakpointInlineMixin, sync_breakpoints
 from .fields import SizeSetField
 from .images import describe_dimensions, get_site_size_sets
-from .models import Breakpoint, ImageSize, ImageSizeSet, SliderResponsiveRule
+from .models import (
+    Breakpoint,
+    ImageSize,
+    ImageSizeSet,
+    PageContentModel,
+    SliderResponsiveRule,
+)
 from .models.base import MiltonPlugin
 
 
@@ -126,3 +132,10 @@ class BreakpointAdmin(admin.ModelAdmin):
     @admin.display(description=_("Used by"))
     def uses(self, obj):
         return describe_uses(count_breakpoint_uses(obj))
+
+
+@admin.register(PageContentModel)
+class PageContentModelAdmin(admin.ModelAdmin):
+    list_display = ("page_name", "language_code", "view_url_name")
+    list_filter = ("language_code",)
+    search_fields = ("page_name", "view_url_name")

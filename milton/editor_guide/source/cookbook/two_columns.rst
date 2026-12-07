@@ -41,4 +41,4 @@ Variations
   equal share.
 * **More space between the columns:** set the row's *Gap* to *Large*.
 * **Content centred vertically,** for example a short text beside a tall
-  picture: set the row's *Align items* to *Center*.
+  image: set the row's *Align items* to *Center*.
