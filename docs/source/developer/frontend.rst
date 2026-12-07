@@ -34,8 +34,9 @@ What is built
      - Aurelia and the helper that registers custom elements, shared by
        ``milton.js`` and ``milton-admin.js``
    * - ``milton-admin.css``, ``milton-admin.js``
-     - For the admin forms: the custom element ``<milton-rule-settings>``,
-       the script that hides settings that depend on another, and colour
+     - For the admin forms: the custom element
+       ``<milton-responsive-rules>``, which edits a plugin's responsive
+       rules, the script that hides settings that depend on another, and colour
        variables that follow django CMS's light and dark schemes. A form
        loads both through ``milton.forms.ADMIN_MEDIA``.
 
@@ -59,7 +60,7 @@ Layout of the sources
          elements.ts            the custom elements by tag name
        admin/                   entry of milton-admin.js and milton-admin.css
          conditions.ts          hides settings that depend on another
-         rule-settings/         <milton-rule-settings>
+         responsive-rules/      <milton-responsive-rules>
          elements.ts            the admin's custom elements by tag name
        shared/define.ts         registers Aurelia components as custom elements
 
@@ -96,5 +97,8 @@ Rules for the CSS
 * What a project may want to tune is a custom property with a fallback, and
   is listed in ``index.scss`` and in :ref:`styling-properties`.
 * No media queries on the screen width, with the one exception of rows
-  stacking below ``$stack-below``. Responsive behaviour belongs to the
-  project, see :doc:`responsive`.
+  stacking below ``$stack-below``. The CSS of the responsive rules is not in
+  the stylesheet: milton writes it into the page, from the plugins'
+  ``get_rule_styles``, see :doc:`responsive`. A modifier class that a rule
+  can set has to declare the same as ``get_rule_styles`` returns for it; a
+  test compares them.

@@ -115,8 +115,9 @@ Theme
    The look of the overlay, for example light text on a dark shade. Only
    shown if your site offers themes for overlays.
 
-An image can have several overlays, in different positions. The position
-can differ on smaller screens, see :doc:`../responsive`.
+An image can have several overlays, in different positions. With a rule in
+the section *Responsive rules*, the position can differ on smaller screens,
+see :doc:`../responsive`.
 
 .. tip::
 

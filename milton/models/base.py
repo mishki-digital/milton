@@ -2,8 +2,9 @@ from cms.models.pluginmodel import CMSPlugin
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from ..breakpoints import get_breakpoints, get_site_breakpoints
+from ..breakpoints import get_bands, get_breakpoints, get_site_breakpoints
 from ..fields import AttributesField
+from ..responsive import LOWER, make_rules, parse_rules
 
 
 class Justify(models.TextChoices):
@@ -42,12 +43,12 @@ class MiltonPlugin(CMSPlugin):
         help_text=_("Optional name, only visible in the structure panel."),
     )
     attributes = AttributesField()
-    # {"md": {"columns": 2, "visibility": "hidden"}, ...}: per breakpoint name,
-    # the values that differ on screens up to that width. Edited through the
-    # fields milton.responsive adds to the plugin form.
+    # [{"breakpoint": "md", "applies_to": "lower", "settings": {"columns": 2}}]:
+    # exceptions to the plugin's values on some screens, see milton.responsive.
+    # Edited through the field milton.responsive adds to the plugin form.
     responsive = models.JSONField(
         _("Responsive rules"),
-        default=dict,
+        default=list,
         blank=True,
         editable=False,
     )
@@ -63,32 +64,27 @@ class MiltonPlugin(CMSPlugin):
 
     def get_responsive_rules(self):
         """
-        ``(breakpoint, values)`` for every breakpoint this plugin has rules
-        for, widest first: the order in which the rules build on each other.
-        Rules for breakpoints that no longer exist are skipped.
+        The plugin's rules as ``milton.responsive.Rule`` objects, in the
+        order they are stored. Rules for breakpoints that no longer exist are
+        skipped.
         """
-        stored = self.responsive if isinstance(self.responsive, dict) else {}
-        stored = {name: values for name, values in stored.items() if values}
-        if not stored:
+        entries = parse_rules(self.responsive)
+        if not entries:
             return []
         # The settings say all there is to know about the site's own
-        # breakpoints; only rules for others cost a query.
+        # breakpoints, as far as "and lower" goes; anything else costs a query.
         breakpoints = get_site_breakpoints()
-        if not stored.keys() <= {breakpoint.name for breakpoint in breakpoints}:
-            # Asked once for each plugin object, so once while it is rendered.
-            if self._breakpoints is None:
-                self._breakpoints = get_breakpoints()
-            breakpoints = self._breakpoints
-        rules = []
-        for breakpoint in reversed(breakpoints):
-            values = stored.get(breakpoint.name)
-            if isinstance(values, dict) and values:
-                rules.append((breakpoint, values))
-        return rules
+        names = {breakpoint.name for breakpoint in breakpoints}
+        if all(entry["applies_to"] == LOWER and entry["breakpoint"] in names for entry in entries):
+            return make_rules(entries, breakpoints)
+        # Asked once for each plugin object, so once while it is rendered.
+        if self._breakpoints is None:
+            self._breakpoints = get_breakpoints()
+        return make_rules(entries, self._breakpoints, get_bands(self._breakpoints))
 
     def has_responsive_rule(self, name):
-        """Whether any breakpoint changes the field ``name``."""
-        return any(name in values for _breakpoint, values in self.get_responsive_rules())
+        """Whether any rule changes the setting ``name``."""
+        return any(name in rule.settings for rule in self.get_responsive_rules())
 
     def get_short_description(self):
         return self.label

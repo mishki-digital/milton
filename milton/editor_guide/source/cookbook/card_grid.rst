@@ -49,10 +49,10 @@ For smaller screens
 -------------------
 
 Three cards side by side are tight on a tablet. Open the row's form and add
-rules, see :doc:`../responsive`:
+two responsive rules, see :doc:`../responsive`:
 
-* Screens up to 1024 px: Number of columns **2**
-* Screens up to 480 px: Number of columns **1**
+* **lg**, **and lower**: Number of columns **2**
+* **sm**, **and lower**: Number of columns **1**
 
 Variations
 ----------

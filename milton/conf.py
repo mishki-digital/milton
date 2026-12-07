@@ -53,10 +53,10 @@ DEFAULTS = {
     # The site's own breakpoints: named screen widths (px). Each name stands
     # for "screens up to this width". They are kept as rows of
     # milton.models.Breakpoint, where editors can add more; see
-    # milton.breakpoints. Editors add responsive rules per breakpoint, which
-    # milton renders as classes such as ``row-md-columns-2``; the
-    # widths here also give the srcset candidates of images without their own
-    # sizes.
+    # milton.breakpoints. Editors' responsive rules are for the screens of a
+    # breakpoint; ``manage.py milton_scss`` writes these for the project's SCSS.
+    # The widths here also give the srcset candidates of images without their
+    # own sizes.
     "MILTON_BREAKPOINTS": {"sm": 480, "md": 768, "lg": 1024, "xl": 1440},
     # Named image size sets, see milton.images.
     "MILTON_SIZE_SETS": {},

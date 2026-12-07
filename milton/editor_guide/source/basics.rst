@@ -63,7 +63,7 @@ Label
    "Opening hours" make a long page much easier to find your way around.
 
 Advanced settings
-   A section that is folded away at the bottom of the form. Click its title
+   A section that is folded away near the bottom of the form. Click its title
    to open it. Most of the time you can leave it alone.
 
    Attributes
@@ -74,10 +74,10 @@ Advanced settings
       Layout plugins only. The HTML element used for the block. Leave it as
       it is unless you have a reason to change it.
 
-Rules for smaller screens
-   At the bottom of every form are sections such as *Screens up to 768 px*.
-   There you can say what should be different on smaller screens, or hide
-   the plugin on them. See :doc:`responsive`.
+Responsive rules
+   The last section of every form, folded away while it is empty. There
+   you can say what should be different on some screens, such as phones,
+   or hide the plugin on them. See :doc:`responsive`.
 
 
 Fields some plugins have

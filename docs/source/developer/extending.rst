@@ -45,8 +45,9 @@ A template receives:
        ``instance.child_plugin_instances`` are its children.
    * - ``attrs``
      - The root element's attributes as one safe string with a leading
-       space: milton's classes, the rule classes and whatever the editor
-       entered in the attributes field. Write ``<div{{ attrs }}>``.
+       space: milton's classes, the scope class of the responsive rules
+       and whatever the editor entered in the attributes field. Write
+       ``<div{{ attrs }}>``.
    * - ``alt_text``, ``caption``, ``link_url``
      - For plugins with an image or a link: the values with their
        fallbacks applied.
@@ -150,7 +151,9 @@ Base the model on ``milton.models.base.MiltonPlugin`` and the plugin class on
 
 This plugin renders ``<div class="teasers teasers-per-row-3 …">``, has a
 label and an attributes field, offers a theme while ``SITE_TEASERS_THEMES``
-lists any, and has responsive rules for its two layout fields.
+lists any, and has responsive rules for its two layout fields. What those
+rules do in CSS it says in ``get_rule_styles``, see
+:ref:`extending-responsive`.
 
 What the base classes provide:
 
@@ -174,11 +177,14 @@ What the base classes provide:
       attribute, and underscores become hyphens
       (``aria_label`` → ``aria-label``).
 
-   ``responsive_fields``
+   ``responsive_fields``, ``get_rule_settings()``, ``get_rule_styles(name, value)``
       See below.
 
-   The ``render()`` method puts ``attrs`` into the context. A subclass that
-   overrides ``render()`` calls ``super().render()`` first.
+   The ``render()`` method puts ``attrs`` into the context and the CSS of
+   the responsive rules into the page. A subclass that overrides
+   ``render()`` calls ``super().render()`` first. ``get_form()`` and
+   ``get_fieldsets()`` add the field and the section of the responsive
+   rules; overrides of them call ``super()`` as well.
 
 Fieldsets to reuse, from ``milton.cms_plugins.base``:
 ``ATTRIBUTES_FIELDSET`` (a collapsed "Advanced settings" with the attributes
@@ -224,57 +230,76 @@ script, every field is shown.
 Responsive rules for your plugin
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Name the model fields that may differ per breakpoint in
-``responsive_fields``. Milton then
+Two things give a plugin responsive rules for its own fields:
 
-* adds a field per breakpoint to the plugin form, in a section per
-  breakpoint,
-* validates the rules with the model's ``clean()``, and
-* renders ``<block_class>-<breakpoint>-<modifier>`` classes.
+``responsive_fields``
+   The model fields a rule may change. Three kinds of fields work: fields
+   with ``choices``, yes/no fields and whole numbers. Anything else raises
+   ``ImproperlyConfigured`` when the form is built.
 
-Three kinds of fields work: fields with ``choices``, yes/no fields and whole
-numbers. Anything else raises ``ImproperlyConfigured`` when the form is
-built.
-
-The modifier of a rule is derived from the field's name and value:
-``("per_row", 2)`` becomes ``per-row-2``, ``("wrap", False)`` becomes
-``no-wrap``. Where a plugin's own modifier is named differently, override
-``get_rule_modifier`` so that both match:
+``get_rule_styles(name, value)``
+   What a value of one of those fields does in CSS, as declarations by
+   selector suffix: ``""`` is the plugin's own element, ``" > *"`` its
+   children. Return what the plugin's own modifier class for that value
+   does, so that a rule does exactly what the field does.
 
 .. code-block:: python
 
-   def get_rule_modifier(self, name, value):
-       # flex-column, so also flex-md-column.
-       if name == "direction":
-           return value
-       return super().get_rule_modifier(name, value)
+   from milton.responsive import GAPS
 
-The visibility rule, ``hidden-<breakpoint>`` and
-``only-<breakpoint>``, comes with the base class and needs nothing.
+   PER_ROW = {1: "100%", 2: "50%", 3: "33.333%", 4: "25%"}
 
-The project's CSS then needs the media queries for the new classes, as for
-milton's own: see :doc:`responsive`.
 
-For breakpoints that editors add, no media query can be in the project's
-CSS, so milton writes the CSS of a rule into the page. Say what each rule
-does in ``get_rule_styles``: CSS declarations by selector suffix, where
-``""`` is the plugin's own element.
+   class TeasersPlugin(MiltonPluginBase):
+       ...
+       responsive_fields = ("per_row", "gap")
 
-.. code-block:: python
+       def get_rule_styles(self, name, value):
+           if name == "per_row" and value in PER_ROW:
+               return {" > *": f"flex-basis: {PER_ROW[value]}"}
+           if name == "gap" and value in GAPS:
+               return {"": f"gap: {GAPS[value]}"}
+           return {}
 
-   PER_ROW = {2: "50%", 3: "33.333%", 4: "25%"}
+Milton then
 
-   def get_rule_styles(self, name, value):
-       if name == "per_row" and value in PER_ROW:
-           return {" > *": f"flex-basis: {PER_ROW[value]}"}
-       if name == "wrap":
-           return {"": f"flex-wrap: {'wrap' if value else 'nowrap'}"}
-       return {}
+* adds the section "Responsive rules" to the plugin form, offering the
+  fields and the visibility,
+* checks the rules with the model's ``clean()``, on every stretch of
+  screens with the values that count there, and
+* writes the CSS of the rules into the page, scoped to the plugin, see
+  :ref:`responsive-generated-css`. The project's CSS needs nothing for them.
 
 The declarations are written into the page as they are. Build them from
 values the method knows, as above, and never from the stored value itself.
-A rule the method returns nothing for is rendered as a class only. See
-:ref:`responsive-generated-css` for the CSS that is made from it.
+A value the method returns nothing for does nothing. The visibility comes
+with the base class and needs nothing here.
+
+``milton.responsive`` has the values milton's own classes use: ``GAPS``,
+``DISTRIBUTION`` (``justify-content``) and ``ALIGNMENT``.
+
+**What the form offers** is ``get_rule_settings()``: a list of
+``milton.responsive.RuleSetting``, one for each of the ``responsive_fields``
+in that order, with the field's label and choices, and the visibility last.
+Override it to change a setting, for example to give a number a range:
+
+.. code-block:: python
+
+   from dataclasses import replace
+
+
+   def get_rule_settings(self):
+       return [
+           replace(setting, minimum=1, maximum=4) if setting.name == "per_row" else setting
+           for setting in super().get_rule_settings()
+       ]
+
+A ``RuleSetting`` has a ``name`` (the key in a rule's settings), a
+``label``, a ``kind`` (``"choice"``, ``"number"`` or ``"boolean"``),
+``choices``, a ``unit`` shown after a number, and ``minimum`` and
+``maximum``. The form checks values against it. A setting that is not one of
+the ``responsive_fields`` gets no CSS from milton: the slider returns its
+Swiper settings here and passes them to its script itself.
 
 
 Fields and mixins to reuse

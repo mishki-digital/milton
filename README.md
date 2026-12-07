@@ -1,9 +1,9 @@
 # milton
 
-[![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-blue)](CHANGELOG.md)
+[![Version 0.3.0](https://img.shields.io/badge/version-0.3.0-blue)](CHANGELOG.md)
 
 Structural plugins for django CMS: layout, responsive images, cards, heroes,
-sliders and collapsibles, with responsive rules per breakpoint on every plugin.
+sliders and collapsibles, with responsive rules on every plugin.
 
 Milton ships **no visual design**. Its CSS and JavaScript only cover mechanics:
 how a row divides into columns, how an image scales, how a collapsible opens,
@@ -43,12 +43,12 @@ documentation goes further.
 ## Installation
 
 Milton is not on PyPI yet. Install it from its git repository, pinned to the
-tag of a version. The current version is 0.2.0, tagged `v0.2.0`.
+tag of a version. The current version is 0.3.0, tagged `v0.3.0`.
 
 In a `requirements.txt`:
 
 ```
-milton @ git+https://github.com/mishki-digital/milton.git@v0.2.0
+milton @ git+https://github.com/mishki-digital/milton.git@v0.3.0
 ```
 
 In the `pyproject.toml` of a project managed with uv:
@@ -56,23 +56,23 @@ In the `pyproject.toml` of a project managed with uv:
 ```toml
 [project]
 dependencies = [
-    "milton==0.2.0",
+    "milton==0.3.0",
 ]
 
 [tool.uv.sources]
-milton = { git = "https://github.com/mishki-digital/milton.git", tag = "v0.2.0" }
+milton = { git = "https://github.com/mishki-digital/milton.git", tag = "v0.3.0" }
 ```
 
-`uv add git+https://github.com/mishki-digital/milton.git --tag v0.2.0` writes
+`uv add git+https://github.com/mishki-digital/milton.git --tag v0.3.0` writes
 the same entry under `[tool.uv.sources]`.
 
 Over SSH the address is
-`git+ssh://git@github.com/mishki-digital/milton.git@v0.2.0` in a
+`git+ssh://git@github.com/mishki-digital/milton.git@v0.3.0` in a
 `requirements.txt` and `git = "ssh://git@github.com/mishki-digital/milton.git"`
 for uv.
 
 The tag is what pins the version: pip and uv install what the tag points at
-and do not compare it with a version number; `milton==0.2.0` states it for
+and do not compare it with a version number; `milton==0.3.0` states it for
 the reader. To pin a single commit instead,
 put its hash in place of the tag in a `requirements.txt`, and write
 `rev = "<hash>"` in place of `tag` for uv.
@@ -190,9 +190,9 @@ MILTON_SLIDER_DEFAULTS = {
 
 # The site's own breakpoints: named screen widths in pixels; each name stands
 # for "screens up to this width". They are synced into the database, where
-# editors can add more (see "Breakpoints"). Plugin forms offer responsive
-# rules for every breakpoint. The widths here are also the srcset candidates
-# of images whose size set lists none.
+# editors can add more (see "Breakpoints"). Responsive rules are for the
+# screens of a breakpoint. The widths here are also the srcset candidates of
+# images whose size set lists none.
 MILTON_BREAKPOINTS = {"sm": 480, "md": 768, "lg": 1024, "xl": 1440}
 
 # Named crops and sizes for images: see "Images".
@@ -218,79 +218,103 @@ malformed values.
 
 ## Responsive rules
 
-An editor sets a plugin up for large screens. Below the plugin's own fields,
-the form then has one section per breakpoint, "Screens up to 768 px (md)" and
-so on, where the plugin's layout fields can be set again for screens up to
-that width. A field left empty keeps the value from larger screens, so a rule
-for `lg` also applies on `md` and `sm` screens until one of them changes it.
+An editor sets a plugin up for large screens and adds exceptions for some
+screens. The last section of every plugin form, "Responsive rules", is a list
+of rules. Each rule names a breakpoint, which of its screens it is for, and
+one or more settings with another value:
 
-| Plugin | Fields that can differ per breakpoint |
+- **and lower**: the screens of the breakpoint and all narrower ones,
+- **and above**: its own screens and all wider ones,
+- **only**: its own screens alone. With the default breakpoints, `md` stands
+  for 481 to 768 px.
+
+Where two rules change the same setting on a screen, the one for fewer
+screens counts: "md only" beats "lg and lower", which beats "md and above".
+
+| Plugin | Settings a rule can change |
 |---|---|
 | Row | Number of columns, gap, justify, align, reverse order |
 | Column | Width, offset, justify, align |
 | Flex layout | Direction, gap, justify, align, wrap |
 | Hero | Full height |
 | Responsive image overlay | Position |
+| Slider | Slides per view and per group, space between, centered, offsets, speed, loop, navigation, pagination, swiping |
 | Every plugin | Visibility: hide on these screens, or show only on these screens |
 
-**Milton renders the rules as classes and, for the site's own breakpoints,
-ships no CSS for them.** The media queries are the project's (for breakpoints
-that editors add, see "Breakpoints" below):
+**The project's CSS needs nothing for the rules.** Milton works out which
+value applies on which screens and writes the CSS into the page's `css` block,
+scoped to the plugin:
 
-| Class | Meaning |
-|---|---|
-| `row-md-columns-2` | `<block>-<breakpoint>-<modifier>`: the modifier, named as in milton's own classes, on screens up to the breakpoint |
-| `row-md-no-reverse`, `flex-md-no-wrap` | A yes/no field switched off |
-| `hidden-md` | Hidden on screens up to the breakpoint |
-| `only-md` | Shown only on screens up to the breakpoint, so hidden on wider ones |
-
-```css
-/* Widest breakpoint first, so the rule for the narrower screen wins. */
-@media (width <= 768px) {
-  .hidden-md { display: none !important; }
-  .row-md-columns-2 { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (width > 768px) {
-  .only-md { display: none !important; }
-}
+```html
+<!-- A row of 4 columns with the rule "lg and lower: Number of columns 2" -->
+<style>@media (width <= 1024px){.rules-f27a839c.row{grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr))}}</style>
+…
+<div class="row row-columns-4 row-keep-columns rules-f27a839c">
 ```
 
-[tests/static/demo/rules.scss](tests/static/demo/rules.scss) covers every
-class milton can render, for the default breakpoints, and is what the demo
-project uses. Copy it as a starting point, keep its `$breakpoints` in step
-with `MILTON_BREAKPOINTS` and load the result after `milton.css`.
+A slider's rules are passed to the slider script instead, as Swiper's
+breakpoints; only its visibility is CSS.
+
+Rules are stored as a JSON list on the plugin:
+
+```python
+row.responsive
+# [{"breakpoint": "lg", "applies_to": "lower", "settings": {"columns": 2}},
+#  {"breakpoint": "sm", "applies_to": "only", "settings": {"visibility": "hidden"}}]
+```
 
 Things to know:
 
 - A row with a rule for its number of columns no longer stacks below 640px by
   itself (see [Styling](#styling)); the rules say what happens there.
-- Rules are checked like the plugin's own values, so a rule cannot ask for
-  more columns than the grid has.
+- Rules are checked like the plugin's own values, on every stretch of screens,
+  so a rule cannot ask for more columns than the grid has.
 - Rules stored for a breakpoint that no longer exists are ignored, and
   dropped when the plugin is next saved.
 - Plugin forms have no responsive rules while there are no breakpoints at all.
-- What a slider does differently on some screens is set in its own
-  "Responsive rules" table: a rule is for a breakpoint "and lower", "and
-  above" or "only", and changes one or more settings, such as the slides per
-  view, the space between them or whether the buttons are shown. These are
-  passed to the slider script and not rendered as classes.
 
 A plugin of your own gets rules the same way: base its model on
 `milton.models.base.MiltonPlugin` and its plugin class on
-`milton.cms_plugins.base.MiltonPluginBase`, and name the model fields that may
-differ per breakpoint in the plugin class's `responsive_fields`. Fields with
-choices, yes/no fields and whole numbers work.
+`milton.cms_plugins.base.MiltonPluginBase`, name the model fields a rule may
+change in the plugin class's `responsive_fields`, and say what a value does in
+CSS in `get_rule_styles(name, value)`. Fields with choices, yes/no fields and
+whole numbers work.
+
+### The breakpoints in the project's SCSS
+
+The site's own styles can use the same breakpoints, and the same screens, as
+the editors' rules. `manage.py milton_scss` writes them as an SCSS module:
+
+```
+python manage.py milton_scss web/static/styles/_milton.scss
+python manage.py milton_scss --check web/static/styles/_milton.scss  # in CI
+```
+
+```scss
+@use "sass:map";
+@use "milton";
+
+.teaser {
+  @include milton.screens("md") { flex-direction: column; }  // md and lower
+  @include milton.screens("xl", above) { gap: map.get(milton.$gaps, "lg"); }
+}
+```
+
+The module has `$breakpoints`, `$narrower` (where each breakpoint's own
+screens begin), `$grid-columns`, `$gaps` and the `screens($name,
+$applies-to)` mixin. Run the command again after changing
+`MILTON_BREAKPOINTS`; `--check` fails while the file is out of date.
 
 ### Breakpoints
 
-`MILTON_BREAKPOINTS` holds the site's own breakpoints; use the same names and
-widths in the project's CSS. Milton keeps every breakpoint as a row of
+`MILTON_BREAKPOINTS` holds the site's own breakpoints (`milton_scss` brings
+them into the project's SCSS). Milton keeps every breakpoint as a row of
 `milton.models.Breakpoint` and syncs the rows of the site's own with the
 setting: after `migrate`, on the first request of every process, and whenever
 a form or the admin reads them.
 
 - The sync finds a row by name and updates it in place. It never deletes a
-  row, so slider rules and sizes, which point at a breakpoint with a foreign
+  row, so the sizes of size sets, which point at a breakpoint with a foreign
   key, and responsive rules, which are stored under its name, are never cut
   loose.
 - In the Django admin under "Breakpoints", the site's own can be looked at but
@@ -298,10 +322,9 @@ a form or the admin reads them.
   sync never touches.
 - A breakpoint that is removed from the setting stays as a row and becomes the
   editors'.
-- An editors' breakpoint works at once, everywhere. The project's CSS cannot
-  have media queries for it, so milton writes the CSS of each rule on such a
-  breakpoint into the page's `css` block, scoped to the plugin. Rules on the
-  site's own breakpoints stay classes that the project's CSS carries out.
+- An editors' breakpoint works at once, everywhere, because milton writes
+  the CSS of every rule into the page. Only the SCSS module of `milton_scss`
+  does not know it: it has the site's own breakpoints.
 
 ## Images
 
@@ -416,8 +439,8 @@ elements for the project to style:
 | `.slider-bullet`, `-active` | One numbered button per slide position |
 | `.slide`, `-media`, `-image`, `-caption`, `-content` | A slide and its parts; the content lies over the image |
 
-Editors set a slider up for large screens and add rules for "screens up to" a
-width, where slides per view, spacing and offsets may differ. Autoplay pauses
+Editors set a slider up for large screens and add responsive rules for some
+screens, where slides per view, spacing and offsets may differ. Autoplay pauses
 while the pointer is over the slider and is off for visitors who prefer
 reduced motion. Without JavaScript the slides can be scrolled sideways.
 
@@ -478,8 +501,8 @@ npm run build    # type-check, then write milton/static/milton/
 Two bundles are built: `milton.js` and `milton.css` for the public site (plus
 `chunks/swiper-*.js`, which `milton.js` loads when a page has a slider), and
 `milton-admin.js` and `milton-admin.css` for the admin forms: the element
-that edits the settings of a slider's responsive rules, and the script that
-hides settings while the setting they depend on is off.
+that edits a plugin's responsive rules, and the script that hides settings
+while the setting they depend on is off.
 
 Aurelia components are registered as native custom elements
 (`frontend/src/shared/define.ts`). The browser upgrades them wherever they

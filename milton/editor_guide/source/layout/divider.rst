@@ -25,6 +25,8 @@ Advanced settings
    Attributes, see :doc:`../basics`.
 
 Responsive rules
-   A divider can be hidden on smaller screens, or shown only there, for
-   example between columns that stand below each other on phones. See
+   Opened in the picture: no rules yet, so the divider looks the same on
+   every screen. With **Add rule** and the setting *Visibility*, a divider
+   can be hidden on some screens, or shown only there, for example between
+   columns that stand below each other on phones. See
    :doc:`../responsive`.

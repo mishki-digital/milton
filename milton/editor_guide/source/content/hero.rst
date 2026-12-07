@@ -65,6 +65,10 @@ Advanced settings
    Label, Type (only if your site offers more than one variant) and
    Attributes, see :doc:`../basics`.
 
+Responsive rules
+   *Full height* on or off, or the visibility, on some screens, see
+   :doc:`../responsive`.
+
 
 What goes inside
 ----------------
@@ -81,5 +85,5 @@ Good to know
   subject location in the media library.
 * Keep a background video short and small. When there is an image as well,
   it is shown while the video loads.
-* *Full height* can be switched off for smaller screens, see
-  :doc:`../responsive`.
+* *Full height* can be switched off for smaller screens with a responsive
+  rule, see :doc:`../responsive`.

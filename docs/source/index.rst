@@ -3,7 +3,7 @@ milton
 
 Milton is a collection of structural plugins for **django CMS**: layout,
 responsive images, cards, heroes, sliders and collapsibles, with responsive
-rules per breakpoint on every plugin.
+rules on every plugin.
 
 Milton ships **no visual design**. Its CSS and JavaScript only cover
 mechanics: how a row divides into columns, how an image scales, how a

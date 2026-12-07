@@ -31,8 +31,11 @@ The form
 --------
 
 .. figure:: ../images/column/form.png
-   :alt: The form of the Column plugin
+   :alt: The form of the Column plugin, with a responsive rule for md and lower
    :width: 100%
+
+   A centred column of width 6 with an offset of 3. Its rule gives it the
+   full width of 12 and no offset on screens up to 768 pixels.
 
 Label
    A name for the structure board, see :doc:`../basics`.
@@ -62,6 +65,11 @@ Align items
 Advanced settings
    Tag type and Attributes, see :doc:`../basics`.
 
+Responsive rules
+   Another width, offset or alignment on some screens, see
+   :doc:`../responsive`. The form checks width and offset together on
+   every screen, with the values that apply there.
+
 
 What goes inside
 ----------------
@@ -78,6 +86,6 @@ Tips
 * Widths in one line should add up to the row's number of columns. With
   less, space stays empty at the end; with more, the last column moves to
   the next line.
-* A width set for large screens also applies on smaller screens. When you
-  give the row fewer columns there, set the column's width again as well,
-  see :doc:`../responsive`.
+* A width set for large screens also applies on smaller screens. When a
+  rule gives the row fewer columns there, give the column a rule with
+  another width for the same screens as well, see :doc:`../responsive`.

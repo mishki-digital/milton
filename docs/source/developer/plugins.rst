@@ -67,7 +67,7 @@ Overview
      - Content
    * - Slider
      - ``SliderPlugin``
-     - ``Slider``, ``SliderResponsiveRule``
+     - ``Slider``
      - Content
    * - Slide
      - ``SlidePlugin``
@@ -93,14 +93,15 @@ class on ``milton.cms_plugins.base.MiltonPluginBase``. That gives each plugin:
    milton's own classes into one ``class`` attribute.
 
 ``responsive``
-   The plugin's :doc:`responsive rules <responsive>`, as JSON. The field is
-   not editable itself; the plugin form adds a field per rule and breakpoint.
+   The plugin's :doc:`responsive rules <responsive>`, as a JSON list. The
+   field is not editable itself; the last section of the plugin form,
+   "Responsive rules", edits it.
 
 Class names
    The root element has the plugin's block class, such as ``row``, a
-   modifier class per option that is set, such as ``row-gap-md``,
-   and then the classes of the responsive rules. Options left at their
-   default add no class.
+   modifier class per option that is set, such as ``row-gap-md``, and,
+   where the plugin has responsive rules, the scope class of their CSS,
+   such as ``rules-af78b9ba``. Options left at their default add no class.
 
 Themes and template variants
    Where a plugin has a "Theme" or "Type" field, its choices come from
@@ -563,11 +564,13 @@ admin script does the hiding; see :ref:`extending-show-when`.
 
 .. _plugins-slider-rules:
 
-**Responsive rules.** Below the form is a table of exceptions, stored as
-``SliderResponsiveRule`` rows in ``slider.responsive_rules``. A rule is for
-a :ref:`breakpoint <responsive-breakpoints>`, the site's or one that editors
-added, "and lower", "and above" or "only", as the sizes of a :ref:`size set
-<images-admin-size-sets>` are. Its ``settings`` are one or more of these,
+**Responsive rules.** A slider has :doc:`responsive rules <responsive>`
+like every plugin, in the last section of its form and stored in
+``slider.responsive``. A rule is for a :ref:`breakpoint
+<responsive-breakpoints>`, the site's or one that editors added, "and
+lower", "and above" or "only". What it can change are the slider's own
+settings, which ``SliderPlugin.get_rule_settings()`` returns instead of
+model fields, and the visibility. Its ``settings`` are one or more of these,
 each with another value:
 
 .. list-table::
@@ -607,10 +610,15 @@ each with another value:
    * - ``allow_touch_move``
      - ``allowTouchMove``
      - ``true`` or ``false``
+   * - ``visibility``
+     - None: it is CSS
+     - ``"hidden"`` or ``"only"``
 
-This is what Swiper can change at a breakpoint, of the things milton's
-slider uses. The list is ``milton.models.slider.RULE_SETTINGS``. Left out
-are ``enabled``, which leaves a slider in the wrong place when the window is
+Apart from the visibility, this is what Swiper can change at a breakpoint,
+of the things milton's slider uses. The list is
+``milton.models.slider.RULE_SETTINGS``, of ``SliderSetting``: a
+``RuleSetting`` with Swiper's name for the option. Left out are
+``enabled``, which leaves a slider in the wrong place when the window is
 resized across the breakpoint, and ``direction`` and ``grid``, which
 milton's slider does not have. The effect, autoplay and the keyboard cannot
 change at a breakpoint. While the effect is "fade", the settings of a rule
@@ -622,8 +630,8 @@ then "and lower", narrowest first, then "and above", widest first. What a
 rule does not set comes from the next rule that applies, then from the
 slider.
 
-These rules are not part of the generic responsive rules, because they are
-passed to the slider script and not rendered as classes.
+The slider has no ``responsive_fields``, so milton writes no CSS for these
+settings: they are passed to the slider script.
 ``Slider.get_options()`` turns them into Swiper's ``breakpoints``. Swiper
 applies a breakpoint from a width on and keeps what the breakpoint does not
 mention, so every breakpoint names every setting that any rule changes, and
@@ -642,12 +650,12 @@ the values for the narrowest screens are the top level:
 ``navigation`` and ``pagination`` are in the options where some screen shows
 them, as booleans, and the buttons and the pagination are then in the page.
 Where a rule switches them off, Swiper marks its element and milton's CSS
-hides them. A slider with rules costs one query when it is rendered, and two
-where a rule is "and above" or "only".
+hides them. A slider whose rules are all "and lower" on the site's own
+breakpoints costs no query when it is rendered; any other rule costs one.
 
-The generic visibility rule, which every plugin has, is in the section
-"Visibility" of the slider's form (``responsive_title`` on the plugin
-class): "Responsive rules" is the table here.
+The visibility is the one setting of a slider's rules that is CSS: milton
+writes it into the page as for every plugin, see
+:ref:`responsive-generated-css`.
 
 **Aspect ratio and images.** With an aspect ratio, slide images are cropped
 to it whatever the size set says, so every slide of one slider has the same

@@ -3,12 +3,13 @@ import re
 
 import pytest
 from cms.api import add_plugin
+from cms.utils.plugins import copy_plugins_to_placeholder
 from django.core.exceptions import ValidationError
 
 from milton.checks import check_settings
 from milton.helpers import parse_aspect_ratio
-from milton.models import Slider, SliderResponsiveRule
-from milton.models.slider import RULE_SETTINGS, clean_rule_settings, resolve_rules
+from milton.models import Breakpoint, Slider
+from milton.models.slider import RULE_SETTINGS, resolve_rules
 
 
 def rendered_options(html):
@@ -22,9 +23,9 @@ def slider(placeholder):
 
 
 def make_rule(slider, breakpoint, applies_to="lower", **settings):
-    return SliderResponsiveRule.objects.create(
-        slider=slider, breakpoint=breakpoint, applies_to=applies_to, settings=settings
-    )
+    rule = {"breakpoint": breakpoint.name, "applies_to": applies_to, "settings": settings}
+    slider.responsive = [*slider.responsive, rule]
+    slider.save()
 
 
 @pytest.mark.parametrize(
@@ -137,13 +138,12 @@ def test_a_rule_reaches_as_far_as_it_applies(slider, breakpoints):
 
 
 def test_an_editors_breakpoint_moves_where_the_next_one_begins(slider, breakpoints):
-    from milton.models import Breakpoint
-
     make_rule(slider, breakpoints["lg"], "above", slides_per_view="4")
     assert list(slider.get_options()["breakpoints"]) == ["769"]
 
     Breakpoint.objects.create(name="tablet", max_width=900)
-    assert list(slider.get_options()["breakpoints"]) == ["901"]
+    # Read again: a plugin object reads the breakpoints once.
+    assert list(Slider.objects.get().get_options()["breakpoints"]) == ["901"]
 
 
 def test_the_most_specific_rule_counts_for_each_setting():
@@ -218,43 +218,48 @@ def test_settings_swiper_has_by_itself_are_only_written_when_changed(slider, bre
     assert options["breakpoints"] == {"769": {"allowTouchMove": True}}
 
 
-def test_rules_cost_one_query_or_two(slider, breakpoints, django_assert_num_queries):
-    with django_assert_num_queries(1):
+def test_rules_cost_no_query_or_one(slider, breakpoints, django_assert_num_queries):
+    with django_assert_num_queries(0):
         slider.get_options()
 
     make_rule(slider, breakpoints["md"], slides_per_view="2")
-    with django_assert_num_queries(1):
+    slider = Slider.objects.get()
+    with django_assert_num_queries(0):
         slider.get_options()
 
     # Where its own screens begin depends on the other breakpoints.
     make_rule(slider, breakpoints["md"], "above", space_between=10)
-    with django_assert_num_queries(2):
+    slider = Slider.objects.get()
+    with django_assert_num_queries(1):
         slider.get_options()
 
 
-def test_rule_settings_are_cleaned():
-    assert clean_rule_settings(
-        {"speed": "500", "navigation": False, "slides_per_view": "auto"}
-    ) == {"slides_per_view": "auto", "speed": 500, "navigation": False}
+def test_rule_settings_clean_their_values():
+    assert RULE_SETTINGS["speed"].clean("500") == 500
+    assert RULE_SETTINGS["navigation"].clean(False) is False
+    assert RULE_SETTINGS["slides_per_view"].clean("auto") == "auto"
 
-    for value in ({}, [], None, {"speed": True}, {"speed": 1.5}, {"loop": 1}, {"direction": "x"}):
+    for name, value in (("speed", True), ("speed", 1.5), ("speed", 0), ("loop", 1)):
         with pytest.raises(ValidationError):
-            clean_rule_settings(value)
+            RULE_SETTINGS[name].clean(value)
 
 
-def test_a_rule_names_its_screens_and_validates_its_settings(slider, breakpoints):
-    rule = SliderResponsiveRule(
-        slider=slider, breakpoint=breakpoints["md"], applies_to="above", settings={"speed": 0}
-    )
-    assert str(rule) == "md and above"
+def test_values_a_rule_cannot_have_are_not_used(slider, breakpoints):
+    # Stored before a setting went away, or by hand.
+    make_rule(slider, breakpoints["md"], speed=400, direction="vertical", loop="yes")
 
-    with pytest.raises(ValidationError) as error:
-        rule.full_clean()
-    assert error.value.message_dict == {"settings": ["Speed: enter 1 or more."]}
+    assert slider.get_options()["breakpoints"] == {"769": {"speed": 300}}
 
-    # What was stored before a setting went away, or by hand, is not used.
-    rule.settings = {"speed": 400, "direction": "vertical", "loop": "yes"}
-    assert rule.get_settings() == {"speed": 400}
+
+def test_visibility_of_a_slider_is_css_and_not_an_option(placeholder, render_page, breakpoints):
+    slider = add_plugin(placeholder, "SliderPlugin", "en")
+    make_rule(slider, breakpoints["md"], visibility="hidden", speed=500)
+
+    html = render_page()
+
+    assert "breakpoints" in rendered_options(html)
+    assert "visibility" not in json.dumps(rendered_options(html))
+    assert re.search(r"@media \(width <= 768px\)\{\.rules-\w+\.slider\{display: none", html)
 
 
 def test_every_rule_setting_has_a_base_value(slider):
@@ -274,14 +279,11 @@ def test_aspect_ratio_is_validated(slider):
 
 def test_copying_a_slider_copies_its_rules(placeholder, slider, breakpoints):
     make_rule(slider, breakpoints["md"], "only", slides_per_view="2")
-    copy = add_plugin(placeholder, "SliderPlugin", "en")
 
-    copy.copy_relations(slider)
+    copy_plugins_to_placeholder([slider], placeholder, language="en")
 
-    assert [(str(rule), rule.settings) for rule in copy.responsive_rules.all()] == [
-        ("md only", {"slides_per_view": "2"})
-    ]
-    assert slider.responsive_rules.count() == 1
+    copy = Slider.objects.exclude(pk=slider.pk).get()
+    assert copy.responsive == slider.responsive
 
 
 def test_slider_markup(placeholder, render_page, make_image, settings):
@@ -379,6 +381,6 @@ def test_the_built_assets_know_the_rules():
     assert "paginationType" in "".join(
         chunk.read_text(encoding="utf-8") for chunk in (static / "chunks").glob("swiper-*.js")
     )
-    # The admin's side: the element for a rule's settings and the hiding.
-    assert "milton-rule-settings" in (static / "milton-admin.js").read_text(encoding="utf-8")
+    # The admin's side: the element for the rules and the hiding.
+    assert "milton-responsive-rules" in (static / "milton-admin.js").read_text(encoding="utf-8")
     assert "milton-admin-hidden" in (static / "milton-admin.css").read_text()

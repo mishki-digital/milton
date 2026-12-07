@@ -19,13 +19,13 @@ Install the package
 -------------------
 
 Milton is not on PyPI yet. It is installed from its git repository, pinned to
-the tag of a version. The current version is 0.2.0, tagged ``v0.2.0``.
+the tag of a version. The current version is 0.3.0, tagged ``v0.3.0``.
 
 In a ``requirements.txt``:
 
 .. code-block:: text
 
-   milton @ git+https://github.com/mishki-digital/milton.git@v0.2.0
+   milton @ git+https://github.com/mishki-digital/milton.git@v0.3.0
 
 In the ``pyproject.toml`` of a project managed with uv:
 
@@ -33,24 +33,24 @@ In the ``pyproject.toml`` of a project managed with uv:
 
    [project]
    dependencies = [
-       "milton==0.2.0",
+       "milton==0.3.0",
    ]
 
    [tool.uv.sources]
-   milton = { git = "https://github.com/mishki-digital/milton.git", tag = "v0.2.0" }
+   milton = { git = "https://github.com/mishki-digital/milton.git", tag = "v0.3.0" }
 
 The command
-``uv add git+https://github.com/mishki-digital/milton.git --tag v0.2.0``
+``uv add git+https://github.com/mishki-digital/milton.git --tag v0.3.0``
 writes the same entry under ``[tool.uv.sources]``.
 
 Over SSH the address is
-``git+ssh://git@github.com/mishki-digital/milton.git@v0.2.0`` in a
+``git+ssh://git@github.com/mishki-digital/milton.git@v0.3.0`` in a
 ``requirements.txt`` and
 ``git = "ssh://git@github.com/mishki-digital/milton.git"`` for uv.
 
 The tag is what pins the version: pip and uv install what the tag points at
 and do not compare it with a version number. In the uv example,
-``milton==0.2.0`` states the version for the reader, and applies once milton
+``milton==0.3.0`` states the version for the reader, and applies once milton
 is installed from a package index. To pin a single commit instead, put its
 hash in place of the tag in a ``requirements.txt``, and write
 ``rev = "<hash>"`` in place of ``tag`` for uv.
@@ -92,7 +92,8 @@ Templates
 ---------
 
 Milton's plugin templates add its stylesheet and script to the sekizai blocks
-``css`` and ``js``. A base template needs both, as django CMS itself requires:
+``css`` and ``js``, and milton adds the CSS of the responsive rules to
+``css``. A base template needs both, as django CMS itself requires:
 
 .. code-block:: django
 
@@ -136,16 +137,16 @@ What to do next
 
 A fresh installation works, and looks like nothing: rows divide into
 columns, responsive images scale, and no element has a colour or spacing of its own.
-Three things make it a site:
+Two things make it a site:
 
 1. Configure what editors can choose in :doc:`settings`: themes, template
    variants, breakpoints and image size sets. Breakpoints and size sets are the
    two things editors can add to themselves, in the admin.
 2. Write the project's CSS for milton's classes and custom properties, see
-   :doc:`styling`.
-3. Write the media queries for the responsive rules editors can set, see
-   :doc:`responsive`. A complete starting point ships with milton's demo
-   project.
+   :doc:`styling`. The responsive rules editors set need none: milton writes
+   their CSS into the page, see :doc:`responsive`. For the project's own
+   styles, ``manage.py milton_scss`` writes the breakpoints as an SCSS
+   module.
 
 
 Limiting where plugins can be used

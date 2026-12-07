@@ -223,9 +223,20 @@ def scene_column(b):
     b.text(ph, b.add(ph, "ColumnPlugin", row, span=8), 0)
     b.text(ph, b.add(ph, "ColumnPlugin", row, span=4), 1)
     centred = b.add(ph, "RowPlugin", section, columns=12)
-    column = b.add(ph, "ColumnPlugin", centred, span=6, offset=3, label="Intro")
+    column = b.add(
+        ph,
+        "ColumnPlugin",
+        centred,
+        span=6,
+        offset=3,
+        label="Intro",
+        responsive=[rule("md", {"span": 12, "offset": 0})],
+    )
     b.text(ph, column, 2)
-    return [Example("column/example", b.url(page), outlines=True), Form("column/form", column.pk)]
+    return [
+        Example("column/example", b.url(page), outlines=True),
+        Form("column/form", column.pk),
+    ]
 
 
 def scene_flex(b):
@@ -345,9 +356,12 @@ def get_breakpoint(name):
     return {breakpoint.name: breakpoint for breakpoint in get_breakpoints()}[name]
 
 
-def scene_slider(b):
-    from milton.models import SliderResponsiveRule
+def rule(breakpoint, settings, applies_to="lower"):
+    """A responsive rule as plugins store it."""
+    return {"breakpoint": breakpoint, "applies_to": applies_to, "settings": settings}
 
+
+def scene_slider(b):
     page, ph = b.page("Slider")
     slider = b.add(
         ph,
@@ -359,20 +373,16 @@ def scene_slider(b):
         aspect_ratio="4:3",
         pagination="bullets",
         loop=False,
-    )
-    SliderResponsiveRule.objects.create(
-        slider=slider,
-        breakpoint=get_breakpoint("md"),
-        settings={"slides_per_view": "1", "space_between": 0},
-    )
-    SliderResponsiveRule.objects.create(
-        slider=slider, breakpoint=get_breakpoint("sm"), settings={"navigation": False}
+        responsive=[
+            rule("md", {"slides_per_view": "1", "space_between": 0}),
+            rule("sm", {"navigation": False}),
+        ],
     )
     slides = [b.add(ph, "SlidePlugin", slider, image=photo) for photo in b.photos[:5]]
     return [
         Example("slider/example", b.url(page)),
         Form("slider/form", slider.pk),
-        Form("slider/rules", slider.pk, only="#responsive_rules-group"),
+        Form("slider/rules", slider.pk, only=".field-responsive_rules"),
         Form("slider/slide_form", slides[0].pk),
     ]
 
@@ -386,7 +396,11 @@ def scene_responsive(b):
         label="Services",
         columns=4,
         gap="lg",
-        responsive={"lg": {"columns": 2, "gap": "md"}, "sm": {"columns": 1}},
+        responsive=[
+            rule("lg", {"columns": 2, "gap": "md"}),
+            rule("sm", {"columns": 1}),
+            rule("xl", {"gap": "xl"}, "above"),
+        ],
     )
     for index, column in enumerate(b.columns(ph, row, 4)):
         b.heading(ph, column, f"Column {index + 1}")
@@ -396,6 +410,7 @@ def scene_responsive(b):
         Example("responsive/medium", url, width=900, outlines=True),
         Example("responsive/narrow", url, width=420, outlines=True),
         Form("responsive/form", row.pk),
+        Form("responsive/rules", row.pk, only=".field-responsive_rules"),
     ]
 
 
@@ -443,7 +458,7 @@ def scene_cookbook(b):
         reverse=True,
         align="center",
         gap="lg",
-        responsive={"sm": {"columns": 1, "reverse": False}},
+        responsive=[rule("sm", {"columns": 1, "reverse": False})],
     )
     image_column, text_column = b.columns(ph, row, 2)
     b.add(ph, "ResponsiveImagePlugin", image_column, image=b.photos[3], size_set="teaser")
@@ -479,15 +494,18 @@ def scene_sizes(b):
 
 
 def scene_breakpoints(b):
-    from milton.models import Breakpoint, SliderResponsiveRule
+    from milton.models import Breakpoint
 
-    tablet = Breakpoint.objects.create(name="tablet", max_width=900)
+    Breakpoint.objects.create(name="tablet", max_width=900)
     page, ph = b.page("Breakpoints")
     section = b.section(ph)
-    b.add(ph, "RowPlugin", section, columns=4, responsive={"tablet": {"columns": 2}})
-    slider = b.add(ph, "SliderPlugin", section, slides_per_view="3")
-    SliderResponsiveRule.objects.create(
-        slider=slider, breakpoint=tablet, settings={"slides_per_view": "2"}
+    b.add(ph, "RowPlugin", section, columns=4, responsive=[rule("tablet", {"columns": 2})])
+    b.add(
+        ph,
+        "SliderPlugin",
+        section,
+        slides_per_view="3",
+        responsive=[rule("tablet", {"slides_per_view": "2"})],
     )
     admin = f"/{LANGUAGE}/admin/milton/breakpoint/"
     return [
@@ -527,7 +545,7 @@ async () => {
   for (const image of document.images) image.loading = "eager";
   await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
   await document.fonts.ready;
-  const tags = ["milton-collapsible", "milton-slider", "milton-rule-settings"];
+  const tags = ["milton-collapsible", "milton-slider", "milton-responsive-rules"];
   const names = tags.filter((name) => document.querySelector(name));
   await Promise.all(names.map((name) => customElements.whenDefined(name)));
 }
@@ -552,7 +570,7 @@ def take(shot, base_url, visitor, editor, output):
         editor.goto(f"{base_url}/{LANGUAGE}/admin/cms/placeholder/edit-plugin/{shot.plugin}/")
         editor.wait_for_load_state("networkidle")
         editor.evaluate(OPEN_SECTIONS, list(shot.open))
-        # The admin's elements, such as the settings of a slider's rules.
+        # The admin's elements, such as the responsive rules.
         editor.evaluate(SETTLE)
         if shot.only:
             editor.locator(shot.only).screenshot(path=str(path))

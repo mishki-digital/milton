@@ -74,6 +74,10 @@ Keep columns on mobile
 Advanced settings
    Tag type and Attributes, see :doc:`../basics`.
 
+Responsive rules
+   Another number of columns, gap, alignment or order on some screens, see
+   :doc:`../responsive`.
+
 
 What goes inside
 ----------------
@@ -85,7 +89,8 @@ side by side.
 Tips
 ----
 
-* For "two columns on tablets, one on phones", set the number of columns
-  again in the sections for smaller screens: :doc:`../responsive`.
+* For "two columns on tablets, one on phones", add two responsive rules
+  with the number of columns: one for tablets *and lower*, one for phones
+  *and lower*. See :doc:`../cookbook/responsive_columns`.
 * A row with a number of columns can hold more columns than fit in a line.
   Twelve cards in a row of 3 columns form four lines.

@@ -1,9 +1,22 @@
+from dataclasses import replace
+
 from cms.plugin_pool import plugin_pool
 from django.utils.translation import gettext_lazy as _
 
 from .. import models
+from ..conf import settings
 from ..responsive import ALIGNMENT, DISTRIBUTION, GAPS
 from .base import ADVANCED_FIELDSET, ATTRIBUTES_FIELDSET, MiltonPluginBase
+
+
+def limit_numbers(rule_settings, limits):
+    """``rule_settings`` with ``{name: (minimum, maximum)}`` for number settings."""
+    return [
+        replace(setting, minimum=limits[setting.name][0], maximum=limits[setting.name][1])
+        if setting.name in limits
+        else setting
+        for setting in rule_settings
+    ]
 
 
 @plugin_pool.register_plugin
@@ -70,6 +83,10 @@ class RowPlugin(MiltonPluginBase):
             modifiers.append("keep-columns")
         return modifiers
 
+    def get_rule_settings(self):
+        columns = settings.MILTON_GRID_COLUMNS
+        return limit_numbers(super().get_rule_settings(), {"columns": (1, columns)})
+
     def get_rule_styles(self, name, value):
         if name == "columns" and value:
             columns = f"repeat({int(value)}, minmax(0, 1fr))"
@@ -122,6 +139,12 @@ class ColumnPlugin(MiltonPluginBase):
             modifiers.append(f"align-{instance.align}")
         return modifiers
 
+    def get_rule_settings(self):
+        columns = settings.MILTON_GRID_COLUMNS
+        return limit_numbers(
+            super().get_rule_settings(), {"span": (1, columns), "offset": (0, columns - 1)}
+        )
+
     def get_rule_styles(self, name, value):
         if name == "span" and value:
             return {"": f"grid-column-end: span {int(value)}"}
@@ -165,12 +188,6 @@ class FlexPlugin(MiltonPluginBase):
         if instance.width == models.Flex.Width.FIT:
             modifiers.append("fit")
         return modifiers
-
-    def get_rule_modifier(self, name, value):
-        # As above, a direction is a modifier by itself: flex-md-column.
-        if name == "direction":
-            return value
-        return super().get_rule_modifier(name, value)
 
     def get_rule_styles(self, name, value):
         if name == "direction" and value in models.Flex.Direction.values:

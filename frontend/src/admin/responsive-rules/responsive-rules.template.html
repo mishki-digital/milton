@@ -1,0 +1,75 @@
+<p if.bind="!rules.length" class="empty">${labels.empty}</p>
+<div class="rule" repeat.for="rule of rules">
+  <div class="screens">
+    <select
+      class="breakpoint"
+      aria-label.bind="labels.breakpoint"
+      change.trigger="setBreakpoint(rule, $event.target.value)"
+    >
+      <option
+        repeat.for="breakpoint of breakpoints"
+        value.bind="breakpoint.name"
+        selected.bind="breakpoint.name === rule.breakpoint"
+      >
+        ${breakpoint.label}
+      </option>
+    </select>
+    <select
+      class="applies-to"
+      aria-label.bind="labels.appliesTo"
+      change.trigger="setAppliesTo(rule, $event.target.value)"
+    >
+      <option
+        repeat.for="choice of appliesTo"
+        value.bind="choice.value"
+        selected.bind="choice.value === rule.appliesTo"
+      >
+        ${choice.label}
+      </option>
+    </select>
+    <button class="remove-rule" type="button" click.trigger="removeRule(rule)">${labels.removeRule}</button>
+  </div>
+  <p if.bind="rule.duplicate" class="duplicate">${labels.duplicate}</p>
+  <div class="line" repeat.for="line of rule.lines">
+    <select class="name" aria-label.bind="labels.setting" change.trigger="rename(line, $event.target.value)">
+      <option
+        repeat.for="setting of line.available"
+        value.bind="setting.name"
+        selected.bind="setting.name === line.name"
+      >
+        ${setting.label}
+      </option>
+    </select>
+    <input
+      if.bind="line.setting.kind === 'number'"
+      class="value"
+      type="number"
+      step="1"
+      min.bind="line.setting.minimum"
+      max.bind="line.setting.maximum ?? ''"
+      aria-label.bind="labels.value"
+      value.to-view="line.value"
+      input.trigger="setValue(line, $event.target.value)"
+    />
+    <select
+      else
+      class="value"
+      aria-label.bind="labels.value"
+      change.trigger="choose(line, $event.target.selectedIndex)"
+    >
+      <option repeat.for="choice of line.choices" selected.bind="choice.value === line.value">${choice.label}</option>
+    </select>
+    <span class="unit">${line.setting.unit}</span>
+    <button
+      class="remove"
+      type="button"
+      title.bind="labels.removeSetting"
+      aria-label.bind="labels.removeSetting"
+      click.trigger="removeLine(rule, line)"
+    >
+      &times;
+    </button>
+  </div>
+  <button if.bind="rule.canAdd" class="add" type="button" click.trigger="addLine(rule)">+ ${labels.addSetting}</button>
+</div>
+<button class="add add-rule" type="button" click.trigger="addRule()">+ ${labels.addRule}</button>

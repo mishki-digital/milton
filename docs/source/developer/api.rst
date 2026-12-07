@@ -42,7 +42,7 @@ Plugin base classes
    :members: get_responsive_rules, has_responsive_rule, get_short_description
 
 .. autoclass:: milton.cms_plugins.base.MiltonPluginBase
-   :members: get_modifiers, get_rule_modifier, get_rule_classes, get_rule_styles,
+   :members: get_modifiers, get_rule_settings, get_rule_styles,
              get_generated_styles, get_extra_attrs, get_css_classes
 
 
@@ -122,12 +122,8 @@ Slider
 .. autoclass:: milton.models.Slider
    :members: get_options, get_rule_base, get_steps, get_effective
 
-.. autoclass:: milton.models.SliderResponsiveRule
-   :members: get_settings
-
-.. autoclass:: milton.models.slider.RuleSetting
-
-.. autofunction:: milton.models.slider.clean_rule_settings
+.. autoclass:: milton.models.slider.SliderSetting
+   :members: to_option
 
 .. autofunction:: milton.models.slider.resolve_rules
 
@@ -136,15 +132,18 @@ Admin forms
 -----------
 
 .. automodule:: milton.forms
-   :members: show_when, RuleSettingsWidget, RuleSettingsField
+   :members: show_when
 
 
 Responsive rules
 ----------------
 
 .. automodule:: milton.responsive
-   :members: build_form, build_fieldsets, build_form_field, rule_modifier,
-             build_rule_styles, form_field_name, ResponsiveFormMixin
+   :members: RuleSetting, setting_for_field, Rule, parse_rules, make_rules, resolve,
+             build_rule_styles, ResponsiveRulesField, ResponsiveRulesWidget,
+             ResponsiveFormMixin, build_form, build_fieldsets
+
+.. autofunction:: milton.scss.build_scss
 
 
 Helpers

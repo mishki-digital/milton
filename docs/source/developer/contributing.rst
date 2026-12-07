@@ -18,8 +18,9 @@ database setup. CI runs them on django CMS 5.0 and 5.1.
 The demo project
 ----------------
 
-The test settings double as a small demo project, with a page template and
-the project CSS for the responsive rules in ``tests/static/demo``:
+The test settings double as a small demo project, with page templates in
+``tests/templates``. Like any project, it needs no CSS of its own for the
+responsive rules:
 
 .. code-block:: console
 
@@ -42,8 +43,11 @@ Rules of the house
 * **Content comes from child plugins.** Milton has no text fields for
   content and does not depend on a text plugin.
 * **Layout fields get responsive rules.** A new field that affects layout
-  belongs in the plugin's ``responsive_fields``, and its classes in
-  ``tests/static/demo/rules.scss``.
+  belongs in the plugin's ``responsive_fields``, and what its values do in
+  the plugin's ``get_rule_styles``: the same declarations as its modifier
+  classes in ``frontend/src/styles``. A test in
+  ``tests/test_breakpoints.py`` compares the two with the built
+  ``milton.css``; a new plugin joins its list of plugins.
 * **Editors read the form.** Labels and help texts are written for people
   who do not know CSS. A change to a form is a change to the editor guide.
 

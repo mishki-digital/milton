@@ -31,64 +31,55 @@ class MiltonPluginBase(CMSPluginBase):
     with whatever the editor entered in the attributes field, reach the
     template as ``attrs``.
 
-    ``responsive_fields`` names the model fields an editor may set again for
-    each breakpoint (see ``milton.responsive``). Every plugin can also be
-    hidden per breakpoint. ``get_rule_styles`` says what such a rule does in
-    CSS, which milton needs for breakpoints that editors added.
+    ``responsive_fields`` names the model fields an editor may change in a
+    responsive rule (see ``milton.responsive``); every plugin can also be
+    hidden on some screens. ``get_rule_styles`` says what a value of such a
+    field does in CSS, which milton writes into the page for the rules.
     """
 
     block_class = ""
     responsive_fields = ()
-    #: Another title for the section a plugin without ``responsive_fields``
-    #: has for its visibility rule, instead of "Responsive rules".
-    responsive_title = None
+
+    def get_rule_settings(self):
+        """
+        What a responsive rule of this plugin can change, as a list of
+        ``milton.responsive.RuleSetting``: the ``responsive_fields`` and the
+        visibility, in the order the form offers them.
+        """
+        return [
+            *(
+                responsive.setting_for_field(self.model._meta.get_field(name))
+                for name in self.responsive_fields
+            ),
+            responsive.VISIBILITY_SETTING,
+        ]
 
     def get_form(self, request, obj=None, **kwargs):
-        kwargs["form"] = responsive.build_form(self.form, self.model, self.responsive_fields)
+        kwargs["form"] = responsive.build_form(
+            self.form, self.get_rule_settings(), self.responsive_fields
+        )
         return super().get_form(request, obj, **kwargs)
 
     def get_fieldsets(self, request, obj=None):
         return [
             *super().get_fieldsets(request, obj),
-            *responsive.build_fieldsets(
-                obj, self.responsive_fields, request.POST, self.responsive_title
-            ),
+            *responsive.build_fieldsets(obj, request.POST),
         ]
 
     def get_modifiers(self, instance):
         """Modifier names; ``"gap-md"`` becomes ``<block_class>-gap-md``."""
         return []
 
-    def get_rule_modifier(self, name, value):
-        """The modifier a responsive rule stands for, as in ``get_modifiers``."""
-        return responsive.rule_modifier(name, value)
-
-    def get_rule_classes(self, instance):
-        """
-        The classes of the plugin's responsive rules, widest breakpoint first:
-        ``<block_class>-<breakpoint>-<modifier>``, and ``hidden-`` or
-        ``only-<breakpoint>`` for visibility.
-        """
-        classes = []
-        for breakpoint, values in instance.get_responsive_rules():
-            for name in self.responsive_fields:
-                if name in values:
-                    modifier = slugify(self.get_rule_modifier(name, values[name]))
-                    classes.append(f"{self.block_class}-{breakpoint.name}-{modifier}")
-            if values.get(responsive.VISIBILITY) in (responsive.HIDDEN, responsive.ONLY):
-                classes.append(f"{values[responsive.VISIBILITY]}-{breakpoint.name}")
-        return classes
-
     def get_rule_styles(self, name, value):
         """
-        What a responsive rule does, as CSS declarations by selector suffix:
-        ``{"": "gap: 0"}`` for the plugin's own element, ``{" > *": ...}``
-        for its children.
+        What a value of one of the ``responsive_fields`` does, as CSS
+        declarations by selector suffix: ``{"": "gap: 0"}`` for the plugin's
+        own element, ``{" > *": ...}`` for its children. Return the same as
+        the modifier class of that value in milton's CSS does.
 
-        Milton writes this into the page for rules on breakpoints that
-        editors added, because the project's CSS has no media query for
-        those. A rule without an answer here is a class and nothing more on
-        such a breakpoint. The visibility rule needs none.
+        Milton writes this into the page, inside the media queries of the
+        plugin's rules. A value without an answer here does nothing. The
+        visibility needs none.
 
         Only return CSS made from values this method knows: it is written
         into the page as it is.
@@ -97,9 +88,9 @@ class MiltonPluginBase(CMSPluginBase):
 
     def get_generated_styles(self, instance):
         """
-        ``(scope, css)`` for the rules on breakpoints that editors added: a
-        class for the root element and the CSS written for it. Both are empty
-        for a plugin without such rules.
+        ``(scope, css)`` for the plugin's responsive rules: a class for the
+        root element and the CSS written for it. Both are empty for a plugin
+        without rules.
         """
         return responsive.build_rule_styles(
             self.block_class,
@@ -120,7 +111,6 @@ class MiltonPluginBase(CMSPluginBase):
                 f"{self.block_class}-{slugify(modifier)}"
                 for modifier in self.get_modifiers(instance)
             ),
-            *self.get_rule_classes(instance),
         ]
 
     def render(self, context, instance, placeholder):

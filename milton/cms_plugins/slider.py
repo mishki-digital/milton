@@ -1,14 +1,13 @@
 from cms.plugin_pool import plugin_pool
 from django import forms
-from django.contrib import admin
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from .. import models
-from ..breakpoints import BreakpointInlineMixin
 from ..conf import get_slider_defaults
-from ..forms import ADMIN_MEDIA, RuleSettingsField, show_when
-from ..models.slider import RULE_SETTINGS, clean_rule_settings
+from ..forms import ADMIN_MEDIA, show_when
+from ..models.slider import RULE_SETTINGS
+from ..responsive import VISIBILITY_SETTING
 from .base import LINK_FIELDSET, MiltonPluginBase
 
 #: Fields that mean something only while slides move past each other: fading
@@ -94,21 +93,6 @@ class SliderForm(forms.ModelForm):
         return super().media + ADMIN_MEDIA
 
 
-class SliderResponsiveRuleInline(BreakpointInlineMixin, admin.TabularInline):
-    model = models.SliderResponsiveRule
-    extra = 0
-    fields = ("breakpoint", "applies_to", "settings")
-
-    def formfield_for_dbfield(self, db_field, request, **kwargs):
-        if db_field.name == "settings":
-            return db_field.formfield(
-                form_class=RuleSettingsField,
-                settings=RULE_SETTINGS,
-                clean_settings=clean_rule_settings,
-            )
-        return super().formfield_for_dbfield(db_field, request, **kwargs)
-
-
 @plugin_pool.register_plugin
 class SliderPlugin(MiltonPluginBase):
     model = models.Slider
@@ -119,9 +103,6 @@ class SliderPlugin(MiltonPluginBase):
     allow_children = True
     child_classes = ["SlidePlugin"]
     block_class = "slider"
-    inlines = [SliderResponsiveRuleInline]
-    # "Responsive rules" is the table below the form here.
-    responsive_title = _("Visibility")
 
     fieldsets = [
         (None, {"fields": ("label", "effect", "speed", "aspect_ratio")}),
@@ -148,6 +129,10 @@ class SliderPlugin(MiltonPluginBase):
             },
         ),
     ]
+
+    def get_rule_settings(self):
+        # Passed to the slider script, apart from the visibility.
+        return [*RULE_SETTINGS.values(), VISIBILITY_SETTING]
 
     def get_modifiers(self, instance):
         return ["aspect-ratio"] if instance.get_aspect_ratio() else []

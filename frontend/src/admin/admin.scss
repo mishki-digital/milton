@@ -12,6 +12,7 @@
   --milton-admin-surface: var(--dca-gray-lightest, var(--darkened-bg, #f8f8f8));
   --milton-admin-primary: var(--dca-primary, var(--primary, #79aec8));
   --milton-admin-link: var(--dca-primary, var(--link-fg, #417893));
+  --milton-admin-error: var(--dca-red, var(--error-fg, #ba2121));
 }
 
 // What a form hides while the setting it depends on is off; see

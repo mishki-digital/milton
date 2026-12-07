@@ -39,8 +39,8 @@ Steps
 
 2. Add two **Columns**: the first with the **Responsive image**, the second with the
    text. Because the row is reversed, the image stands on the right.
-3. For phones, open the row's form again. In the section for the smallest
-   screens, set:
+3. For phones, open the row's form again. Under **Responsive rules**, add a
+   rule for the narrowest breakpoint, **and lower**, with two settings:
 
    * Number of columns: **1**
    * Reverse order: **No**
@@ -69,5 +69,5 @@ Variations
   order* ticked on every second one. On phones, every block then starts
   with its image.
 * **A wider text:** give the row 12 columns, the image's column the width
-  5 and the text's column the width 7. Set both widths to 1 in the section
-  for the smallest screens.
+  5 and the text's column the width 7. Give both columns a rule for the
+  narrowest breakpoint, **and lower**, with the width 1.

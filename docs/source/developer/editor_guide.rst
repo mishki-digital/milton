@@ -120,7 +120,7 @@ The pages of the guide:
      - One page per content plugin; overlays and slides are described with
        their parent
    * - ``responsive``
-     - Rules for smaller screens
+     - Responsive rules: what a plugin does differently on some screens
    * - ``cookbook/…``
      - Recipes for common layouts
 

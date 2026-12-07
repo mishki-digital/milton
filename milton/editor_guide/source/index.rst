@@ -41,7 +41,7 @@ placed inside each other and which fields all of them share.
 
 .. toctree::
    :maxdepth: 1
-   :caption: Smaller screens
+   :caption: Screen sizes
 
    responsive
    breakpoints

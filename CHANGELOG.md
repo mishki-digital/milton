@@ -3,7 +3,46 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-07
+
+### Added
+
+- `manage.py milton_scss [path]` writes the site's breakpoints, grid columns
+  and gaps as an SCSS module, with a `screens($name, $applies-to)` mixin for
+  "and lower", "and above" and "only", so the project's own styles use the
+  same screens as the editors' rules. `--check` fails while the file is out
+  of date.
+
+### Changed
+
+- Responsive rules work the same way on every plugin, as the slider's did: a
+  rule names a breakpoint, "and lower", "and above" or "only", and one or
+  more settings. Where two rules change a setting on the same screen, the one
+  for fewer screens counts. The last section of every plugin form,
+  "Responsive rules", edits them with the new `<milton-responsive-rules>`
+  element; the collapsible section per breakpoint is gone.
+- `MiltonPlugin.responsive` is a list of rules,
+  `[{"breakpoint": "md", "applies_to": "lower", "settings": {...}}]`. The
+  migration `0004_responsive_rule_list` converts stored rules, and the
+  dict of milton 0.2 is still read as "and lower".
+- Milton writes the CSS of every rule into the page, scoped to the plugin,
+  for the site's breakpoints as for the editors'. Rules are no longer
+  rendered as classes (`row-md-columns-2`, `hidden-md`, `only-md`), and the
+  project's media queries for them (`rules.scss`) can go.
+- A slider's rules are stored with the others; the model
+  `SliderResponsiveRule` and its table in the slider form are gone, and the
+  migration moves its rows. The slider's visibility is one of its rule's
+  settings.
+- `RuleSetting` lives in `milton.responsive` and can have a `maximum`; the
+  slider's settings are `milton.models.slider.SliderSetting`.
+
+### Removed
+
+- `MiltonPluginBase.get_rule_modifier`, `get_rule_classes` and
+  `responsive_title`; `milton.forms.RuleSettingsField` and
+  `RuleSettingsWidget`; `milton.models.slider.clean_rule_settings`. A plugin
+  of its own now needs `responsive_fields` and `get_rule_styles` only, and
+  may override `get_rule_settings`.
 
 ## [0.2.0] - 2026-12-06
 

@@ -59,6 +59,10 @@ Align items
 Advanced settings
    Tag type and Attributes, see :doc:`../basics`.
 
+Responsive rules
+   Another direction, gap, wrap or alignment on some screens, see
+   :doc:`../responsive`.
+
 
 What goes inside
 ----------------
@@ -70,5 +74,5 @@ Tips
 ----
 
 * A line of buttons that should be below each other on phones: direction
-  *Row*, and in the section for small screens direction *Column*. See
-  :doc:`../responsive`.
+  *Row*, and a rule for the narrowest breakpoint *and lower* with the
+  direction *Column*. See :doc:`../responsive`.

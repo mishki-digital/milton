@@ -1,5 +1,6 @@
 """Breakpoints: the site's own are synced from the settings, editors add more."""
 
+import json
 import re
 from pathlib import Path
 
@@ -19,9 +20,9 @@ from milton.breakpoints import (
     sync_breakpoints,
     sync_on_first_request,
 )
-from milton.models import Breakpoint, ImageSize, ImageSizeSet, SliderResponsiveRule
+from milton.models import Breakpoint, ImageSize, ImageSizeSet
 
-from .test_admin import add_plugin_url
+from .test_admin import add_plugin_url, rules_schema
 from .test_responsive import edit_plugin_url
 
 SITE = [("sm", 480, True), ("md", 768, True), ("lg", 1024, True), ("xl", 1440, True)]
@@ -42,9 +43,10 @@ def slider(placeholder):
 
 
 def make_rule(slider, breakpoint):
-    return SliderResponsiveRule.objects.create(
-        slider=slider, breakpoint=breakpoint, settings={"slides_per_view": "2"}
-    )
+    slider.responsive = [
+        {"breakpoint": breakpoint.name, "applies_to": "lower", "settings": {"slides_per_view": "2"}}
+    ]
+    slider.save()
 
 
 def test_the_sites_breakpoints_are_rows_after_migrate(db):
@@ -77,7 +79,7 @@ def test_a_new_setting_becomes_a_row(settings, tablet):
 
 def test_a_changed_width_is_written_to_the_same_row(settings, slider, breakpoints):
     md = breakpoints["md"]
-    rule = make_rule(slider, md)
+    make_rule(slider, md)
     size_set = ImageSizeSet.objects.create(label="Portrait", name="portrait", width=600)
     size = ImageSize.objects.create(size_set=size_set, breakpoint=md, width=300)
 
@@ -86,9 +88,7 @@ def test_a_changed_width_is_written_to_the_same_row(settings, slider, breakpoint
 
     # Nothing was deleted and made again: what pointed at the row still does.
     assert Breakpoint.objects.get(name="md").pk == md.pk
-    rule.refresh_from_db()
     size.refresh_from_db()
-    assert (rule.breakpoint_id, rule.breakpoint.max_width) == (md.pk, 800)
     assert (size.breakpoint_id, size.breakpoint.max_width) == (md.pk, 800)
     assert size_set.as_size_set().sizes[0].max_width == 800
     assert list(slider.get_options()["breakpoints"]) == ["801"]
@@ -118,7 +118,8 @@ def test_a_breakpoint_taken_out_of_the_settings_stays_and_becomes_the_editors(se
         ("lg", 1024, False),
         ("xl", 1440, False),
     ]
-    assert slider.responsive_rules.get().breakpoint_id == md.pk
+    # Rules name their breakpoint, which is still there.
+    assert [rule.breakpoint.pk for rule in slider.get_responsive_rules()] == [md.pk]
 
 
 def test_the_sync_leaves_the_editors_breakpoints_alone(settings, tablet):
@@ -130,15 +131,14 @@ def test_the_sync_leaves_the_editors_breakpoints_alone(settings, tablet):
 
 
 def test_a_setting_adopts_the_editors_breakpoint_of_the_same_name(settings, tablet, slider):
-    rule = make_rule(slider, tablet)
+    make_rule(slider, tablet)
 
     settings.MILTON_BREAKPOINTS = {"sm": 480, "tablet": 960}
     sync_breakpoints()
 
     adopted = Breakpoint.objects.get(name="tablet")
     assert (adopted.pk, adopted.max_width, adopted.from_settings) == (tablet.pk, 960, True)
-    rule.refresh_from_db()
-    assert rule.breakpoint_id == tablet.pk
+    assert [rule.upto for rule in slider.get_responsive_rules()] == [960]
 
 
 def test_malformed_settings_are_left_out(settings, db):
@@ -214,214 +214,31 @@ def test_two_breakpoints_cannot_have_the_same_width(db):
 # Rules of plugins
 
 
-def test_rules_for_the_sites_breakpoints_need_no_query(placeholder, django_assert_num_queries):
-    row = add_plugin(placeholder, "RowPlugin", "en", responsive={"md": {"columns": 2}, "sm": {}})
+def rule(name, settings, applies_to="lower"):
+    return {"breakpoint": name, "applies_to": applies_to, "settings": settings}
+
+
+def test_and_lower_rules_for_the_sites_breakpoints_need_no_query(
+    placeholder, django_assert_num_queries
+):
+    row = add_plugin(
+        placeholder, "RowPlugin", "en", responsive=[rule("md", {"columns": 2}), rule("sm", {})]
+    )
 
     with django_assert_num_queries(0):
         rules = row.get_responsive_rules()
-    assert [(breakpoint.name, values) for breakpoint, values in rules] == [("md", {"columns": 2})]
-
-
-def test_rules_for_an_editors_breakpoint_render_as_classes(placeholder, render_page, tablet):
-    add_plugin(
-        placeholder,
-        "RowPlugin",
-        "en",
-        columns=4,
-        responsive={"sm": {"columns": 1}, "tablet": {"columns": 2}, "lg": {"columns": 3}},
-    )
-
-    html = render_page()
-
-    # Widest first, the editor's breakpoint between those of the site.
-    assert "row-lg-columns-3 row-tablet-columns-2 row-sm-columns-1" in html
-
-
-def test_plugin_forms_offer_the_editors_breakpoints(admin_client, placeholder, tablet):
-    url = add_plugin_url(placeholder, "RowPlugin")
-    html = admin_client.get(url).content.decode()
-
-    positions = [
-        html.index(f"Screens up to {width} px ({name})")
-        for name, width in (("lg", 1024), ("tablet", 900), ("md", 768))
+    assert [(r.breakpoint.name, r.settings, r.after, r.upto) for r in rules] == [
+        ("md", {"columns": 2}, None, 768)
     ]
-    assert positions == sorted(positions)
-
-    response = admin_client.post(url, {"tag_type": "div", "responsive__tablet__columns": "2"})
-    assert response.status_code == 200
-    row = placeholder.get_plugins().get().get_bound_plugin()
-    assert row.responsive == {"tablet": {"columns": 2}}
 
 
-def test_slider_and_size_forms_offer_the_editors_breakpoints(admin_client, placeholder, tablet):
-    slider_form = admin_client.get(add_plugin_url(placeholder, "SliderPlugin")).text
-    assert f'<option value="{tablet.pk}">tablet (769 to 900 px)</option>' in slider_form
-
-    # By name, with its own screens: those wider than the next narrower breakpoint.
-    size_form = admin_client.get(reverse("admin:milton_imagesizeset_add")).text
-    assert f'<option value="{tablet.pk}">tablet (769 to 900 px)</option>' in size_form
-    # The next wider breakpoint begins where the editors' one ends.
-    assert "lg (901 to 1024 px)</option>" in size_form
-
-
-def test_deleting_a_breakpoint_deletes_what_was_set_for_it(tablet, slider):
-    make_rule(slider, tablet)
-
-    tablet.delete()
-
-    assert not slider.responsive_rules.exists()
-    assert "breakpoints" not in slider.get_options()
-
-
-# The CSS milton writes for rules on the editors' breakpoints
-
-
-def styles(html):
-    """The generated style blocks of a page."""
-    return re.findall(r"<style>(@media .+?)</style>", html)
-
-
-def test_a_rule_for_an_editors_breakpoint_gets_its_css(placeholder, render_page, tablet):
-    add_plugin(placeholder, "RowPlugin", "en", columns=4, responsive={"tablet": {"columns": 2}})
-
-    html = render_page()
-
-    (css,) = styles(html)
-    scope = re.search(r"rules-[0-9a-f]{8}", css).group()
-    assert css == (
-        f"@media (width <= 900px){{.{scope}.row"
-        "{grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr))}}"
-    )
-    # In the head, with milton's stylesheet, and the row carries the scope.
-    assert html.index(css) < html.index("</head>")
-    assert f'row-tablet-columns-2 {scope}"' in html
-
-
-def test_rules_for_the_sites_breakpoints_get_no_css(placeholder, render_page, tablet):
-    add_plugin(
+def test_other_rules_read_all_breakpoints_once(placeholder, tablet, django_assert_num_queries):
+    row = add_plugin(
         placeholder,
         "RowPlugin",
         "en",
-        responsive={"lg": {"columns": 2}, "sm": {"visibility": "hidden"}},
+        responsive=[rule("tablet", {"columns": 2}), rule("lg", {"gap": "sm"}, "only")],
     )
-
-    html = render_page()
-
-    assert styles(html) == []
-    assert "rules-" not in html
-
-
-def test_a_rule_ends_where_a_narrower_breakpoint_sets_the_field_again(
-    placeholder, render_page, tablet
-):
-    Breakpoint.objects.create(name="phone", max_width=600)
-    add_plugin(
-        placeholder,
-        "RowPlugin",
-        "en",
-        columns=4,
-        responsive={
-            "lg": {"columns": 3},
-            "tablet": {"columns": 2, "gap": "sm"},
-            # Sets another field, so the tablet's columns go on below it.
-            "md": {"reverse": True},
-            "phone": {"gap": "none"},
-            "sm": {"columns": 1},
-        },
-    )
-
-    css = "".join(styles(render_page()))
-
-    # Up to the next rule for the same field, of the site (sm) or of editors (phone).
-    assert "@media (480px < width <= 900px){" in css
-    assert "{grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr))}" in css
-    assert re.search(r"@media \(600px < width <= 900px\)\{\S+\{gap: var\(--milton-gap-sm", css)
-    # Nothing narrower sets the gap again.
-    assert re.search(r"@media \(width <= 600px\)\{\S+\{gap: 0\}", css)
-    # The rules of the site's own breakpoints stay with the project's CSS.
-    assert "direction" not in css
-    assert "repeat(3" not in css
-    assert "repeat(1" not in css
-
-
-def test_visibility_on_an_editors_breakpoint(placeholder, render_page, tablet):
-    add_plugin(placeholder, "DividerPlugin", "en", responsive={"tablet": {"visibility": "hidden"}})
-    add_plugin(placeholder, "DividerPlugin", "en", responsive={"tablet": {"visibility": "only"}})
-
-    html = render_page()
-    css = "".join(styles(html))
-
-    hidden = r"\{\.rules-\w+\.divider\{display: none !important\}\}"
-    assert re.search(r"@media \(width <= 900px\)" + hidden, css)
-    assert re.search(r"@media \(width > 900px\)" + hidden, css)
-    assert "hidden-tablet rules-" in html
-    assert "only-tablet rules-" in html
-
-
-def test_child_selectors_and_switched_off_rules(placeholder, tablet):
-    row = add_plugin(placeholder, "RowPlugin", "en", responsive={"tablet": {"reverse": True}})
-    scope, css = row.get_plugin_class_instance().get_generated_styles(row)
-    assert css == (
-        f"@media (width <= 900px){{.{scope}.row{{direction: rtl}}}}"
-        f"@media (width <= 900px){{.{scope}.row > *{{direction: ltr}}}}"
-    )
-
-    flex = add_plugin(
-        placeholder,
-        "FlexPlugin",
-        "en",
-        wrap=True,
-        responsive={"tablet": {"wrap": False, "direction": "column"}},
-    )
-    scope, css = flex.get_plugin_class_instance().get_generated_styles(flex)
-    assert f".{scope}.flex{{flex-direction: column}}" in css
-    assert f".{scope}.flex{{flex-wrap: nowrap}}" in css
-
-
-def test_plugins_with_the_same_rules_share_their_css(placeholder, render_page, tablet):
-    for _count in range(3):
-        add_plugin(placeholder, "RowPlugin", "en", responsive={"tablet": {"columns": 2}})
-    add_plugin(placeholder, "RowPlugin", "en", responsive={"tablet": {"columns": 3}})
-
-    html = render_page()
-
-    assert len(styles(html)) == 2
-    assert len(set(re.findall(r"rules-[0-9a-f]{8}", html))) == 2
-
-
-def test_changed_rules_get_another_scope(placeholder, tablet):
-    row = add_plugin(placeholder, "RowPlugin", "en", responsive={"tablet": {"columns": 2}})
-    plugin = row.get_plugin_class_instance()
-    before, _css = plugin.get_generated_styles(row)
-
-    # CSS a page still has from before the edit no longer matches the row.
-    row.responsive = {"tablet": {"columns": 2}, "md": {"columns": 1}}
-    after, css = plugin.get_generated_styles(row)
-
-    assert before != after
-    assert "(768px < width <= 900px)" in css
-
-
-def test_values_milton_does_not_know_are_not_written_into_the_page(
-    placeholder, render_page, tablet
-):
-    add_plugin(
-        placeholder,
-        "RowPlugin",
-        "en",
-        responsive={"tablet": {"gap": "</style><script>alert(1)</script>", "justify": "left"}},
-    )
-
-    html = render_page()
-
-    assert styles(html) == []
-    assert "<script>alert" not in html
-
-
-def test_rendering_a_plugin_reads_the_breakpoints_once(
-    placeholder, tablet, django_assert_num_queries
-):
-    row = add_plugin(placeholder, "RowPlugin", "en", responsive={"tablet": {"columns": 2}})
     plugin = row.get_plugin_class_instance()
 
     with django_assert_num_queries(1):
@@ -430,13 +247,92 @@ def test_rendering_a_plugin_reads_the_breakpoints_once(
 
     assert "row-keep-columns" in classes
     assert scope
+    # lg's own screens begin above the editors' breakpoint.
+    assert [(r.after, r.upto) for r in row.get_responsive_rules()] == [(None, 900), (900, 1024)]
+
+
+def test_plugin_forms_offer_the_editors_breakpoints(admin_client, placeholder, tablet):
+    url = add_plugin_url(placeholder, "RowPlugin")
+    html = admin_client.get(url).text
+
+    assert [breakpoint["label"] for breakpoint in rules_schema(html)["breakpoints"]] == [
+        "xl (1025 to 1440 px)",
+        "lg (901 to 1024 px)",
+        "tablet (769 to 900 px)",
+        "md (481 to 768 px)",
+        "sm (up to 480 px)",
+    ]
+
+    data = {"tag_type": "div", "responsive_rules": json.dumps([rule("tablet", {"columns": 2})])}
+    response = admin_client.post(url, data)
+    assert response.status_code == 200
+    row = placeholder.get_plugins().get().get_bound_plugin()
+    assert row.responsive == [rule("tablet", {"columns": 2})]
+
+
+def test_size_forms_offer_the_editors_breakpoints(admin_client, tablet):
+    # By name, with its own screens: those wider than the next narrower breakpoint.
+    size_form = admin_client.get(reverse("admin:milton_imagesizeset_add")).text
+    assert f'<option value="{tablet.pk}">tablet (769 to 900 px)</option>' in size_form
+    # The next wider breakpoint begins where the editors' one ends.
+    assert "lg (901 to 1024 px)</option>" in size_form
+
+
+def test_rules_for_a_deleted_breakpoint_are_ignored(tablet, slider):
+    make_rule(slider, tablet)
+
+    tablet.delete()
+
+    slider.refresh_from_db()
+    assert slider.get_responsive_rules() == []
+    assert "breakpoints" not in slider.get_options()
+
+
+def styles(html):
+    """The generated style blocks of a page."""
+    return re.findall(r"<style>(.+?)</style>", html)
+
+
+def test_rules_on_the_editors_breakpoints_fit_in_with_the_sites(placeholder, render_page, tablet):
+    Breakpoint.objects.create(name="phone", max_width=600)
+    add_plugin(
+        placeholder,
+        "RowPlugin",
+        "en",
+        columns=4,
+        responsive=[
+            rule("lg", {"columns": 3}),
+            rule("tablet", {"columns": 2, "gap": "sm"}),
+            rule("phone", {"gap": "none"}),
+            rule("sm", {"columns": 1}),
+        ],
+    )
+
+    css = "".join(styles(render_page()))
+
+    # Each value holds up to where a more specific rule takes over.
+    for media, columns in (
+        ("(width <= 480px)", 1),
+        ("(480px < width <= 900px)", 2),
+        ("(900px < width <= 1024px)", 3),
+    ):
+        assert f"@media {media}{{" in css
+        assert re.search(
+            re.escape(f"@media {media}{{")
+            + r"\S+\{grid-auto-flow: row; "
+            + re.escape(f"grid-template-columns: repeat({columns}"),
+            css,
+        )
+    assert re.search(r"@media \(600px < width <= 900px\)\{\S+\{gap: var\(--milton-gap-sm", css)
+    assert re.search(r"@media \(width <= 600px\)\{\S+\{gap: 0\}", css)
 
 
 def test_the_css_follows_an_edit_of_the_plugin(admin_client, placeholder, tablet):
-    row = add_plugin(placeholder, "RowPlugin", "en", responsive={"tablet": {"columns": 2}})
+    row = add_plugin(placeholder, "RowPlugin", "en", responsive=[rule("tablet", {"columns": 2})])
 
     response = admin_client.post(
-        edit_plugin_url(row), {"tag_type": "div", "responsive__tablet__columns": "3"}
+        edit_plugin_url(row),
+        {"tag_type": "div", "responsive_rules": json.dumps([rule("tablet", {"columns": 3})])},
     )
 
     # django CMS hands the styles of the plugin to the page it is edited on.
@@ -449,13 +345,22 @@ def squeeze(css):
     return re.sub(r"(?<![0-9])0\.", ".", re.sub(r"\s+", "", css))
 
 
-def rule_values(model, name):
-    field = model._meta.get_field(name)
-    if field.choices:
-        return [value for value, _label in field.flatchoices]
-    if field.get_internal_type() == "BooleanField":
+def modifier(name, value):
+    """The name of milton's own class for a value, as get_modifiers() makes it."""
+    if name in ("direction", "placement"):
+        return value
+    slug = name.replace("_", "-")
+    if isinstance(value, bool):
+        return slug if value else f"no-{slug}"
+    return f"{slug}-{value}"
+
+
+def rule_values(setting):
+    if setting.kind == "choice":
+        return [value for value, _label in setting.choices]
+    if setting.kind == "boolean":
         return [True]
-    return range(1, 12 if name == "offset" else 13)
+    return range(max(setting.minimum, 1), setting.maximum + 1)
 
 
 @pytest.mark.parametrize(
@@ -468,21 +373,23 @@ def rule_values(model, name):
         "ResponsiveImageOverlayPlugin",
     ],
 )
-def test_generated_css_is_what_miltons_own_classes_do(plugin_name):
+def test_rule_css_is_what_miltons_own_classes_do(plugin_name):
     stylesheet = squeeze(Path(finders.find("milton/milton.css")).read_text(encoding="utf-8"))
     plugin = plugin_pool.get_plugin(plugin_name)()
     checked = 0
 
-    for name in plugin.responsive_fields:
-        for value in rule_values(plugin.model, name):
-            modifier = plugin.get_rule_modifier(name, value)
-            styles = plugin.get_rule_styles(name, value)
-            assert styles, (name, value)
-            if modifier == "row":
+    for setting in plugin.get_rule_settings():
+        if setting.name not in plugin.responsive_fields:
+            continue
+        for value in rule_values(setting):
+            styles = plugin.get_rule_styles(setting.name, value)
+            assert styles, (setting.name, value)
+            if value == "row":
                 continue  # the direction a flex layout has without a class
             for suffix, declarations in styles.items():
-                rule = f".{plugin.block_class}-{modifier}{suffix}{{{declarations}}}"
-                assert squeeze(rule) in stylesheet, rule
+                block = f"{plugin.block_class}-{modifier(setting.name, value)}"
+                css = f".{block}{suffix}{{{declarations}}}"
+                assert squeeze(css) in stylesheet, css
                 checked += 1
 
     assert checked

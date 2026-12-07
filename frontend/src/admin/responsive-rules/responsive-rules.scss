@@ -2,14 +2,42 @@
 // not reach. The colours come from admin.scss.
 :host {
   display: block;
-  min-width: 21rem;
+  // The admin lays a field out in a flex row, where the element would
+  // otherwise only be as wide as its narrowest content.
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 44rem;
 }
 
+.empty {
+  margin: 0 0 0.5rem;
+  color: var(--milton-admin-text-quiet);
+}
+
+.rule {
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.75rem 0.25rem;
+  border: 1px solid var(--milton-admin-border);
+  border-radius: 4px;
+  background: var(--milton-admin-surface);
+}
+
+.screens,
 .line {
   display: flex;
   align-items: center;
   gap: 0.375rem;
   margin-bottom: 0.375rem;
+}
+
+.screens {
+  padding-bottom: 0.375rem;
+  border-bottom: 1px solid var(--milton-admin-border);
+}
+
+.duplicate {
+  margin: 0 0 0.375rem;
+  color: var(--milton-admin-error);
 }
 
 select,
@@ -25,14 +53,23 @@ input {
   font: inherit;
 }
 
-.name {
-  flex: 1 1 10rem;
+.breakpoint {
+  flex: 1 1 12rem;
   min-width: 0;
 }
 
+.applies-to {
+  flex: 0 0 8rem;
+}
+
+.name {
+  flex: 1 1 12rem;
+  min-width: 8rem;
+}
+
 .value {
-  flex: 0 0 7rem;
-  width: 7rem;
+  flex: 1 1 12rem;
+  min-width: 7rem;
 }
 
 .unit {
@@ -58,8 +95,16 @@ button {
   line-height: 1;
 }
 
+.remove-rule {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--milton-admin-text-quiet);
+}
+
 .remove:hover,
-.remove:focus-visible {
+.remove:focus-visible,
+.remove-rule:hover,
+.remove-rule:focus-visible {
   color: var(--milton-admin-text);
 }
 
@@ -69,4 +114,8 @@ button {
 
 .add:hover {
   text-decoration: underline;
+}
+
+.add-rule {
+  font-weight: 600;
 }

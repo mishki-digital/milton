@@ -1,6 +1,6 @@
-import { MiltonRuleSettings } from './rule-settings/rule-settings';
+import { MiltonResponsiveRules } from './responsive-rules/responsive-rules';
 
 /** The custom elements of milton's admin forms, by tag name. */
 export const elements = {
-  'milton-rule-settings': MiltonRuleSettings,
+  'milton-responsive-rules': MiltonResponsiveRules,
 };

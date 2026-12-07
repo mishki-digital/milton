@@ -51,7 +51,8 @@ sections below.
 Variations
 ----------
 
-* **A lower hero on phones:** in the hero's form, set *Full height* to
-  **No** in the section for the smallest screens.
+* **A lower hero on phones:** in the hero's form, add a responsive rule
+  for the narrowest breakpoint, **and lower**, with *Full height* at
+  **No**.
 * **A video in the background:** fill in *Background video* in the hero's
   form. Keep the image; it is shown while the video loads.

@@ -1,250 +1,367 @@
 Responsive rules
 ================
 
-An editor sets a plugin up for large screens. Below the plugin's own fields,
-the form then has one section per breakpoint, "Screens up to 768 px (md)" and
-so on, where the plugin's layout fields can be set again for screens up to
-that width.
+An editor sets a plugin up for large screens and then records exceptions:
+**rules**. Each rule names a breakpoint, which of its screens it is for, and
+one or more settings with another value, such as "md and lower: Number of
+columns 2". The last section of every plugin form, "Responsive rules", is
+the list of them.
 
-**Milton stores the rules and renders them as classes. For the site's own
-breakpoints it ships no CSS: the media queries are the project's.** Only for
-breakpoints that editors add, which the project's CSS cannot know, milton
-writes the CSS of each rule into the page, see :ref:`responsive-generated-css`.
+**Milton stores the rules, works out which value applies on which screens
+and writes the CSS for it into the page, scoped to the plugin. The project's
+CSS needs nothing for the rules**, whether they are for the site's own
+breakpoints or for those editors added. For the project's own responsive
+styles, ``manage.py milton_scss`` writes the same breakpoints as an SCSS
+module, see :ref:`responsive-scss`.
 
 .. contents:: On this page
    :local:
    :depth: 1
 
 
-How rules build on each other
------------------------------
+What a rule is
+--------------
 
-The model is desktop first. A field left empty in a breakpoint's section
-keeps the value from larger screens, so a rule for ``lg`` also applies on
-``md`` and ``sm`` screens until one of them sets the field again.
-
-With the default breakpoints, a row with four columns, two columns on ``lg``
-and one column on ``sm`` gives:
+A rule is for a :ref:`breakpoint <responsive-breakpoints>` and one of three
+qualifiers, the same words the sizes of a :ref:`size set
+<images-admin-size-sets>` use. A breakpoint stands for its **own screens**:
+those wider than the next narrower breakpoint, up to its own width. With the
+default breakpoints:
 
 .. list-table::
    :header-rows: 1
-   :widths: 40 30 30
+   :widths: 16 28 28 28
 
-   * - Screen width
-     - Rule that applies
-     - Columns
-   * - wider than 1024px
-     - the row's own value
-     - 4
-   * - 769px to 1024px
-     - ``lg``
-     - 2
-   * - 481px to 768px
-     - ``lg`` (``md`` is empty)
-     - 2
-   * - up to 480px
-     - ``sm``
-     - 1
+   * - Breakpoint
+     - and lower
+     - and above
+     - only
+   * - ``sm`` (480)
+     - up to 480px
+     - every screen
+     - up to 480px
+   * - ``md`` (768)
+     - up to 768px
+     - from 481px
+     - 481px to 768px
+   * - ``lg`` (1024)
+     - up to 1024px
+     - from 769px
+     - 769px to 1024px
+   * - ``xl`` (1440)
+     - up to 1440px
+     - from 1025px
+     - 1025px to 1440px
+
+The own screens are what ``milton.breakpoints.get_bands()`` returns, and
+the form names each breakpoint by them: "md (481 to 768 px)". They are
+counted among **all** breakpoints, the site's and the editors': an editors'
+breakpoint of 900px makes ``lg`` start at 901px.
 
 The breakpoints are those of :ref:`MILTON_BREAKPOINTS
 <setting-breakpoints>` and those editors added, see
 :ref:`responsive-breakpoints`.
 
 
-Which fields can have rules
----------------------------
+Which rule counts
+-----------------
+
+Rules may overlap. Where several rules change the **same setting** on a
+screen, the most specific one counts, as
+``milton.breakpoints.screens_precedence()`` sorts them:
+
+1. an "only" rule, the one for the fewest screens first,
+2. then "and lower", the narrowest breakpoint first,
+3. then "and above", the widest breakpoint first.
+
+Each setting is decided on its own, and the order of the rules does not
+matter. A setting that no rule changes on a screen keeps the plugin's own
+value there. With the default breakpoints, a row with four columns and the
+rules "lg and lower: 2 columns", "md and above: 3 columns" and "md only:
+4 columns" gives:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 40 30
+
+   * - Screen width
+     - Rule that counts
+     - Columns
+   * - up to 480px
+     - lg and lower
+     - 2
+   * - 481px to 768px
+     - md only
+     - 4
+   * - 769px to 1024px
+     - lg and lower, which beats md and above
+     - 2
+   * - wider than 1024px
+     - md and above
+     - 3
+
+The visibility is the exception: it is not decided between rules. Every
+"Hide on these screens" rule hides its screens. "Show only on these screens"
+rules count together: the plugin is hidden on every screen none of them is
+for.
+
+
+What a rule can change
+----------------------
 
 .. list-table::
    :header-rows: 1
    :widths: 30 70
 
    * - Plugin
-     - Fields that can differ per breakpoint
+     - Settings a rule can change
    * - Row
-     - Number of columns, gap, justify, align, reverse order
+     - Number of columns (1 to ``MILTON_GRID_COLUMNS``), gap, justify,
+       align, reverse order
    * - Column
-     - Width, offset, justify, align
+     - Width (1 to the grid's columns), offset (0 to one less), justify,
+       align
    * - Flex layout
      - Direction, gap, justify, align, wrap
    * - Hero
      - Full height
    * - Responsive image overlay
      - Position
+   * - Slider
+     - Slides per view, slides per group, space between, centered slides,
+       offsets, speed, loop, navigation, pagination, swiping; see
+       :ref:`the slider's rules <plugins-slider-rules>`
    * - **Every plugin**
      - Visibility: hide on these screens, or show only on these screens
 
-Plugins that only have the visibility rule get a single "Responsive rules"
-section with one field per breakpoint. A section is collapsed until it holds
-a rule.
+A plugin offers what its ``get_rule_settings()`` returns, a list of
+``milton.responsive.RuleSetting``: by default one for each of its
+``responsive_fields``, then the visibility. A rule of a slider changes the
+options of the slider script, not CSS; only its visibility is CSS.
 
-What a slider does differently on some screens is set in its own table,
-:ref:`"Responsive rules" <plugins-slider-rules>`, because it is passed to
-the slider script and not rendered as classes. The slider's visibility rule
-is in a section called "Visibility" instead.
+
+The form
+--------
+
+Every plugin form ends with the section "Responsive rules", collapsed while
+the plugin has no rules. It is open when the plugin has rules, and when the
+form comes back with errors for submitted rules. It has a single field,
+"Rules", with the help text "Exceptions for some screens. Where two rules
+change the same setting on a screen, the one for fewer screens counts."
+
+The field is edited by the custom element ``<milton-responsive-rules>``
+from ``milton-admin.js``:
+
+* **Add rule** adds a box with a select of the breakpoints, widest first, a
+  select of the qualifier ("and lower", "and above", "only") and **Remove
+  rule**. A new rule takes the first combination of breakpoint and
+  qualifier that no rule has yet, and starts with the plugin's first
+  setting.
+* Below are the rule's settings, one line each: the setting, its value (a
+  select for choices and yes/no, a number field for numbers, with a unit
+  such as ``px`` where there is one) and a cross to remove it. **Add
+  setting** adds a line for a setting the rule does not have yet.
+* Two rules for the same breakpoint and qualifier are marked in the element,
+  and the form refuses them.
+
+The element keeps the rules as JSON in a textarea, which is what the form
+submits. Without JavaScript the textarea is all there is.
+
+The form field is ``milton.responsive.ResponsiveRulesField``, named
+``responsive_rules``: the admin refuses a form field named after a model
+field that is not editable, such as ``responsive``. It checks each rule and
+reports what is wrong with the rule's screens in front:
+
+* ``Unknown breakpoint: tv.``
+* ``md and lower: there is another rule for these screens.``
+* ``md and lower: Add at least one setting.``
+* ``md and lower: Number of columns: enter 12 or less.``
+
+Then milton runs the model's own ``clean()`` on the plugin **as it is on each
+stretch of screens**, with the values that count there. A rule can therefore
+not ask for more columns than the grid has, and a column's width is checked
+together with the offset that applies on the same screens:
+
+* ``On screens up to 1024 px: Offset and width together exceed the 12 grid
+  columns.``
+
+Saved rules are sorted, widest breakpoint first, then "and lower", "and
+above", "only", and the settings of a rule in the order the plugin offers
+them. Rules for breakpoints that no longer exist are not shown and are
+dropped when the plugin is saved. Without any breakpoints, the form has no
+rules at all.
 
 
 How rules are stored
 --------------------
 
-The rules are JSON in the plugin's ``responsive`` field, keyed by breakpoint
-name:
+The rules are a JSON list in the plugin's ``responsive`` field:
 
 .. code-block:: python
 
    row.responsive
-   # {"lg": {"columns": 2, "gap": "md"}, "sm": {"columns": 1, "visibility": "hidden"}}
+   # [
+   #     {"breakpoint": "lg", "applies_to": "lower", "settings": {"columns": 2, "gap": "md"}},
+   #     {"breakpoint": "sm", "applies_to": "lower", "settings": {"columns": 1}},
+   #     {"breakpoint": "xl", "applies_to": "above", "settings": {"gap": "xl"}},
+   # ]
 
    row.get_responsive_rules()
-   # [(<Breakpoint: Up to 1024 px (lg)>, {...}), (<Breakpoint: Up to 480 px (sm)>, {...})]
-   # widest first
+   # [Rule(breakpoint=<Breakpoint: Up to 1024 px (lg)>, applies_to="lower",
+   #       settings={...}, after=None, upto=1024), ...]
+   # in the stored order; "after" and "upto" are the screens, in pixels
 
    row.has_responsive_rule("columns")
    # True
 
-Rules can be set in code like any other field, for example with
-``cms.api.add_plugin(..., responsive={"md": {"columns": 2}})``.
+``applies_to`` is ``"lower"``, ``"above"`` or ``"only"``. Rules can be set in
+code like any other field, for example with ``cms.api.add_plugin(...,
+responsive=[...])``. Rules set in code are not checked as the form checks
+them: entries that are malformed, for an unknown breakpoint, or with
+settings or values the plugin does not know are ignored when the plugin is
+rendered.
 
-When a plugin is saved through its form, the rules are validated like the
-plugin's own values: milton applies them one breakpoint after the other,
-widest first, and runs the model's ``clean()`` on each result. A rule can
-therefore not ask for more columns than the grid has, and a column's rule
-for its width is checked together with the offset that applies on that
-screen.
+Milton 0.2 stored a dict keyed by breakpoint name, ``{"md": {"columns":
+2}}``, which always meant "and lower". It is still read that way, and the
+migration ``0004_responsive_rule_list`` turns stored dicts into lists. It
+also moves the rows of the slider's former ``SliderResponsiveRule`` model
+into the slider's list, and then deletes the model. Migrating back keeps the
+"and lower" rules only, and of a slider's rules only the visibility.
 
 
-The classes
------------
+.. _responsive-generated-css:
 
-.. list-table::
-   :header-rows: 1
-   :widths: 44 56
+The CSS milton writes
+---------------------
 
-   * - Class
-     - Meaning
-   * - ``row-md-columns-2``
-     - ``<block>-<breakpoint>-<modifier>``: the modifier, named exactly as
-       in milton's own classes, on screens up to the breakpoint.
-   * - ``row-md-no-reverse``, ``flex-md-no-wrap``,
-       ``hero-md-no-full-height``
-     - A yes/no field that a rule switches off.
-   * - ``flex-md-column``,
-       ``responsive-image-overlay-sm-bottom-center``
-     - A flex direction and an overlay position are modifiers by
-       themselves, as in milton's own classes.
-   * - ``column-md-offset-0``
-     - A number field set to zero, here to remove an offset.
-   * - ``hidden-md``
-     - Hidden on screens up to the breakpoint.
-   * - ``only-md``
-     - Shown only on screens up to the breakpoint, so hidden on wider ones.
-
-The visibility classes are shared by all plugins. On an element, the rule
-classes follow milton's own classes, widest breakpoint first:
+The row of the example above, with four columns and a large gap, is
+rendered as:
 
 .. code-block:: html
+   :force:
 
-   <div class="row row-columns-4 row-keep-columns
-               row-lg-columns-2 row-lg-gap-md row-sm-columns-1">
+   <head>
+     …
+     <style>@media (width <= 480px){.rules-af78b9ba.row{grid-auto-flow: row; grid-template-columns: repeat(1, minmax(0, 1fr))}}@media (480px < width <= 1024px){.rules-af78b9ba.row{grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr))}}@media (width <= 1024px){.rules-af78b9ba.row{gap: var(--milton-gap-md, 1rem)}}@media (width > 1024px){.rules-af78b9ba.row{gap: var(--milton-gap-xl, 4rem)}}</style>
+   </head>
+   …
+   <div class="row row-columns-4 row-gap-lg row-keep-columns rules-af78b9ba">
+
+``milton.responsive.build_rule_styles()`` makes it:
+
+Where it is written
+   Into the page's sekizai block ``css``, the one milton's stylesheet is
+   added to, so it ends up in the ``<head>``. The project needs nothing but
+   the ``{% render_block "css" %}`` it has already, and plugin templates
+   need no change. django CMS keeps the block with a cached placeholder, and
+   adds it to the page when a plugin is rendered again after an edit.
+
+Which plugins
+   Every plugin with rules. A plugin without rules gets no ``<style>`` and
+   no extra class.
+
+Stretches that do not overlap
+   For each setting, the screens are cut where the value that counts
+   changes, and every stretch gets a media query of its own. The media
+   queries of one setting never overlap, so the most specific rule has its
+   way without depending on the order of the CSS. Neighbouring stretches
+   with the same value become one media query, here the medium gap up to
+   1024px. A rule that covers every screen, such as "sm and above", has no
+   media query at all.
+
+What a value does
+   What milton's own modifier class of the same value does: the
+   declarations are those in ``milton.css``, and a test compares the two.
+   The plugin class says what they are in ``get_rule_styles(name,
+   value)``, see :ref:`extending-responsive`. Visibility is
+   ``display: none !important``.
+
+Two classes
+   Every selector is ``.rules-<id>.<block class>``. Two classes win over
+   milton's own single modifier classes, wherever the stylesheets are
+   loaded, and over a project's single-class selectors.
+
+The scope
+   ``rules-<id>`` is a hash of the CSS itself. Plugins with the same rules
+   share it and one ``<style>``. After an edit a plugin gets another scope,
+   so CSS the open page still has from before matches nothing.
+
+Queries
+   Rules that are all "and lower" and for the site's own breakpoints cost no
+   query: their names and widths are read from ``MILTON_BREAKPOINTS``. Any
+   other rule, for an editors' breakpoint, "and above" or "only", needs the
+   own screens of the breakpoints, and the plugin reads all breakpoints once
+   for that.
 
 
-Writing the CSS
----------------
+.. _responsive-scss:
 
-For every class an editor can produce, the project needs a rule inside a
-media query. What each rule does is what milton's own class of the same name
-does; ``frontend/src/styles`` in milton's repository is the reference.
+The breakpoints in the project's SCSS
+-------------------------------------
 
-.. code-block:: css
+The site's own styles usually change at the same widths as the editors'
+rules. ``manage.py milton_scss`` writes the site's breakpoints as an SCSS
+module, so that they are defined once, in the settings:
 
-   /* Widest breakpoint first, so the rule for the narrower screen wins. */
-   @media (width <= 1024px) {
-     .hidden-lg { display: none !important; }
-     .row-lg-columns-2 {
-       grid-auto-flow: row;
-       grid-template-columns: repeat(2, minmax(0, 1fr));
-     }
-   }
-   @media (width > 1024px) {
-     .only-lg { display: none !important; }
-   }
+.. code-block:: console
 
-   @media (width <= 480px) {
-     .hidden-sm { display: none !important; }
-     .row-sm-columns-1 {
-       grid-auto-flow: row;
-       grid-template-columns: repeat(1, minmax(0, 1fr));
-     }
-   }
-   @media (width > 480px) {
-     .only-sm { display: none !important; }
-   }
+   python manage.py milton_scss web/static/styles/_milton.scss
+   python manage.py milton_scss                    # print it instead
+   python manage.py milton_scss --check web/static/styles/_milton.scss
 
-Three things to get right:
+The module has
 
-Order
-   Write the breakpoints widest first. All rule classes have the same
-   specificity, so where two apply to a screen, the later one in the file
-   wins, and that has to be the one for the narrower breakpoint.
+``$breakpoints``
+   ``MILTON_BREAKPOINTS``, narrowest first: ``("sm": 480px, "md": 768px,
+   …)``.
 
-After milton's stylesheet
-   Load the project's CSS after ``milton.css``, or a rule class loses
-   against milton's own class of the same specificity.
+``$narrower``
+   For each breakpoint, the width of the next narrower one, or ``null``:
+   where its own screens begin.
 
-``!important`` for visibility
-   Some of milton's own ``display`` rules are more specific than a single
-   class, so the two visibility classes need ``!important``.
+``$grid-columns``
+   ``MILTON_GRID_COLUMNS``.
 
+``$gaps``
+   The gap sizes, as milton's CSS has them: ``var(--milton-gap-md, 1rem)``
+   and so on.
 
-A complete starting point
-~~~~~~~~~~~~~~~~~~~~~~~~~
-
-``tests/static/demo/rules.scss`` in milton's repository covers every class
-milton can render, for the default breakpoints, and is what the demo project
-uses. It is a loop over a map of breakpoints:
+``@mixin screens($name, $applies-to: lower)``
+   The screens of a breakpoint, in the media queries the rules use:
+   ``lower`` is ``(width <= 768px)``, ``above`` is ``(width > 480px)``, and
+   ``only`` is ``(480px < width <= 768px)``. "And above" on the narrowest
+   breakpoint is every screen and has no media query. An unknown name or
+   qualifier is an error when the SCSS is compiled.
 
 .. code-block:: scss
 
-   // Widest first.
-   $breakpoints: (
-     "xl": 1440px,
-     "lg": 1024px,
-     "md": 768px,
-     "sm": 480px,
-   );
+   @use "sass:map";
+   @use "milton";
 
-   @each $name, $width in $breakpoints {
-     @media (width <= #{$width}) {
-       .hidden-#{$name} {
-         display: none !important;
-       }
+   .teaser {
+     display: flex;
 
-       @for $count from 1 through 12 {
-         .row-#{$name}-columns-#{$count} {
-           grid-auto-flow: row;
-           grid-template-columns: repeat(#{$count}, minmax(0, 1fr));
-         }
-       }
-
-       // … every other rule class
+     @include milton.screens("md") {         // md and lower
+       flex-direction: column;
      }
 
-     @media (width > #{$width}) {
-       .only-#{$name} {
-         display: none !important;
-       }
+     @include milton.screens("xl", above) {  // from 1025px
+       gap: map.get(milton.$gaps, "lg");
      }
    }
 
-Copy the file into the project, keep its ``$breakpoints`` in step with
-``MILTON_BREAKPOINTS`` and trim what the site does not use: compiled for
-four breakpoints, all of it is about 27 kB before compression.
+Run the command again whenever ``MILTON_BREAKPOINTS`` or
+``MILTON_GRID_COLUMNS`` change, and commit the file. ``--check`` writes
+nothing and fails while the file is missing or out of date, which suits CI.
+The file is written with LF line endings on every system, so that the check
+gives the same answer everywhere.
 
-.. note::
+The module knows the site's own breakpoints only, from the settings. Those
+editors add are in the database and can change at any time. Where an
+editors' breakpoint lies between two of the site's, the editors' "and
+above" and "only" for the wider one begin at it, and the module's do not.
 
-   Media queries cannot read custom properties, which is why milton cannot
-   ship one stylesheet that follows the project's breakpoint widths. For the
-   site's own breakpoints the CSS stays with the project, next to the rest
-   of its responsive design.
+The module is for the project's own styles. The rules need none of it.
 
 
 .. _responsive-breakpoints:
@@ -274,10 +391,12 @@ and a mark that says whose it is.
    * - Touched by the sync
      - Yes: the settings are the truth for them.
      - Never.
-   * - CSS for their rules
-     - The project's, as described above.
-     - Written into the page by milton, see
-       :ref:`responsive-generated-css`.
+   * - In ``milton_scss``
+     - Yes.
+     - No.
+
+Rules work the same way for both: milton writes the CSS of every rule into
+the page.
 
 **The sync.** ``milton.breakpoints.sync_breakpoints()`` compares the rows
 with the setting and writes what differs. It runs
@@ -291,32 +410,24 @@ with the setting and writes what differs. It runs
 It is safe to run at any time and from several processes at once, and it
 does nothing when the rows are in sync. It finds a row **by name** and
 updates it in place. It never deletes a row and never makes a second one
-for a name, so nothing that points at a breakpoint is ever cut loose: a
-slider's rules and the sizes of a size set point at the row with a foreign
-key, a plugin's responsive rules by name. What each change to the setting
-does is listed under :ref:`MILTON_BREAKPOINTS <setting-breakpoints>`.
+for a name, so nothing that refers to a breakpoint is ever cut loose: the
+sizes of a size set point at the row with a foreign key, and responsive
+rules, a slider's included, name it. What each change to the setting does
+is listed under :ref:`MILTON_BREAKPOINTS <setting-breakpoints>`.
 
 The sync is not run in ``AppConfig.ready()``: Django discourages queries
 there, and they fail while the database is not migrated yet.
 
-**Rendering costs no query** for a plugin whose rules are all for the
-site's own breakpoints: their names and widths are read from the setting.
-A plugin with a rule for an editors' breakpoint costs one.
-
 **What an editors' breakpoint does.** It is offered wherever the site's own
-are:
+are, in the responsive rules of every plugin and in the sizes of a size set,
+and it works at once. It also moves where the next wider breakpoint's own
+screens begin, and with them its "and above" and "only".
 
-* In a slider's "Responsive rules" and in the sizes of a size set it works
-  at once, because both only need the width.
-* In the responsive rules of a plugin it gets a section like every other
-  breakpoint, and its rules are rendered as classes like every other:
-  ``row-tablet-columns-2``. The project's CSS has no media query
-  for these, so milton writes the CSS of each such rule into the page.
-
-**Deleting** a breakpoint in the admin deletes the slider rules and sizes
-that point at it; Django's confirmation page lists them. Responsive rules
-stored under its name are ignored from then on. The list in the admin
-shows how many plugins use each breakpoint.
+**Deleting** a breakpoint in the admin deletes the sizes that point at it;
+Django's confirmation page lists them. Rules stored under its name are
+ignored from then on, and dropped when the plugin is next saved. The list in
+the admin shows how many plugins have a rule for each breakpoint, "Used
+by"; it reads the rules of all milton plugins once for the whole list.
 
 To keep breakpoints out of the admin, unregister the model in one of the
 site's own ``admin.py``:
@@ -329,94 +440,23 @@ site's own ``admin.py``:
    admin.site.unregister(Breakpoint)
 
 
-.. _responsive-generated-css:
-
-CSS for the editors' breakpoints
---------------------------------
-
-A row with four columns, three on the site's ``lg``, two on an editors'
-``tablet`` (900px) and one on the site's ``sm`` is rendered as:
-
-.. code-block:: html
-   :force:
-
-   <head>
-     …
-     <style>@media (480px < width <= 900px){.rules-4d562224.row{grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr))}}</style>
-   </head>
-   …
-   <div class="row row-columns-4 row-keep-columns
-               row-lg-columns-3 row-tablet-columns-2
-               row-sm-columns-1 rules-4d562224">
-
-Only the ``tablet`` rule got CSS. The rules for ``lg`` and ``sm`` are
-classes, as always, and the project's media queries carry them out.
-
-Where it is written
-   Into the page's sekizai block ``css``, the one milton's stylesheet is
-   added to. The project needs nothing but the ``{% render_block "css" %}``
-   it has already, and plugin templates need no change. django CMS keeps
-   the block with a cached placeholder, and adds it to the page when a
-   plugin is rendered again after an edit.
-
-Which rules
-   The rules a plugin has on breakpoints that are not the site's own, and
-   nothing else. A plugin without such rules gets no ``<style>`` and no
-   extra class, and costs no query.
-
-What a rule does
-   What milton's own class of the same name does: the declarations are the
-   ones in ``milton.css``, and a test compares the two.
-
-Two classes
-   Every selector is ``.rules-<id>.<block class>``. Two classes win
-   over the single class the project's CSS has for a wider breakpoint,
-   wherever the two are loaded. In the example, ``lg`` also applies below
-   900px and loses there.
-
-Where a rule ends
-   At the next narrower breakpoint with a rule for the **same field**, here
-   ``sm``: below 480px the generated rule no longer applies and the
-   project's ``row-sm-columns-1`` does. Without a narrower rule
-   for the field, the media query is ``(width <= 900px)`` and the rule
-   holds down to the smallest screen, as rules do.
-
-The scope
-   ``rules-<id>`` is made from the CSS itself. Plugins with the
-   same rules share one ``<style>``. After an edit a plugin gets another
-   scope, so CSS the open page still has from before matches nothing.
-
-Visibility
-   "Hide on these screens" and "Show only on these screens" are written
-   the same way, as ``display: none !important`` inside ``(width <= 900px)``
-   or ``(width > 900px)``.
-
-Two things follow from this for the project:
-
-* Keep the project's selectors for rule classes at one class, as in the
-  starting point above, or raise both sides together.
-* When an editors' breakpoint is taken into ``MILTON_BREAKPOINTS``, it
-  becomes the site's and milton stops writing CSS for it. Add its media
-  queries to the project's CSS in the same deployment.
-
-A plugin of your own tells milton what its rules do in ``get_rule_styles``,
-see :ref:`extending-responsive`. Without that, a rule on an editors'
-breakpoint is a class and nothing more.
-
-
 Things to know
 --------------
 
 * A row with a rule for its number of columns no longer stacks below 640px
   by itself: it gets the ``keep-columns`` modifier, and the rules say what
   happens on small screens. See :ref:`styling-stacking`.
-* Rules build on each other for *every* field. A column that is two tracks
-  wide on ``lg`` is still two tracks wide on ``sm``, also when the row only
-  has one column there, unless a rule for ``sm`` sets its width back.
+* The rules of one plugin do not change another. A column that is 6 tracks
+  wide is still 6 wide where a rule gives its row 2 columns, unless a rule
+  of the column sets its width there too.
+* Visibility rules add up. Two "Show only on these screens" rules show the
+  plugin on the screens of both; a "Hide on these screens" rule hides it
+  even there.
 * Rules stored for a breakpoint that no longer exists are ignored, and
   dropped when the plugin is next saved. A breakpoint that is only removed
   from the setting still exists: it becomes the editors'.
-* Unknown field names inside a rule are ignored.
+* Settings and values a plugin does not know are ignored when it is
+  rendered, and refused by the form.
 * Plugin forms have no responsive rules while there are no breakpoints at
   all: ``MILTON_BREAKPOINTS = {}`` from the start, and none added.
 

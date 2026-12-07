@@ -11,8 +11,8 @@ There are two kinds, and both are rows of ``milton.models.Breakpoint``:
 
 The sync finds a row by its name and updates it in place. It never deletes a
 row and never creates a second one for a name, so whatever points at a
-breakpoint keeps pointing at it: a slider's rules and the sizes of a size set
-by foreign key, a plugin's responsive rules by name. A breakpoint that is
+breakpoint keeps pointing at it: the sizes of a size set by foreign key, a
+plugin's responsive rules by name. A breakpoint that is
 taken out of the settings stays as a row and is handed over to the editors.
 
 The sync runs after ``migrate``, on the first request a process serves, and

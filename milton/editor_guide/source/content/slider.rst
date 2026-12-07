@@ -107,33 +107,34 @@ Advanced settings
    Attributes
       See :doc:`../basics`.
 
-Visibility
-   Hides the whole slider on some screens, see :doc:`../responsive`.
+Responsive rules
+   What the slider does differently on some screens, see below.
 
 
 Responsive rules
 ----------------
 
-Below the settings is the table **Responsive rules**. Each line is an
-exception: on some screens, one or more settings of the slider get another
-value.
+At the bottom of the form is the section **Responsive rules**, as in every
+plugin's form. Each rule is an exception: on some screens, one or more
+settings of the slider get another value. How rules work is explained in
+:doc:`../responsive`.
 
 .. figure:: ../images/slider/rules.png
-   :alt: The table of responsive rules below the slider's settings
+   :alt: Two rules: md and lower with one slide per view and no space between, sm and lower without navigation
    :width: 100%
 
    One slide per view without space on screens up to 768 pixels, and no
    buttons on the narrowest screens.
 
-A line has three parts:
+A rule has three parts:
 
 Breakpoint
    One of the :doc:`breakpoints <../breakpoints>`, chosen by its name.
    Behind the name are the screens the breakpoint stands for by itself:
    *md (481 to 768 px)*.
 
-Applies to
-   Which screens the line is for, counted from the breakpoint:
+Which screens
+   The choice beside the breakpoint, counted from it:
 
    .. list-table::
       :header-rows: 1
@@ -143,16 +144,16 @@ Applies to
         - With *md (481 to 768 px)*
       * - **and lower**
         - Screens of the breakpoint and all narrower ones: up to 768
-          pixels. This is what a new line starts with.
+          pixels.
       * - **and above**
         - Screens of the breakpoint and all wider ones: from 481 pixels.
       * - **only**
         - Screens of the breakpoint alone: 481 to 768 pixels.
 
 Settings
-   What is different on these screens. Choose **Add setting**, pick the
-   setting and give it its value. Add as many as you need; the cross at the
-   end of a setting removes it again. A line needs at least one.
+   What is different on these screens: pick the setting and give it its
+   value. **Add setting** adds another; the cross at the end of a setting
+   removes it again. A rule needs at least one.
 
 These settings can be changed by a rule:
 
@@ -185,18 +186,21 @@ These settings can be changed by a rule:
    * - Swiping
      - Yes or no: whether visitors can drag the slides with a finger or
        the mouse.
+   * - Visibility
+     - Hides the whole slider on these screens, or shows it only there,
+       see :doc:`../responsive`.
 
 The effect, autoplay, the keyboard and the aspect ratio are the same on all
 screens. While the effect is *Fade*, a rule's settings from the section
 *Slides* are not used.
 
 A typical slider shows three slides per view on large screens and has one
-line here: *md*, *and lower*, with the setting *Slides per view* at 1.
+rule: *md*, *and lower*, with the setting *Slides per view* at 1.
 
-Where several lines change the same setting on a screen, the most exact one
-counts: a line for a breakpoint **only** first, then **and lower**, the
+Where several rules change the same setting on a screen, the most exact one
+counts: a rule for a breakpoint **only** first, then **and lower**, the
 narrowest breakpoint first, then **and above**, the widest first. What a
-line does not set comes from the next line that applies, and from the
+rule does not set comes from the next rule that applies, and from the
 slider's own settings after that.
 
 

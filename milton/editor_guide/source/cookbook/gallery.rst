@@ -30,11 +30,11 @@ Steps
    * Aspect ratio: **4:3**, so that all images have the same shape
    * Pagination: **One button per slide**
 
-2. In the table **Responsive rules** at the bottom of the form, add a
-   line:
+2. In the section **Responsive rules** at the bottom of the form, add a
+   rule:
 
    * Breakpoint: the one for phones or tablets, such as **md**
-   * Applies to: **and lower**
+   * Which screens: **and lower**
    * Settings: **Slides per view** at **1** and **Space between** at **0**
 
 3. Save, then add a **Slide** inside the slider for each image and choose

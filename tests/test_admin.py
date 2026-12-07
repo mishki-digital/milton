@@ -157,42 +157,37 @@ SLIDER_DATA = {
     "slides_per_group": "1",
     "slides_offset_before": "0",
     "slides_offset_after": "0",
-    "responsive_rules-TOTAL_FORMS": "0",
-    "responsive_rules-INITIAL_FORMS": "0",
-    "responsive_rules-MIN_NUM_FORMS": "0",
-    "responsive_rules-MAX_NUM_FORMS": "1000",
 }
 
 
-def rule_data(index, breakpoint, settings, applies_to="lower"):
+def rules_data(*rules):
+    """The rules field as the rules element submits it: ``(breakpoint, settings[, applies_to])``."""
     return {
-        "responsive_rules-TOTAL_FORMS": str(index + 1),
-        f"responsive_rules-{index}-breakpoint": str(breakpoint.pk),
-        f"responsive_rules-{index}-applies_to": applies_to,
-        f"responsive_rules-{index}-settings": json.dumps(settings),
+        "responsive_rules": json.dumps(
+            [
+                {
+                    "breakpoint": name,
+                    "applies_to": applies_to[0] if applies_to else "lower",
+                    "settings": settings,
+                }
+                for name, settings, *applies_to in rules
+            ]
+        )
     }
 
 
-def test_slider_is_saved_with_responsive_rules(admin_client, placeholder, breakpoints):
+def test_slider_is_saved_with_responsive_rules(admin_client, placeholder):
     url = add_plugin_url(placeholder, "SliderPlugin")
-    html = admin_client.get(url).content.decode()
-    md, xl = breakpoints["md"], breakpoints["xl"]
-    # By name, with its own screens, and a plain select: without the admin's
-    # buttons for adding a breakpoint.
-    assert f'<option value="{md.pk}">md (481 to 768 px)</option>' in html
-    assert "add_id_responsive_rules" not in html
-    assert '<option value="lower" selected>and lower</option>' in html
-    for heading in ("Breakpoint", "Applies to", "Settings"):
-        assert f">{heading}" in html
-
     data = {
         **SLIDER_DATA,
         "slides_per_view": "3",
         "autoplay": "true",
         "loop": "on",
         "aspect_ratio": "16:9",
-        **rule_data(0, md, {"slides_per_view": "1", "navigation": False}),
-        **rule_data(1, xl, {"space_between": 40}, "above"),
+        **rules_data(
+            ("xl", {"space_between": 40}, "above"),
+            ("md", {"slides_per_view": "1", "navigation": False, "visibility": "hidden"}),
+        ),
     }
     response = admin_client.post(url, data)
 
@@ -200,28 +195,33 @@ def test_slider_is_saved_with_responsive_rules(admin_client, placeholder, breakp
     slider = Slider.objects.get()
     assert (slider.slides_per_view, slider.autoplay, slider.navigation) == ("3", True, None)
     assert (slider.loop, slider.keyboard) == (True, False)
-    assert [(str(rule), rule.settings) for rule in slider.responsive_rules.all()] == [
-        ("md and lower", {"slides_per_view": "1", "navigation": False}),
-        ("xl and above", {"space_between": 40}),
+    # Widest breakpoint first, the settings in the order of the form.
+    assert slider.responsive == [
+        {"breakpoint": "xl", "applies_to": "above", "settings": {"space_between": 40}},
+        {
+            "breakpoint": "md",
+            "applies_to": "lower",
+            "settings": {"slides_per_view": "1", "navigation": False, "visibility": "hidden"},
+        },
     ]
 
 
 @pytest.mark.parametrize(
-    ("rule", "message"),
+    ("rule_settings", "message"),
     [
-        ({}, "Add at least one setting."),
-        ({"space_between": None}, "Space between: enter a value."),
-        ({"speed": 0}, "Speed: enter 1 or more."),
-        ({"slides_per_view": "9"}, "Slides per view: enter a value."),
-        ({"navigation": "yes"}, "Navigation: enter a value."),
-        ({"effect": "fade"}, "Unknown setting: effect."),
+        ({}, "md and lower: Add at least one setting."),
+        ({"space_between": None}, "md and lower: Space between: enter a value."),
+        ({"speed": 0}, "md and lower: Speed: enter 1 or more."),
+        ({"slides_per_view": "9"}, "md and lower: Slides per view: enter a value."),
+        ({"navigation": "yes"}, "md and lower: Navigation: enter a value."),
+        ({"effect": "fade"}, "md and lower: Unknown setting: effect."),
     ],
 )
 def test_slider_form_rejects_a_rule_it_cannot_use(
-    admin_client, placeholder, breakpoints, rule, message
+    admin_client, placeholder, rule_settings, message
 ):
     url = add_plugin_url(placeholder, "SliderPlugin")
-    data = {**SLIDER_DATA, **rule_data(0, breakpoints["md"], rule)}
+    data = {**SLIDER_DATA, **rules_data(("md", rule_settings))}
 
     response = admin_client.post(url, data)
 
@@ -229,21 +229,17 @@ def test_slider_form_rejects_a_rule_it_cannot_use(
     assert message in html_module.unescape(response.content.decode())
 
 
-def test_a_slider_has_one_rule_for_a_breakpoint_and_what_it_applies_to(
-    admin_client, placeholder, breakpoints
-):
+def test_only_one_rule_is_for_the_same_screens(admin_client, placeholder):
     url = add_plugin_url(placeholder, "SliderPlugin")
-    md = breakpoints["md"]
     data = {
         **SLIDER_DATA,
-        **rule_data(0, md, {"slides_per_view": "1"}),
-        **rule_data(1, md, {"space_between": 10}),
+        **rules_data(("md", {"slides_per_view": "1"}), ("md", {"space_between": 10})),
     }
 
     response = admin_client.post(url, data)
 
     assert not Slider.objects.exists()
-    assert "Please correct the duplicate data for breakpoint and applies_to" in (
+    assert "md and lower: there is another rule for these screens." in (
         html_module.unescape(response.content.decode())
     )
 
@@ -275,10 +271,10 @@ def test_slider_form_hides_settings_that_depend_on_another(admin_client, placeho
         },
         "autoplay_delay": {"field": "autoplay", "values": ["true"]},
     }
-    # The script that does the hiding, and the element for a rule's settings.
+    # The script that does the hiding, and the element for the rules.
     assert '<script src="/static/milton/milton-admin.js" type="module"></script>' in html
     assert 'href="/static/milton/milton-admin.css"' in html
-    assert "<milton-rule-settings>" in html
+    assert "<milton-responsive-rules>" in html
 
     settings.MILTON_SLIDER_DEFAULTS = {"effect": "fade", "autoplay": True}
     found = conditions(admin_client.get(url).content.decode())
@@ -295,20 +291,21 @@ def test_slider_form_groups_its_settings(admin_client, placeholder):
         "Autoplay",
         "Controls",
         "Advanced settings",
-        # The visibility on each breakpoint, which every plugin has, under
-        # another name here: the table below it has the rules.
-        "Visibility",
         "Responsive rules",
     ]
 
 
-def test_rule_settings_widget_lists_what_a_rule_can_change(admin_client, placeholder):
+def rules_schema(html):
+    script = re.search(
+        r"<milton-responsive-rules>.*?<script type=\"application/json\">(.*?)</script>", html, re.S
+    )
+    return json.loads(script.group(1))
+
+
+def test_slider_rules_offer_what_swiper_can_change(admin_client, placeholder):
     html = admin_client.get(add_plugin_url(placeholder, "SliderPlugin")).content.decode()
 
-    script = re.search(
-        r"<milton-rule-settings>.*?<script type=\"application/json\">(.*?)</script>", html, re.S
-    )
-    schema = json.loads(script.group(1))
+    schema = rules_schema(html)
     assert [setting["name"] for setting in schema["settings"]] == [
         "slides_per_view",
         "slides_per_group",
@@ -321,6 +318,7 @@ def test_rule_settings_widget_lists_what_a_rule_can_change(admin_client, placeho
         "navigation",
         "pagination",
         "allow_touch_move",
+        "visibility",
     ]
     by_name = {setting["name"]: setting for setting in schema["settings"]}
     assert by_name["slides_per_view"]["choices"][:2] == [["auto", "Auto"], ["1", "1"]]
@@ -331,11 +329,9 @@ def test_rule_settings_widget_lists_what_a_rule_can_change(admin_client, placeho
         "choices": [],
         "unit": "px",
         "minimum": 0,
+        "maximum": None,
     }
     assert by_name["navigation"]["kind"] == "boolean"
-    assert schema["labels"]["add"] == "Add setting"
-    # A new line starts without settings.
-    assert re.search(r"<textarea[^>]*__prefix__-settings[^>]*>\s*\{\}</textarea>", html)
 
 
 def test_slider_form_rejects_an_unreadable_aspect_ratio(admin_client, placeholder):

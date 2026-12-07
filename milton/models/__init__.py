@@ -6,7 +6,7 @@ from .layout import Column, Divider, Flex, Row, Section
 from .pages import PageContentModel
 from .responsive_image import ResponsiveImage, ResponsiveImageOverlay
 from .size_sets import ImageSize, ImageSizeSet
-from .slider import Slide, Slider, SliderResponsiveRule
+from .slider import Slide, Slider
 
 __all__ = [
     "Breakpoint",
@@ -25,5 +25,4 @@ __all__ = [
     "Section",
     "Slide",
     "Slider",
-    "SliderResponsiveRule",
 ]

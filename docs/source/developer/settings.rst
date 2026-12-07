@@ -123,8 +123,9 @@ Breakpoints
 
 ``MILTON_BREAKPOINTS``
    The site's own breakpoints: named screen widths in pixels. Each name
-   stands for "screens up to this width". Use the same names and widths in
-   the project's CSS.
+   stands for "screens up to this width". ``manage.py milton_scss`` writes
+   them as an SCSS module for the project's own styles, see
+   :ref:`responsive-scss`.
 
    .. code-block:: python
 
@@ -133,20 +134,19 @@ Breakpoints
    Milton keeps them as rows of ``milton.models.Breakpoint``, where editors
    can add breakpoints of their own, and syncs the rows with this setting.
    :ref:`responsive-breakpoints` explains the sync. All breakpoints, the
-   site's and the editors', are used in three places:
+   site's and the editors', are used in two places:
 
-   * Plugin forms offer :doc:`responsive rules <responsive>` for every
-     breakpoint. The name becomes part of a class, such as
-     ``row-md-columns-2``.
-   * They are the choices in a slider's "Responsive rules" table.
+   * They are the choices in the :doc:`responsive rules <responsive>` of
+     every plugin, a slider's included. Milton writes the CSS of the rules
+     into the page, so the project's CSS needs nothing for them.
    * They are the choices for the sizes of a size set that is added in the
      admin.
 
    The widths in the setting are also the ``srcset`` candidates of
    :doc:`images <images>` whose size set lists no sizes of its own.
 
-   Names must be lowercase letters and digits and start with a letter,
-   because they become part of class names and form field names.
+   Names must be lowercase letters and digits and start with a letter.
+   Editors see them in the forms, and plugins store their rules under them.
 
    .. list-table::
       :header-rows: 1
@@ -158,8 +158,9 @@ Breakpoints
         - Adds a row. If editors have a breakpoint of that name already,
           it becomes the site's and takes the width from the setting.
       * - Another width for a name
-        - Writes the width to the same row. Rules, slider rules and sizes
-          for the breakpoint follow; the project's media queries have to.
+        - Writes the width to the same row. Rules and sizes for the
+          breakpoint follow. Run ``milton_scss`` again for the project's
+          SCSS.
       * - A name is removed
         - Keeps the row and hands it to the editors, who can then change
           or delete it. Nothing that was set for it is lost.

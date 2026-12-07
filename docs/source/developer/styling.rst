@@ -33,8 +33,10 @@ What milton styles, and what it does not
      - How buttons and pagination look
    * - Theme and type classes are rendered
      - Everything those classes mean
-   * - Classes for responsive rules are rendered
-     - The media queries, see :doc:`responsive`
+   * - The CSS of the editors' responsive rules is written into the page,
+       see :doc:`responsive`
+     - The site's own responsive styles, with the breakpoints from
+       ``manage.py milton_scss`` (:ref:`responsive-scss`)
 
 A fresh installation therefore looks unstyled. That is intended.
 
@@ -49,10 +51,16 @@ Markup uses plain class names, joined with single hyphens:
    row                a plugin's own class
    section-inner      a part of a plugin
    row-gap-md         an option of a plugin
-   row-md-columns-2   an option on screens up to the breakpoint "md"
+   rules-af78b9ba     the scope of a plugin's responsive rules
 
 Only the custom elements (``<milton-slider>``, ``<milton-collapsible>``) and
 the custom properties (``--milton-gap``) carry milton's name.
+
+Responsive rules have no classes of their own. Milton writes their CSS into
+the page with selectors of two classes, ``.rules-af78b9ba.row``, which win
+over the single classes of milton and of the project, see
+:ref:`responsive-generated-css`. The scope changes with every edit of the
+rules, so do not style it.
 
 The classes each plugin renders are listed in :doc:`plugins`. Themes and
 template variants add ``-theme-<value>`` and ``-type-<value>``:
@@ -123,9 +131,9 @@ ancestor, for example per theme:
 Rows on small screens
 ---------------------
 
-Rows stack into one column below 640px. This is the only media query milton
-ships, so that a layout works on a phone before a project has written any
-CSS.
+Rows stack into one column below 640px. This is the only media query in
+milton's stylesheet, so that a layout works on a phone before a project has
+written any CSS.
 
 A row does **not** stack when
 

@@ -5,7 +5,7 @@ This part is for developers who add milton to a django CMS project.
 
 Start with :doc:`installation` and :doc:`settings`. :doc:`plugins` describes
 what each plugin stores and renders. :doc:`responsive`, :doc:`images` and
-:doc:`styling` cover the three areas a project has to do something about:
+:doc:`styling` cover how milton deals with screen sizes, images and CSS:
 milton renders classes and markup, and the project gives them their look.
 :doc:`pages` is about placeholders on pages that are Django views.
 
@@ -53,10 +53,11 @@ Options come from settings
    something to choose, and changing a setting never needs a migration.
 
 Editors set up large screens, then record exceptions
-   Every plugin form has a section per breakpoint, where the plugin's layout
-   fields can be set again for "screens up to" that width. Milton renders the
-   rules as classes; the project writes the media queries. Editors can
-   add breakpoints of their own, for which milton writes the CSS itself.
+   Every plugin form ends with a list of responsive rules: for a breakpoint
+   "and lower", "and above" or "only", one or more settings get another
+   value. Milton writes the CSS of the rules into the page, for the site's
+   breakpoints and for those editors add, so the project's CSS needs
+   nothing for them.
 
 Content comes from child plugins
    Cards, heroes, slides and responsive image overlays have no text field of their

@@ -1,3 +1,5 @@
+from contextvars import ContextVar
+
 from django.apps import apps
 from django.contrib import admin
 from django.utils.translation import gettext, ngettext
@@ -6,14 +8,12 @@ from django.utils.translation import gettext_lazy as _
 from .breakpoints import BreakpointInlineMixin, sync_breakpoints
 from .fields import SizeSetField
 from .images import describe_dimensions, get_site_size_sets
-from .models import (
-    Breakpoint,
-    ImageSize,
-    ImageSizeSet,
-    PageContentModel,
-    SliderResponsiveRule,
-)
+from .models import Breakpoint, ImageSize, ImageSizeSet, PageContentModel
 from .models.base import MiltonPlugin
+from .responsive import parse_rules
+
+# The uses of all breakpoints, while the list of breakpoints is made.
+breakpoint_uses = ContextVar("milton_breakpoint_uses", default=None)
 
 
 def describe_uses(count):
@@ -32,12 +32,17 @@ def count_size_set_uses(name):
     return uses
 
 
-def count_breakpoint_uses(breakpoint):
-    """How many plugins have a responsive rule or a slider rule for a breakpoint."""
-    uses = SliderResponsiveRule.objects.filter(breakpoint=breakpoint).count()
+def count_breakpoint_uses():
+    """
+    ``{breakpoint name: number of plugins with a rule for it}``. The rules
+    are JSON lists, which not every database can search, so they are read.
+    """
+    uses = {}
     for model in apps.get_models():
         if issubclass(model, MiltonPlugin) and not model._meta.abstract:
-            uses += model._default_manager.filter(responsive__has_key=breakpoint.name).count()
+            for stored in model._default_manager.values_list("responsive", flat=True).iterator():
+                for name in {entry["breakpoint"] for entry in parse_rules(stored)}:
+                    uses[name] = uses.get(name, 0) + 1
     return uses
 
 
@@ -107,6 +112,17 @@ class BreakpointAdmin(admin.ModelAdmin):
         sync_breakpoints()
         return super().get_queryset(request)
 
+    def changelist_view(self, request, extra_context=None):
+        # Counted once for the whole list.
+        token = breakpoint_uses.set(count_breakpoint_uses())
+        try:
+            response = super().changelist_view(request, extra_context)
+            if hasattr(response, "render"):
+                response.render()
+            return response
+        finally:
+            breakpoint_uses.reset(token)
+
     def get_readonly_fields(self, request, obj=None):
         # Plugins store their rules under the name.
         return ("name",) if obj else ()
@@ -131,7 +147,10 @@ class BreakpointAdmin(admin.ModelAdmin):
 
     @admin.display(description=_("Used by"))
     def uses(self, obj):
-        return describe_uses(count_breakpoint_uses(obj))
+        uses = breakpoint_uses.get()
+        if uses is None:
+            uses = count_breakpoint_uses()
+        return describe_uses(uses.get(obj.name, 0))
 
 
 @admin.register(PageContentModel)

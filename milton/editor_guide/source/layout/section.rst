@@ -69,5 +69,5 @@ Tips
 
 * Give every section a label. The structure board of a long page is then a
   table of contents.
-* To hide a section only on small screens, use the rules for smaller
-  screens and not *Hide*, see :doc:`../responsive`.
+* To hide a section only on small screens, use a responsive rule with the
+  setting *Visibility* and not *Hide*, see :doc:`../responsive`.

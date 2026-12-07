@@ -69,12 +69,6 @@ class ResponsiveImageOverlayPlugin(MiltonPluginBase):
             modifiers.append(f"theme-{instance.theme}")
         return modifiers
 
-    def get_rule_modifier(self, name, value):
-        # As above, a position is a modifier by itself.
-        if name == "placement":
-            return value
-        return super().get_rule_modifier(name, value)
-
     def get_rule_styles(self, name, value):
         if name == "placement" and value in models.ResponsiveImageOverlay.Placement.values:
             vertical, _dash, horizontal = value.partition("-")

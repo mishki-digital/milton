@@ -6,13 +6,13 @@ from django.db import models
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
-from ..breakpoints import get_bands, screens_precedence
+from ..breakpoints import screens_precedence
 from ..conf import get_slider_defaults
 from ..fields import SettingChoicesField, SizeSetField
 from ..helpers import parse_aspect_ratio
 from ..images import SizeSet, get_size_set
+from ..responsive import RuleSetting
 from .base import MiltonPlugin
-from .breakpoints import AppliesTo, Breakpoint, ScreensMixin
 from .mixins import CaptionMixin, ImageMixin, LinkMixin
 
 SLIDES_PER_VIEW_CHOICES = [
@@ -31,7 +31,7 @@ def slides_per_view_option(value):
 
 
 @dataclass(frozen=True)
-class RuleSetting:
+class SliderSetting(RuleSetting):
     """
     A setting of the slider that a responsive rule can change.
 
@@ -39,39 +39,12 @@ class RuleSetting:
     field, the name of that field. ``option`` is Swiper's name for it.
     """
 
-    name: str
-    label: str
-    option: str
-    #: "choice", "number" or "boolean"
-    kind: str
-    choices: tuple = ()
-    unit: str = ""
-    minimum: int = 0
+    option: str = ""
     #: What Swiper does by itself: the option is only written out when a
     #: slider or one of its rules says something else. ``None``: always.
     default: object = None
     #: Has no meaning with the fade effect, which shows one slide at a time.
     layout: bool = False
-
-    def clean(self, value):
-        """The value as it is stored, or a ``ValidationError``."""
-        if self.kind == "boolean":
-            if isinstance(value, bool):
-                return value
-        elif self.kind == "choice":
-            if isinstance(value, str) and value in dict(self.choices):
-                return value
-        else:
-            if isinstance(value, str) and value.strip().isdigit():
-                value = int(value)
-            if isinstance(value, int) and not isinstance(value, bool):
-                if value >= self.minimum:
-                    return value
-                raise ValidationError(
-                    _("%(setting)s: enter %(minimum)s or more.")
-                    % {"setting": self.label, "minimum": self.minimum}
-                )
-        raise ValidationError(_("%(setting)s: enter a value.") % {"setting": self.label})
 
     def to_option(self, value):
         """The value as Swiper wants it."""
@@ -88,81 +61,66 @@ class RuleSetting:
 RULE_SETTINGS = {
     setting.name: setting
     for setting in (
-        RuleSetting(
+        SliderSetting(
             "slides_per_view",
             _("Slides per view"),
-            "slidesPerView",
             "choice",
+            option="slidesPerView",
             # The short form of "auto": the line of a rule has little room.
             choices=(("auto", _("Auto")), *SLIDES_PER_VIEW_CHOICES[1:]),
             layout=True,
         ),
-        RuleSetting(
+        SliderSetting(
             "slides_per_group",
             _("Slides per group"),
-            "slidesPerGroup",
             "number",
+            option="slidesPerGroup",
             minimum=1,
             default=1,
             layout=True,
         ),
-        RuleSetting(
-            "space_between", _("Space between"), "spaceBetween", "number", unit="px", layout=True
+        SliderSetting(
+            "space_between",
+            _("Space between"),
+            "number",
+            option="spaceBetween",
+            unit="px",
+            layout=True,
         ),
-        RuleSetting(
-            "centered_slides", _("Centered slides"), "centeredSlides", "boolean", layout=True
+        SliderSetting(
+            "centered_slides",
+            _("Centered slides"),
+            "boolean",
+            option="centeredSlides",
+            layout=True,
         ),
-        RuleSetting(
+        SliderSetting(
             "slides_offset_before",
             _("Offset before"),
-            "slidesOffsetBefore",
             "number",
+            option="slidesOffsetBefore",
             unit="px",
             layout=True,
         ),
-        RuleSetting(
+        SliderSetting(
             "slides_offset_after",
             _("Offset after"),
-            "slidesOffsetAfter",
             "number",
+            option="slidesOffsetAfter",
             unit="px",
             layout=True,
         ),
-        RuleSetting("speed", _("Speed"), "speed", "number", unit="ms", minimum=1),
-        RuleSetting("loop", _("Loop"), "loop", "boolean"),
+        SliderSetting("speed", _("Speed"), "number", option="speed", unit="ms", minimum=1),
+        SliderSetting("loop", _("Loop"), "boolean", option="loop"),
         # Sent as booleans; the slider script turns them into Swiper's
         # ``{enabled: …}``.
-        RuleSetting("navigation", _("Navigation"), "navigation", "boolean"),
-        RuleSetting("pagination", _("Pagination"), "pagination", "boolean"),
-        RuleSetting("allow_touch_move", _("Swiping"), "allowTouchMove", "boolean", default=True),
+        SliderSetting("navigation", _("Navigation"), "boolean", option="navigation"),
+        SliderSetting("pagination", _("Pagination"), "boolean", option="pagination"),
+        SliderSetting(
+            "allow_touch_move", _("Swiping"), "boolean", option="allowTouchMove", default=True
+        ),
     )
 }
-
-
-def clean_rule_settings(value):
-    """
-    A rule's settings as they are stored, ``{name: value}`` in the order of
-    ``RULE_SETTINGS``, or a ``ValidationError``.
-    """
-    if not isinstance(value, dict):
-        raise ValidationError(_("Add at least one setting."))
-    unknown = [name for name in value if name not in RULE_SETTINGS]
-    if unknown:
-        raise ValidationError(
-            _("Unknown setting: %(names)s.") % {"names": ", ".join(map(str, unknown))}
-        )
-    errors, cleaned = [], {}
-    for name, setting in RULE_SETTINGS.items():
-        if name in value:
-            try:
-                cleaned[name] = setting.clean(value[name])
-            except ValidationError as error:
-                errors.append(error)
-    if errors:
-        raise ValidationError(errors)
-    if not cleaned:
-        raise ValidationError(_("Add at least one setting."))
-    return cleaned
 
 
 def resolve_rules(base, rules):
@@ -337,14 +295,6 @@ class Slider(MiltonPlugin):
                 {"aspect_ratio": _("Write the aspect ratio as width:height, such as 16:9.")}
             )
 
-    def copy_relations(self, oldinstance):
-        # django CMS copies the plugin itself; rows that point at it are ours.
-        self.responsive_rules.all().delete()
-        for rule in oldinstance.responsive_rules.all():
-            rule.pk = None
-            rule.slider = self
-            rule.save()
-
     def get_short_description(self):
         if self.label:
             return self.label
@@ -399,21 +349,20 @@ class Slider(MiltonPlugin):
         The slider's responsive rules as ``resolve_rules()`` returns them:
         what differs from which screen width on.
         """
-        rules = list(self.responsive_rules.select_related("breakpoint"))
-        bands = {}
-        if any(rule.applies_to != AppliesTo.LOWER for rule in rules):
-            # Where a breakpoint's own screens begin depends on the others.
-            bands = get_bands(Breakpoint.objects.all())
         resolved = []
-        for rule in rules:
-            screens = rule.get_screens(bands.get(rule.breakpoint.name))
-            values = {
-                name: value
-                for name, value in rule.get_settings().items()
-                if not (fade and RULE_SETTINGS[name].layout)
-            }
+        for rule in self.get_responsive_rules():
+            values = {}
+            for name, value in rule.settings.items():
+                setting = RULE_SETTINGS.get(name)
+                if setting is None or (fade and setting.layout):
+                    continue
+                try:
+                    values[name] = setting.clean(value)
+                except ValidationError:
+                    continue
             if values:
-                resolved.append((screens["min_width"], screens["max_width"], values))
+                min_width = rule.after + 1 if rule.after is not None else None
+                resolved.append((min_width, rule.upto, values))
         return resolve_rules(base, resolved)
 
     def get_options(self):
@@ -484,52 +433,6 @@ class Slider(MiltonPlugin):
         if len(steps) > 1:
             options["breakpoints"] = {str(start): to_options(values) for start, values in steps[1:]}
         return options
-
-
-class SliderResponsiveRule(ScreensMixin):
-    """
-    An exception to a slider's settings on the screens of a breakpoint: one
-    or more settings from ``RULE_SETTINGS``, each with another value.
-    """
-
-    slider = models.ForeignKey(
-        Slider,
-        on_delete=models.CASCADE,
-        related_name="responsive_rules",
-    )
-    settings = models.JSONField(
-        _("Settings"),
-        default=dict,
-        help_text=_("What is different on these screens."),
-    )
-
-    class Meta:
-        verbose_name = _("Responsive rule")
-        verbose_name_plural = _("Responsive rules")
-        ordering = ["breakpoint__max_width", "applies_to"]
-        constraints = [
-            models.UniqueConstraint(
-                fields=["slider", "breakpoint", "applies_to"], name="milton_slider_rule_unique"
-            )
-        ]
-
-    def clean(self):
-        super().clean()
-        try:
-            self.settings = clean_rule_settings(self.settings)
-        except ValidationError as error:
-            raise ValidationError({"settings": error}) from error
-
-    def get_settings(self):
-        """The settings that can be used: known names with valid values."""
-        settings = {}
-        if isinstance(self.settings, dict):
-            for name, value in self.settings.items():
-                try:
-                    settings[name] = RULE_SETTINGS[name].clean(value)
-                except (KeyError, ValidationError):
-                    continue
-        return settings
 
 
 class Slide(ImageMixin, CaptionMixin, LinkMixin, MiltonPlugin):

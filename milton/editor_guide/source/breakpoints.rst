@@ -2,10 +2,10 @@ Breakpoints
 ===========
 
 A breakpoint is a named screen width, such as *md* for screens up to 768
-pixels. Wherever you say what should be different on smaller screens, you
-choose a breakpoint: in the :doc:`rules for smaller screens <responsive>` of
-a plugin, in the *Responsive rules* of a :doc:`slider <content/slider>`
-and in the sizes of a :doc:`size set <sizes>`.
+pixels. Wherever you say what should be different on some screens, you
+choose a breakpoint: in the :doc:`responsive rules <responsive>` of a
+plugin, a :doc:`slider <content/slider>` included, and in the sizes of a
+:doc:`size set <sizes>`.
 
 Some breakpoints come with your site. They are part of its design and cannot
 be changed. If your site lets you, you can add your own to them, for a
@@ -63,16 +63,20 @@ Screens up to
 After saving, the breakpoint is offered everywhere the others are, and
 works at once:
 
-* Every plugin's form has a new section for it, between the sections of the
+* It can be chosen in the *Responsive rules* of every plugin, between the
   next wider and the next narrower breakpoint.
-* It can be chosen in the *Responsive rules* of a slider.
 * It can be chosen for a size of a size set.
 
 A rule for your breakpoint fits in with the rules for the others. Say a row
-has three columns on screens up to 1024 pixels and one column on screens up
-to 480 pixels. A rule for two columns on your breakpoint of 900 pixels then
-applies from 900 pixels down to 481, and the row has one column below that
-as before.
+has the rules *lg and lower* with three columns and *sm and lower* with one
+column. A rule *tablet and lower* with two columns, on your breakpoint of
+900 pixels, then counts from 900 pixels down to 481: it is for fewer
+screens than the rule for *lg*. Below 481 pixels the rule for *sm* is for
+fewer screens still, and the row has one column there as before.
+
+A new breakpoint also changes where the next wider one begins. With
+*tablet* at 900 pixels, the own screens of *lg* are 901 to 1024 pixels, so
+rules for *lg and above* and *lg only* start at 901 pixels.
 
 
 Changing and deleting
@@ -83,9 +87,10 @@ for the breakpoint follows: a slider that shows one slide on screens up to
 900 pixels then does so on screens up to the new width.
 
 Before deleting a breakpoint, look at the **Used by** column. Deleting a
-breakpoint also deletes the lines for it in sliders and size sets; the
-administration lists them and asks you to confirm. Rules that plugins have
-for the breakpoint no longer apply.
+breakpoint also deletes the lines for it in size sets; the administration
+lists them and asks you to confirm. Rules that plugins have for the
+breakpoint no longer apply, and they are removed from a plugin when you
+next save its form.
 
 
 Tips
